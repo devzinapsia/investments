@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_accounting_profile_view_list" model="ir.ui.view">
+        <field name="name">investment.accounting.profile.list</field>
+        <field name="model">investment.accounting.profile</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="measurement_method"/>
+                <field name="asset_journal_id" optional="show"/>
+                <field name="charges_journal_id" optional="hide"/>
+                <field name="misc_journal_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="investment_accounting_profile_view_form" model="ir.ui.view">
+        <field name="name">investment.accounting.profile.form</field>
+        <field name="model">investment.accounting.profile</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Stocks and CEDEARs"/></h1>
+                    </div>
+                    <p class="text-muted">
+                        Select journals and accounts that already exist. They are created in Accounting.
+                    </p>
+                    <group>
+                        <group string="General">
+                            <field name="measurement_method"/>
+                            <field name="payable_account_id" options="{'no_create': True}"/>
+                            <field name="opening_account_id" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"
+                                   readonly="id"/>
+                        </group>
+                        <group string="Journals">
+                            <field name="asset_journal_id" options="{'no_create': True}"/>
+                            <field name="charges_journal_id" options="{'no_create': True}"/>
+                            <field name="misc_journal_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Gains">
+                            <field name="interest_income_account_id" options="{'no_create': True}"/>
+                            <field name="sale_gain_account_id" options="{'no_create': True}" placeholder="Interest income account"/>
+                            <field name="holding_gain_account_id" options="{'no_create': True}" placeholder="Interest income account"/>
+                            <field name="exchange_gain_account_id" options="{'no_create': True}" placeholder="Interest income account"/>
+                        </group>
+                        <group string="Losses">
+                            <field name="interest_expense_account_id" options="{'no_create': True}"/>
+                            <field name="sale_loss_account_id" options="{'no_create': True}" placeholder="Interest expense account"/>
+                            <field name="holding_loss_account_id" options="{'no_create': True}" placeholder="Interest expense account"/>
+                            <field name="exchange_loss_account_id" options="{'no_create': True}" placeholder="Interest expense account"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Fill in the optional accounts to show each result separately.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="investment_accounting_profile_view_search" model="ir.ui.view">
+        <field name="name">investment.accounting.profile.search</field>
+        <field name="model">investment.accounting.profile</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Measurement method" name="group_measurement" context="{'group_by': 'measurement_method'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_investment_accounting_profile" model="ir.actions.act_window">
+        <field name="name">Accounting profiles</field>
+        <field name="res_model">investment.accounting.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first accounting profile</p>
+            <p>Its journals and accounts must already exist in Accounting.</p>
+        </field>
+    </record>
+</odoo>

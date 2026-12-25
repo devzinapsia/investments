@@ -1,0 +1,26 @@
+{
+    "name": "Inversiones financieras",
+    "version": "19.0.1.0.0",
+    "category": "Accounting/Accounting",
+    "summary": "Instrumentos, cuentas en bancos y ALyCs, y parámetros de las inversiones de la empresa",
+    "author": "Zinapsia",
+    "website": "https://www.zinapsia.com",
+    "license": "AGPL-3",
+    "depends": [
+        "account",
+    ],
+    "data": [
+        "security/investment_security.xml",
+        "security/ir.model.access.csv",
+        "data/investment_instrument_type_data.xml",
+        "views/investment_instrument_type_views.xml",
+        "views/investment_instrument_views.xml",
+        "views/investment_account_views.xml",
+        "views/investment_accounting_profile_views.xml",
+        "views/investment_settings_views.xml",
+        "views/investment_menus.xml",
+    ],
+    "application": True,
+    "installable": True,
+    "auto_install": False,
+}

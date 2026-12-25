@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_investment_root" name="Investments" sequence="66"
+              web_icon="investment_portfolio,static/description/icon.png" groups="group_investment_reader"/>
+
+    <menuitem id="menu_investment_masters" name="Master data" parent="menu_investment_root" sequence="50"/>
+    <menuitem id="menu_investment_instruments" name="Instruments" parent="menu_investment_masters" sequence="10"
+              action="action_investment_instrument"/>
+    <menuitem id="menu_investment_accounts" name="Accounts at institutions" parent="menu_investment_masters" sequence="20"
+              action="action_investment_account"/>
+
+    <menuitem id="menu_investment_config" name="Configuration" parent="menu_investment_root" sequence="90"
+              groups="group_investment_accountant"/>
+    <menuitem id="menu_investment_settings" name="Settings" parent="menu_investment_config" sequence="1"
+              action="action_investment_settings" groups="group_investment_admin"/>
+    <menuitem id="menu_investment_types" name="Instrument types" parent="menu_investment_config" sequence="10"
+              action="action_investment_instrument_type"/>
+    <menuitem id="menu_investment_profiles" name="Accounting profiles" parent="menu_investment_config" sequence="20"
+              action="action_investment_accounting_profile"/>
+</odoo>

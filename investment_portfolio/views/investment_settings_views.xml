@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Same screen as the standard Settings (js_class base_settings), on the
+         module's own model so investment administrators can use it without
+         system rights. -->
+    <record id="investment_settings_view_form" model="ir.ui.view">
+        <field name="name">investment.settings.form</field>
+        <field name="model">investment.settings</field>
+        <field name="arch" type="xml">
+            <form string="Settings" class="oe_form_configuration" js_class="base_settings">
+                <field name="company_id" invisible="1"/>
+                <app data-string="Investments" string="Investments" name="investment_portfolio">
+                    <block title="Cost" name="cost">
+                        <setting id="investment_cost_method" string="Cost method"
+                                 help="How the cost of a sale is calculated. Holdings that already have operations keep their method.">
+                            <field name="cost_method"/>
+                        </setting>
+                        <setting id="investment_cost_scope" string="Cost scope"
+                                 help="Per account, each account keeps its own cost. Unified, all the accounts of the company share it.">
+                            <field name="cost_scope"/>
+                        </setting>
+                    </block>
+                    <block title="Accounting" name="accounting">
+                        <setting id="investment_profile" string="Default accounting profile"
+                                 help="Journals and accounts used when the instrument and its type do not have a profile.">
+                            <field name="profile_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="investment_posting_mode" string="Operations posting"
+                                 help="Post the documents when an operation is confirmed, or leave them in draft for accounting to review.">
+                            <field name="posting_mode"/>
+                        </setting>
+                    </block>
+                </app>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_investment_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">investment.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

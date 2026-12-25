@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_instrument_view_list" model="ir.ui.view">
+        <field name="name">investment.instrument.list</field>
+        <field name="model">investment.instrument</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="ticker"/>
+                <field name="name"/>
+                <field name="type_id"/>
+                <field name="currency_id"/>
+                <field name="isin" optional="hide"/>
+                <field name="effective_cost_method" optional="hide"/>
+                <field name="effective_cost_scope" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="investment_instrument_view_form" model="ir.ui.view">
+        <field name="name">investment.instrument.form</field>
+        <field name="model">investment.instrument</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="can_edit_parameters" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Example Company S.A."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ticker"/>
+                            <field name="isin"/>
+                            <field name="type_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" options="{'no_create': True}"/>
+                            <field name="price_base"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"
+                                   placeholder="Shared between companies"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Listings" name="listings">
+                            <field name="listing_ids">
+                                <list editable="bottom">
+                                    <field name="code"/>
+                                    <field name="currency_id" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Parameters" name="parameters">
+                            <group>
+                                <group string="Own values">
+                                    <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>
+                                    <field name="cost_scope" placeholder="Inherited" readonly="not can_edit_parameters"/>
+                                    <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
+                                           options="{'no_create': True}"/>
+                                </group>
+                                <group string="Values in use">
+                                    <label for="effective_cost_method" string="Cost method"/>
+                                    <div>
+                                        <field name="effective_cost_method" class="oe_inline"/>
+                                        <span class="text-muted" invisible="not cost_method_source">
+                                            (<field name="cost_method_source" class="oe_inline"/>)
+                                        </span>
+                                    </div>
+                                    <label for="effective_cost_scope" string="Cost scope"/>
+                                    <div>
+                                        <field name="effective_cost_scope" class="oe_inline"/>
+                                        <span class="text-muted" invisible="not cost_scope_source">
+                                            (<field name="cost_scope_source" class="oe_inline"/>)
+                                        </span>
+                                    </div>
+                                    <label for="effective_profile_id" string="Accounting profile"/>
+                                    <div>
+                                        <field name="effective_profile_id" class="oe_inline"/>
+                                        <span class="text-muted" invisible="not profile_source">
+                                            (<field name="profile_source" class="oe_inline"/>)
+                                        </span>
+                                    </div>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                The parameters apply to the active company. Empty ones are inherited from the instrument type
+                                and then from the investment settings.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="investment_instrument_view_search" model="ir.ui.view">
+        <field name="name">investment.instrument.search</field>
+        <field name="model">investment.instrument</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Instrument"
+                       filter_domain="['|', '|', '|', ('name', 'ilike', self), ('ticker', 'ilike', self), ('isin', 'ilike', self), ('listing_ids.code', 'ilike', self)]"/>
+                <field name="type_id"/>
+                <field name="currency_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Instrument type" name="group_type" context="{'group_by': 'type_id'}"/>
+                    <filter string="Main currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_investment_instrument" model="ir.actions.act_window">
+        <field name="name">Instruments</field>
+        <field name="res_model">investment.instrument</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first instrument</p>
+            <p>An instrument is each stock or CEDEAR the company invests in.</p>
+        </field>
+    </record>
+</odoo>

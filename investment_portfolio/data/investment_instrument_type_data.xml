@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="instrument_type_stock" model="investment.instrument.type">
+        <field name="name">Stock</field>
+        <field name="code">STOCK</field>
+        <field name="sequence">10</field>
+        <field name="behavior">quantity</field>
+    </record>
+    <record id="instrument_type_cedear" model="investment.instrument.type">
+        <field name="name">CEDEAR</field>
+        <field name="code">CEDEAR</field>
+        <field name="sequence">20</field>
+        <field name="behavior">quantity</field>
+    </record>
+</odoo>
