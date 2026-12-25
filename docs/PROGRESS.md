@@ -6,13 +6,13 @@
 - **Paso 1** (aprobado): estructura, permisos, maestros y herencia de parámetros.
 - **Paso 2** (aprobado): operaciones, pools, lotes y libro, con pruebas de costo.
 - **Paso 3** (aprobado): productos, facturas, notas de crédito, asientos, conciliación y analítica.
+- **Paso 4** (aprobado): vista de posición, consulta a una fecha y pantallas.
 
-**Siguiente:** etapa 1, paso 4: vista de posición y pantallas. Presentar el plan y esperar el OK.
+**Siguiente:** etapa 1, paso 5: carga inicial por Excel y prueba en staging. Presentar el plan y esperar el OK.
 
 **Pendientes**
-- Paso 4: en la lista de facturas, filtro, agrupación y columna opcional por operación de inversión (aprobado).
 - Validar con el contador el tratamiento de los cargos (`DECISIONS.md`, paso 2) y su comprobante (D-01).
-- Paso 5: carga inicial por Excel y prueba en staging.
+- Etapa 2: selector de moneda de la posición (pesos, dólar oficial, MEP, CCL), pedido como prioridad.
 
 **Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-1-diseno.md` (sección 10) y `docs/DECISIONS.md`.
 

@@ -81,3 +81,16 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Diferencia de cambio del pago | La genera Odoo, con las cuentas de la compañía |
 | Analítica | Distribución opcional en la operación, para cargos y resultados. Nunca en la cuenta de Inversiones. Sin campo de proyecto: se usa su cuenta analítica |
 | Operaciones del paso 2 | No se les crean documentos. Se pueden cancelar |
+
+### Etapa 1, paso 4 (25/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Fecha de la posición | La de concertación, aunque no esté pagada. No se aceptan fechas futuras |
+| Operaciones canceladas | No aparecen, tampoco en fechas pasadas |
+| Costo unificado | Cada cuenta muestra su cantidad al costo promedio de la compañía. Una línea toma la diferencia de centavos |
+| Totales | Cantidad y costo unitario solo se suman para un mismo instrumento. Si se mezclan, quedan vacíos |
+| % de cartera | Sobre el costo total de la compañía a esa fecha, aunque haya filtros. En la etapa 2 podrá ser sobre valor de mercado |
+| Moneda | Costo en la moneda de la compañía y, opcional, en la original. El selector pesos, dólar oficial, MEP y CCL va en la etapa 2, como prioridad: MEP y CCL necesitan su tabla de cotizaciones |
+| Kanban y vencimiento (FRD 6) | No se incluyen: el vencimiento llega con renta fija y el kanban no suma sin precios |
+| Método y alcance en el instrumento | Con operaciones cargadas se muestran los que fijó la primera, no los de los parámetros |
