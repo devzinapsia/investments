@@ -11,6 +11,13 @@ EDITORS = {
     "investment.account": {"admin"},
     "investment.account.journal": {"admin"},
     "investment.accounting.profile": {"admin"},
+    "investment.operation": {"operator", "accountant", "admin"},
+    "investment.operation.charge": {"operator", "accountant", "admin"},
+    # Written only by the operation flow.
+    "investment.cost.pool": set(),
+    "investment.lot": set(),
+    "investment.lot.consumption": set(),
+    "investment.ledger": set(),
 }
 
 
@@ -84,8 +91,20 @@ class TestSecurity(InvestmentCommon):
             "listing_ids": [Command.create({"code": "ONLYB"})],
         })
         account_b = self._create_account(self.data_b)
+        self.company_b.investment_profile_id = self.profile_b
+        Operation = self.env["investment.operation"].with_company(self.company_b)
+        vals = {
+            "account_id": account_b.id, "instrument_id": instrument_b.id, "quantity": 2, "price": 10,
+            "trade_date": "2024-03-01", "currency_id": self.company_b.currency_id.id,
+        }
+        operation_b = Operation.create({**vals, "charge_ids": [Command.create({"name": "Fee", "amount": 1})]})
+        operation_b.action_confirm()
+        sale_b = Operation.create({**vals, "operation_type": "sell", "quantity": 1})
+        sale_b.action_confirm()
         records_b = [
             instrument_b, instrument_b.listing_ids, account_b, account_b.journal_line_ids, self.profile_b,
+            operation_b, operation_b.charge_ids, operation_b.lot_ids, operation_b.ledger_ids,
+            operation_b.ledger_ids.pool_id, sale_b.consumption_ids,
         ]
         self.env.flush_all()
         for role, user in self.users.items():
@@ -97,6 +116,25 @@ class TestSecurity(InvestmentCommon):
                 with self.assertRaises(AccessError):
                     as_user.read(["display_name"])
             self.assertTrue(self.instrument.with_user(user).read(["name"]))
+
+    def test_who_confirms_and_cancels(self):
+        self._setup_operations()
+        context = {"allowed_company_ids": self.company_a.ids}
+        for role in ("operator", "accountant", "admin"):
+            draft = self._operation("buy", 1, 10, confirm=False).with_user(self.users[role]).with_context(**context)
+            draft.action_confirm()
+            self.assertEqual(draft.confirmed_by_id, self.users[role])
+            if role == "operator":
+                with self.assertRaises(AccessError):
+                    draft.action_cancel()
+            else:
+                draft.action_cancel()
+                self.assertEqual(draft.state, "cancelled")
+        opening = self._operation("opening", 1, 10, confirm=False)
+        with self.assertRaises(AccessError):
+            opening.with_user(self.users["operator"]).with_context(**context).action_confirm()
+        opening.with_user(self.users["accountant"]).with_context(**context).action_confirm()
+        self.assertEqual(opening.cost_amount, 10)
 
     def test_admin_cannot_touch_other_company(self):
         admin = self.users["admin"]

@@ -3,6 +3,16 @@
     <menuitem id="menu_investment_root" name="Investments" sequence="66"
               web_icon="investment_portfolio,static/description/icon.png" groups="group_investment_reader"/>
 
+    <menuitem id="menu_investment_operations" name="Operations" parent="menu_investment_root" sequence="20"/>
+    <menuitem id="menu_investment_operations_buy" name="Purchases" parent="menu_investment_operations" sequence="10"
+              action="action_investment_operation_buy"/>
+    <menuitem id="menu_investment_operations_sell" name="Sales" parent="menu_investment_operations" sequence="20"
+              action="action_investment_operation_sell"/>
+    <menuitem id="menu_investment_operations_transfer" name="Transfers of securities"
+              parent="menu_investment_operations" sequence="30" action="action_investment_operation_transfer"/>
+    <menuitem id="menu_investment_operations_all" name="All operations" parent="menu_investment_operations"
+              sequence="40" action="action_investment_operation"/>
+
     <menuitem id="menu_investment_masters" name="Master data" parent="menu_investment_root" sequence="50"/>
     <menuitem id="menu_investment_instruments" name="Instruments" parent="menu_investment_masters" sequence="10"
               action="action_investment_instrument"/>

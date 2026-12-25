@@ -1,21 +1,23 @@
 """Attacks through RPC (docs/SECURITY.md, section 14).
 
 Every method without a leading underscore can be called by any logged user
-with any arguments and record ids. Cases 2, 4 and 7 need operations or
-connectors, which do not exist yet.
+with any arguments and record ids. Case 4 is in test_concurrency; case 7
+needs connectors, which do not exist yet.
 """
 
 import ast
 from pathlib import Path
 
+from odoo import models
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from ..models.investment_operation import DRAFT_FIELDS, PROTECTED_FIELDS
 from .common import InvestmentCommon
 
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
-PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute"}
+PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel"}
 
 
 @tagged("post_install", "-at_install")
@@ -191,6 +193,156 @@ class TestSecurityAttacks(InvestmentCommon):
             message = record.message_ids - before
             self.assertEqual(message.author_id, admin.partner_id, record)
             self.assertEqual(message.sudo().tracking_value_ids.field_id.mapped("name"), list(vals))
+
+    def test_calculated_fields_cannot_be_written(self):
+        """A stored related company is read-only on the screens only."""
+        self.instrument.listing_ids = [(0, 0, {"code": "CALC"})]
+        account = self._create_account()
+        for record, user in (
+            (self.instrument.listing_ids, self.users["accountant"]), (account.journal_line_ids, self.users["admin"]),
+        ):
+            for company in (self.company_b.id, False):
+                self._assert_write_refused(record.with_user(user), {"company_id": company})
+        Listing = self.env["investment.instrument.listing"].with_user(self.users["accountant"])
+        vals = {"instrument_id": self.instrument.id, "code": "CTX"}
+        with self.assertRaises(AccessError):
+            Listing.create({**vals, "company_id": self.company_b.id})
+        listing = Listing.with_context(default_company_id=self.company_b.id).create(vals)
+        self.assertFalse(listing.sudo().company_id)
+
+    # ------------------------------------------------------------------
+    # Operations
+    # ------------------------------------------------------------------
+    def _as(self, record, role):
+        user = self.plain_user if role == "plain" else self.users[role]
+        return record.with_user(user).with_context(allowed_company_ids=self.company_a.ids)
+
+    def test_every_operation_field_is_classified(self):
+        """A new field must be of the user, of the flow or calculated."""
+        module_fields = {
+            name for name, field in self.env["investment.operation"]._fields.items()
+            if field.store and field._module == "investment_portfolio"
+        } - set(models.MAGIC_COLUMNS)
+        self.assertEqual(module_fields - DRAFT_FIELDS - PROTECTED_FIELDS, set())
+
+    def test_operation_steps_refused_without_rights(self):
+        self._setup_operations()
+        draft = self._operation("buy", 1, 10, confirm=False)
+        done = self._operation("buy", 1, 10)
+        for role in ("plain", "reader"):
+            with self.assertRaises(AccessError):
+                self._as(draft, role).action_confirm()
+            with self.assertRaises(AccessError):
+                self._as(done, role).action_cancel()
+        with self.assertRaises(AccessError):
+            self._as(done, "operator").action_cancel()
+        self.assertEqual((draft + done).mapped("state"), ["draft", "confirmed"])
+
+    def test_flow_fields_cannot_be_written(self):
+        self._setup_operations()
+        done = self._operation("buy", 10, 10)
+        draft = self._operation("buy", 10, 10, confirm=False)
+        values = {
+            "state": "cancelled", "name": "HACK", "cost_amount": 1, "sale_result": 1, "fx_result": 1,
+            "gross_amount": 1, "gross_company_amount": 1, "charges_amount": 1, "net_amount": 1,
+            "profile_id": self.profile_a.id, "confirmed_by_id": 1, "company_id": self.company_b.id,
+            "lot_ids": [(5, 0, 0)], "consumption_ids": [(5, 0, 0)], "ledger_ids": [(5, 0, 0)],
+        }
+        for role in ("operator", "accountant", "admin"):
+            for name, value in values.items():
+                for operation in (done, draft):
+                    with self.assertRaises(AccessError, msg=name):
+                        self._as(operation, role).write({name: value})
+                with self.assertRaises(AccessError, msg=name):
+                    self._as(self.env["investment.operation"], role).create({
+                        "account_id": self.broker_account.id, "instrument_id": self.instrument.id, name: value,
+                    })
+        # Nor through the lines of the operation.
+        with self.assertRaises(UserError):
+            self._as(done, "admin").write({"charge_ids": [(0, 0, {"name": "x", "amount": 1})]})
+        with self.assertRaises(UserError):
+            self._as(self.env["investment.operation.charge"], "admin").create({
+                "operation_id": done.id, "name": "x", "amount": 1,
+            })
+
+    def test_context_cannot_confirm_nor_change_amounts(self):
+        self._setup_operations()
+        operation = self._as(self.env["investment.operation"], "operator").with_context(
+            default_state="confirmed", default_name="HACK", default_cost_amount=1, default_gross_amount=1,
+            default_company_id=self.company_b.id, default_sale_result=5,
+        ).create({
+            "account_id": self.broker_account.id, "instrument_id": self.instrument.id, "quantity": 10, "price": 10,
+            "trade_date": self.day, "currency_id": self.company_a.currency_id.id,
+        })
+        self.assertRecordValues(operation.sudo(), [{
+            "state": "draft", "name": False, "cost_amount": 0, "gross_amount": 100, "sale_result": 0,
+            "company_id": self.company_a.id,
+        }])
+
+    def test_ledger_is_append_only(self):
+        self._setup_operations()
+        line = self._operation("buy", 10, 10).ledger_ids
+        for record in (line, line.sudo()):
+            with self.assertRaises(UserError):
+                record.write({"quantity": 1})
+            with self.assertRaises(UserError):
+                record.unlink()
+        with self.assertRaises(AccessError):
+            self._as(line, "admin").copy()
+
+    def test_operation_with_records_of_another_company(self):
+        self._setup_operations()
+        account_b = self._create_account(self.data_b, number="B-9")
+        instrument_b = self.env["investment.instrument"].create({
+            "name": "Only B", "type_id": self.type_test.id, "company_id": self.company_b.id,
+        })
+        draft = self._operation("transfer", 1, confirm=False, dest_account_id=self.bank_account.id)
+        for role in ("operator", "admin"):
+            for vals in (
+                {"account_id": account_b.id}, {"dest_account_id": account_b.id}, {"instrument_id": instrument_b.id},
+            ):
+                self._assert_write_refused(self._as(draft, role), vals)
+        with self.assertRaises(AccessError):
+            self._as(self.env["investment.operation"], "operator").create({
+                "account_id": account_b.id, "instrument_id": self.instrument.id,
+            })
+
+    def test_draft_moved_to_the_other_company_of_the_user(self):
+        """With access to both companies, the records of one never mix with the other."""
+        self._setup_operations()
+        account_b = self._create_account(self.data_b, number="B-9")
+        instrument_a = self.env["investment.instrument"].create({
+            "name": "Only A", "type_id": self.type_test.id, "company_id": self.company_a.id,
+        })
+        both = self.company_a | self.company_b
+        admin = self.users["admin"]
+        admin.company_ids = both
+        for draft in (
+            self._operation("transfer", 1, confirm=False, dest_account_id=self.bank_account.id),
+            self._operation("buy", 1, 10, confirm=False, instrument_id=instrument_a.id),
+        ):
+            as_admin = draft.with_user(admin).with_context(allowed_company_ids=both.ids)
+            self._assert_write_refused(as_admin, {"account_id": account_b.id})
+            # Even if a draft were already mixed, it is not confirmed.
+            draft.flush_recordset()
+            self.env.cr.execute(
+                "UPDATE investment_operation SET account_id = %s, company_id = %s WHERE id = %s",
+                (account_b.id, self.company_b.id, draft.id))
+            self.env.invalidate_all()
+            with self.assertRaises(UserError) as error:
+                as_admin.action_confirm()
+            self.assertIn("belongs to", str(error.exception))
+
+    def test_operator_cannot_register_opening_balances(self):
+        self._setup_operations()
+        vals = {"account_id": self.broker_account.id, "instrument_id": self.instrument.id}
+        Operation = self._as(self.env["investment.operation"], "operator")
+        with self.assertRaises(AccessError):
+            Operation.create({**vals, "operation_type": "opening"})
+        with self.assertRaises(AccessError):
+            Operation.with_context(default_operation_type="opening").create(vals)
+        draft = Operation.create(vals)
+        self._assert_write_refused(draft, {"operation_type": "opening"})
 
     def test_html_is_escaped_in_the_chatter(self):
         html = "<script>alert(1)</script><img src=x onerror=alert(1)>"

@@ -1,0 +1,63 @@
+from odoo import fields, models
+
+from .investment_cost_pool import QUANTITY_PRECISION
+
+
+class InvestmentLot(models.Model):
+    """Units acquired together. Written only by the operation flow.
+
+    With weighted average the cost of a lot is the original one, kept to trace
+    it: the book cost is the average of the pool.
+    """
+
+    _name = "investment.lot"
+    _description = "Investment lot"
+    _order = "date, id"
+
+    pool_id = fields.Many2one("investment.cost.pool", required=True, index=True, ondelete="restrict")
+    company_id = fields.Many2one(related="pool_id.company_id", store=True, index=True, precompute=True)
+    company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
+    instrument_id = fields.Many2one(related="pool_id.instrument_id", store=True, index=True, precompute=True)
+    account_id = fields.Many2one("investment.account", required=True, index=True, ondelete="restrict")
+    operation_id = fields.Many2one("investment.operation", required=True, index=True, ondelete="restrict")
+    origin_lot_id = fields.Many2one(
+        "investment.lot", string="Origin lot", index="btree_not_null", ondelete="restrict", help="Lot it was transferred from.",
+    )
+    date = fields.Date(required=True, string="Acquisition date")
+    initial_quantity = fields.Float(string="Initial quantity", digits=QUANTITY_PRECISION)
+    remaining_quantity = fields.Float(string="Remaining quantity", digits=QUANTITY_PRECISION)
+    cost = fields.Monetary(string="Initial cost", currency_field="company_currency_id")
+    remaining_cost = fields.Monetary(string="Remaining cost", currency_field="company_currency_id")
+    currency_id = fields.Many2one("res.currency", string="Original currency", required=True)
+    amount_currency = fields.Monetary(string="Initial cost in original currency")
+    remaining_amount_currency = fields.Monetary(string="Remaining cost in original currency")
+    rate = fields.Float(digits=(16, 6), string="Exchange rate")
+    consumption_ids = fields.One2many("investment.lot.consumption", "lot_id", string="Consumptions")
+
+    _remaining_not_negative = models.Constraint(
+        "CHECK (remaining_quantity >= 0)", "The remaining quantity of a lot cannot be negative.",
+    )
+
+    def _compute_display_name(self):
+        for lot in self:
+            lot.display_name = "%s #%s" % (lot.instrument_id.display_name, lot.id)
+
+
+class InvestmentLotConsumption(models.Model):
+    """Which operation consumed which lot. Written only by the operation flow."""
+
+    _name = "investment.lot.consumption"
+    _description = "Investment lot consumption"
+    _order = "id"
+    _rec_name = "lot_id"
+
+    lot_id = fields.Many2one("investment.lot", required=True, index=True, ondelete="restrict")
+    operation_id = fields.Many2one("investment.operation", required=True, index=True, ondelete="restrict")
+    company_id = fields.Many2one(related="lot_id.company_id", store=True, index=True, precompute=True)
+    company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
+    currency_id = fields.Many2one(related="lot_id.currency_id", string="Original currency")
+    date = fields.Date(related="lot_id.date", string="Acquisition date")
+    quantity = fields.Float(digits=QUANTITY_PRECISION)
+    cost = fields.Monetary(string="Original cost", currency_field="company_currency_id")
+    amount_currency = fields.Monetary(string="Cost in original currency")
+    reversed = fields.Boolean(help="The operation was cancelled and the lot got the quantity back.")

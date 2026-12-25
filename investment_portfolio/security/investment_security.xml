@@ -76,4 +76,40 @@
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 
+    <record id="investment_operation_company_rule" model="ir.rule">
+        <field name="name">Investment operation: multi-company</field>
+        <field name="model_id" ref="model_investment_operation"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_operation_charge_company_rule" model="ir.rule">
+        <field name="name">Investment operation charge: multi-company</field>
+        <field name="model_id" ref="model_investment_operation_charge"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_cost_pool_company_rule" model="ir.rule">
+        <field name="name">Investment cost pool: multi-company</field>
+        <field name="model_id" ref="model_investment_cost_pool"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_lot_company_rule" model="ir.rule">
+        <field name="name">Investment lot: multi-company</field>
+        <field name="model_id" ref="model_investment_lot"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_lot_consumption_company_rule" model="ir.rule">
+        <field name="name">Investment lot consumption: multi-company</field>
+        <field name="model_id" ref="model_investment_lot_consumption"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_ledger_company_rule" model="ir.rule">
+        <field name="name">Investment ledger: multi-company</field>
+        <field name="model_id" ref="model_investment_ledger"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
 </odoo>

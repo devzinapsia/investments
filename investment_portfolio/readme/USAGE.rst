@@ -9,3 +9,16 @@
    inherit again.
 #. Parameter changes are recorded in the chatter with the user, the date and the
    company. On a shared instrument, the other companies can see those messages.
+#. In *Investments > Operations*, register the purchases, sales and transfers of
+   securities, and click **Confirm**. A sale shows the quantity available in the
+   account and the estimated result before confirming. Opening balances are
+   created from *All operations* by accountants.
+#. Operations are confirmed in order: one with a date before the last confirmed
+   operation of the holding is refused. Cancel the later ones first, from the
+   last to the first (accountants), and register them again.
+#. The cost method and the cost scope of an instrument are fixed by its first
+   operation in the company. Later changes of the parameters apply to the
+   instruments without operations.
+#. The charges are entered without VAT. They are part of the cost of a purchase
+   only if the profile does not measure at fair value and the institution does
+   not bill them apart.

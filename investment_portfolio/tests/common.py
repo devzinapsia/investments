@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.fields import Command
 from odoo.tests import new_test_user
@@ -86,3 +89,49 @@ class InvestmentCommon(AccountTestInvoicingCommon):
             })],
             **vals,
         })
+
+    @classmethod
+    def _setup_operations(cls):
+        """Accounts and dates for the operation tests. Fixed exchange rates."""
+        cls.company_a.investment_profile_id = cls.profile_a
+        cls.company_b.investment_profile_id = cls.profile_b
+        cls.broker_account = cls._create_account(name="Broker account", number="B-1")
+        cls.bank_account = cls._create_account(name="Bank account", number="B-2")
+        cls.day = fields.Date.to_date("2024-03-01")
+        cls.confirmed = cls.env["investment.operation"]
+
+    def _operation(self, operation_type, quantity, price=0.0, days=0, confirm=True, **vals):
+        operation = self.env["investment.operation"].create({
+            "operation_type": operation_type,
+            "account_id": self.broker_account.id,
+            "instrument_id": self.instrument.id,
+            "trade_date": self.day + timedelta(days=days),
+            "quantity": quantity,
+            "price": price,
+            "currency_id": self.company_a.currency_id.id,
+            **vals,
+        })
+        if confirm:
+            operation.action_confirm()
+        return operation
+
+    def _foreign(self, rate):
+        return {"currency_id": self.foreign.id, "rate": rate}
+
+    def _pool(self, account=None, instrument=None):
+        return self.env["investment.cost.pool"].search([
+            ("company_id", "=", self.company_a.id), ("instrument_id", "=", (instrument or self.instrument).id),
+            ("account_id", "=", account.id if account else False),
+        ])
+
+    def _assert_books(self):
+        """Rule 2 of the FRD, as far as this step goes: pools = ledger = lots."""
+        self.env.flush_all()
+        self.env.invalidate_all()
+        for pool in self.env["investment.cost.pool"].search([]):
+            lines = self.env["investment.ledger"].search([("pool_id", "=", pool.id)])
+            self.assertAlmostEqual(sum(lines.mapped("quantity")), pool.quantity, 6)
+            self.assertAlmostEqual(sum(lines.mapped("cost")), pool.cost, 2)
+            self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_quantity")), pool.quantity, 6)
+            if pool.cost_method == "fifo" or not pool.quantity:
+                self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_cost")), pool.cost, 2)

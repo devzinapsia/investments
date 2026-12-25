@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_operation_view_list" model="ir.ui.view">
+        <field name="name">investment.operation.list</field>
+        <field name="model">investment.operation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'" decoration-info="state == 'draft'">
+                <field name="name" optional="show"/>
+                <field name="trade_date"/>
+                <field name="settlement_date" optional="hide"/>
+                <field name="operation_type"/>
+                <field name="account_id"/>
+                <field name="dest_account_id" optional="hide"/>
+                <field name="instrument_id"/>
+                <field name="quantity"/>
+                <field name="price" optional="show"/>
+                <field name="currency_id" optional="show"/>
+                <field name="rate" optional="hide"/>
+                <field name="gross_amount" optional="show"/>
+                <field name="charges_amount" optional="hide"/>
+                <field name="net_amount" optional="hide"/>
+                <field name="cost_amount" optional="hide"/>
+                <field name="sale_result" optional="hide"/>
+                <field name="fx_result" optional="hide"/>
+                <field name="external_ref" optional="hide"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state in ('confirmed', 'settled')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="investment_operation_view_form" model="ir.ui.view">
+        <field name="name">investment.operation.form</field>
+        <field name="model">investment.operation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            invisible="state != 'draft'" groups="investment_portfolio.group_investment_operator"/>
+                    <button name="action_cancel" type="object" string="Cancel operation"
+                            invisible="state != 'confirmed'" groups="investment_portfolio.group_investment_accountant"
+                            confirm="The movements of this operation will be reversed. Do you want to continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,settled"/>
+                </header>
+                <sheet>
+                    <field name="is_foreign" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="operation_type" readonly="state != 'draft'"/>
+                            <field name="account_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="dest_account_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   invisible="operation_type != 'transfer'" required="operation_type == 'transfer'"/>
+                            <field name="instrument_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="listing_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   invisible="operation_type == 'transfer'"/>
+                        </group>
+                        <group>
+                            <field name="trade_date" readonly="state != 'draft'"/>
+                            <field name="settlement_date" readonly="state != 'draft'"/>
+                            <field name="external_ref" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="profile_id" invisible="not profile_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="quantity" readonly="state != 'draft'"/>
+                            <field name="available_quantity"
+                                   invisible="state != 'draft' or operation_type not in ('sell', 'transfer')"/>
+                            <field name="price" readonly="state != 'draft'" invisible="operation_type == 'transfer'"/>
+                            <field name="currency_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   invisible="operation_type == 'transfer'"/>
+                            <label for="rate" invisible="operation_type == 'transfer' or not is_foreign"/>
+                            <div invisible="operation_type == 'transfer' or not is_foreign">
+                                <field name="rate" readonly="state != 'draft'" class="oe_inline"/>
+                                <span class="text-muted" invisible="state != 'draft' or not rate_date">
+                                    Official rate of <field name="rate_date" class="oe_inline"/>
+                                </span>
+                                <div class="text-warning" invisible="state != 'draft' or rate_date or rate">
+                                    There is no official rate for this date. Enter it.
+                                </div>
+                            </div>
+                        </group>
+                        <group invisible="operation_type == 'transfer'">
+                            <field name="gross_amount"/>
+                            <field name="gross_company_amount" invisible="not is_foreign"/>
+                            <field name="charges_amount" invisible="operation_type == 'opening'"/>
+                            <field name="net_amount" invisible="operation_type == 'opening'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Estimate" invisible="state != 'draft' or operation_type != 'sell'">
+                            <field name="estimated_cost"/>
+                            <field name="estimated_result"/>
+                        </group>
+                        <group string="Result" invisible="state == 'draft'">
+                            <field name="cost_amount"/>
+                            <field name="sale_result" invisible="operation_type != 'sell'"/>
+                            <field name="fx_result" invisible="operation_type != 'sell' or not is_foreign"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Charges" name="charges" invisible="operation_type not in ('buy', 'sell')">
+                            <field name="charge_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Lots" name="lots" invisible="state == 'draft'">
+                            <field name="lot_ids" invisible="not lot_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="account_id"/>
+                                    <field name="initial_quantity"/>
+                                    <field name="remaining_quantity"/>
+                                    <field name="cost"/>
+                                    <field name="remaining_cost"/>
+                                    <field name="amount_currency" optional="hide"/>
+                                    <field name="currency_id" optional="show"/>
+                                    <field name="rate" optional="hide"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <separator string="Lots consumed" invisible="not consumption_ids"/>
+                            <field name="consumption_ids" invisible="not consumption_ids">
+                                <list decoration-muted="reversed">
+                                    <field name="date"/>
+                                    <field name="lot_id"/>
+                                    <field name="quantity"/>
+                                    <field name="cost"/>
+                                    <field name="amount_currency" optional="hide"/>
+                                    <field name="currency_id" optional="hide"/>
+                                    <field name="reversed" optional="hide"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Movements" name="movements" invisible="state == 'draft'">
+                            <field name="ledger_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="account_id"/>
+                                    <field name="quantity"/>
+                                    <field name="cost"/>
+                                    <field name="amount_currency" optional="hide"/>
+                                    <field name="currency_id" optional="hide"/>
+                                    <field name="reversal_of_id" optional="hide"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Audit" name="audit" invisible="state == 'draft'">
+                            <group>
+                                <group>
+                                    <field name="confirmed_by_id"/>
+                                    <field name="confirmed_date"/>
+                                </group>
+                                <group invisible="state != 'cancelled'">
+                                    <field name="cancelled_by_id"/>
+                                    <field name="cancelled_date"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="investment_operation_view_search" model="ir.ui.view">
+        <field name="name">investment.operation.search</field>
+        <field name="model">investment.operation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Operation"
+                       filter_domain="['|', ('name', 'ilike', self), ('external_ref', 'ilike', self)]"/>
+                <field name="instrument_id"/>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', 'in', ('confirmed', 'settled'))]"/>
+                <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Trade date" name="filter_trade_date" date="trade_date"/>
+                <group>
+                    <filter string="Institution" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Account" name="group_account" context="{'group_by': 'account_id'}"/>
+                    <filter string="Instrument" name="group_instrument" context="{'group_by': 'instrument_id'}"/>
+                    <filter string="Operation type" name="group_type" context="{'group_by': 'operation_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Trade date" name="group_date" context="{'group_by': 'trade_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_investment_operation_buy" model="ir.actions.act_window">
+        <field name="name">Purchases</field>
+        <field name="res_model">investment.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation_type', '=', 'buy')]</field>
+        <field name="context">{'default_operation_type': 'buy'}</field>
+    </record>
+    <record id="action_investment_operation_sell" model="ir.actions.act_window">
+        <field name="name">Sales</field>
+        <field name="res_model">investment.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation_type', '=', 'sell')]</field>
+        <field name="context">{'default_operation_type': 'sell'}</field>
+    </record>
+    <record id="action_investment_operation_transfer" model="ir.actions.act_window">
+        <field name="name">Transfers of securities</field>
+        <field name="res_model">investment.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('operation_type', '=', 'transfer')]</field>
+        <field name="context">{'default_operation_type': 'transfer'}</field>
+    </record>
+    <record id="action_investment_operation" model="ir.actions.act_window">
+        <field name="name">All operations</field>
+        <field name="res_model">investment.operation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
