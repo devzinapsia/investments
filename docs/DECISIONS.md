@@ -12,7 +12,6 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
 | D-06 | Licencia: AGPL-3 como los demás módulos, o una propietaria. Mientras tanto el módulo lleva AGPL-3 | Zinapsia | Primera entrega a un cliente |
-| D-07 | Asistente para cambiar método, alcance o dólar contable con operaciones cargadas (FRD 4): en qué paso o etapa se hace | Zinapsia | Definir antes del paso 2 de la etapa 1 |
 
 ## Decididas (25/12/2026)
 
@@ -47,3 +46,20 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Historial | Chatter también en tipos y perfiles. En registros compartidos, el mensaje indica la compañía y lo ven las demás |
 | Compañía de los maestros | Fija desde el alta, para que nadie mueva registros a otra compañía. Un instrumento solo puede pasar de una compañía a compartido |
 | Tipos iniciales | Fuente en inglés ("Stock", "CEDEAR") y traducción "Acción" |
+| D-07, asistente para cambiar método o alcance del costo con operaciones cargadas | Se hace en la etapa 2. Hasta entonces los pools existentes conservan los suyos y un cambio en Ajustes solo afecta a los nuevos (E1-13) |
+
+### Etapa 1, paso 2 (25/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Transferencia con PPP | El pool y el libro mueven el costo promedio. Los lotes conservan fecha y costo originales, como trazabilidad |
+| Cargos en el costo | Solo los de compra, sin IVA, y si no se mide a valor razonable. Los de venta y los que la entidad factura aparte van a gastos. **A validar con el contador** |
+| Fecha de la cancelación en el libro | La de la operación original. Se rechaza si el período está bloqueado |
+| Método y alcance | Fijos por compañía e instrumento desde la primera operación. Si se cancelan todas, se vuelven a tomar los parámetros |
+| Fecha que manda | La de concertación, para el orden y los bloqueos. No se aceptan fechas futuras |
+| Tipo de cambio | Propone el oficial. Si no hay, es obligatorio cargarlo: nunca se usa 1 |
+| Monedas mezcladas en PPP | No se separa la diferencia de cambio hasta que la tenencia vuelva a cero |
+| Boleto repetido | Se rechaza por cuenta, salvo que la operación anterior esté cancelada |
+| Cancelación | Solo la última operación del pool; en transferencias, de los dos |
+| Numeración | `OPI/<año>/<número>`, una secuencia por compañía. No se usa `INV/` porque es el prefijo habitual de las facturas |
+| Migración | De `19.0.1.0.0` a `19.0.1.1.0` no hay script: solo se agregan tablas. Actualización probada con maestros cargados |
