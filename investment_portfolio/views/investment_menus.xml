@@ -18,6 +18,8 @@
               parent="menu_investment_operations" sequence="30" action="action_investment_operation_transfer"/>
     <menuitem id="menu_investment_operations_all" name="All operations" parent="menu_investment_operations"
               sequence="40" action="action_investment_operation"/>
+    <menuitem id="menu_investment_opening_import" name="Import opening balances" parent="menu_investment_operations"
+              sequence="50" action="action_investment_opening_import" groups="group_investment_accountant"/>
 
     <menuitem id="menu_investment_masters" name="Master data" parent="menu_investment_root" sequence="50"/>
     <menuitem id="menu_investment_instruments" name="Instruments" parent="menu_investment_masters" sequence="10"

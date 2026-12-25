@@ -15,7 +15,7 @@ SEQUENCE_CODE = "investment.operation"
 DRAFT_FIELDS = {
     "operation_type", "account_id", "dest_account_id", "instrument_id", "listing_id", "trade_date",
     "settlement_date", "quantity", "price", "currency_id", "rate", "charge_ids", "external_ref",
-    "analytic_distribution", "opening_without_entry",
+    "analytic_distribution", "opening_without_entry", "opening_cost", "acquisition_date",
 }
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {
@@ -103,6 +103,14 @@ class InvestmentOperation(models.Model):
     opening_without_entry = fields.Boolean(
         string="Without journal entry",
         help="Use it when the balance is already in the opening entry of the accounting.",
+    )
+    opening_cost = fields.Monetary(
+        string="Exact total cost",
+        help="Total cost of the opening balance, in its currency. If it is set, the price is calculated from it.",
+    )
+    acquisition_date = fields.Date(
+        string="Original purchase date", copy=False,
+        help="Date of the lot, which sets the order of FIFO. The operation and its entry keep the trade date.",
     )
 
     gross_amount = fields.Monetary(string="Gross amount", compute="_compute_amounts", store=True)
@@ -192,7 +200,19 @@ class InvestmentOperation(models.Model):
         if self.operation_type not in ("buy", "sell"):
             self.charge_ids = False
         if self.operation_type != "opening":
-            self.opening_without_entry = False
+            self.opening_without_entry = self.opening_cost = self.acquisition_date = False
+
+    @api.onchange("opening_cost", "quantity", "instrument_id", "currency_id")
+    def _onchange_opening_cost(self):
+        if self._has_opening_cost():
+            self.price = self._get_opening_price()
+
+    def _has_opening_cost(self):
+        return self.operation_type == "opening" and bool(self.opening_cost)
+
+    def _get_opening_price(self):
+        """Only informative: with its decimals it may not give the exact cost."""
+        return self.opening_cost * (self.instrument_id.price_base or 1.0) / self.quantity if self.quantity else 0.0
 
     def _get_official_rate(self):
         """Official rate and its date, or (0, False) if there is none.
@@ -233,7 +253,7 @@ class InvestmentOperation(models.Model):
             company = operation.company_id or self.env.company
             operation.is_foreign = bool(operation.currency_id) and operation.currency_id != company.currency_id
 
-    @api.depends("operation_type", "instrument_id", "quantity", "price", "currency_id", "rate", "charge_ids.amount",
+    @api.depends("operation_type", "instrument_id", "quantity", "price", "opening_cost", "currency_id", "rate", "charge_ids.amount",
                  "charge_ids.tax_ids")
     def _compute_amounts(self):
         for operation in self:
@@ -249,7 +269,9 @@ class InvestmentOperation(models.Model):
         company_currency = self.company_currency_id or self.env.company.currency_id
         gross = 0.0
         if self.operation_type != "transfer":
-            gross = currency.round(self.quantity * self.price / (self.instrument_id.price_base or 1.0))
+            gross = currency.round(
+                self.opening_cost if self._has_opening_cost()
+                else self.quantity * self.price / (self.instrument_id.price_base or 1.0))
         charges = currency.round(sum(self.charge_ids.mapped("amount")))
         self.gross_amount = gross
         self.gross_company_amount = company_currency.round(gross * self.rate)
@@ -407,6 +429,8 @@ class InvestmentOperation(models.Model):
         self._lock_operation(("draft",))
         self._check_company()
         self._check_opening_access()
+        if self._has_opening_cost():
+            self.price = self._get_opening_price()
         # Never trust stored amounts: calculate them again.
         self.sudo()._set_amounts()
         profile = self.instrument_id._get_effective_parameter("profile_id", self.company_id)[0]
@@ -473,10 +497,14 @@ class InvestmentOperation(models.Model):
                                   currency=self.currency_id.name))
             if self.currency_id == self.company_currency_id and self.rate != 1:
                 raise UserError(_("The exchange rate of the company currency must be 1."))
-            if self.price <= 0 or self.gross_amount <= 0 or self.gross_company_amount <= 0:
+            if (self.price <= 0 and not self._has_opening_cost()) or self.gross_amount <= 0 or self.gross_company_amount <= 0:
                 raise UserError(_("The price and the amount must be greater than zero."))
         if self.charge_ids and self.operation_type not in ("buy", "sell"):
             raise UserError(_("Only purchases and sales have charges."))
+        if self.operation_type != "opening" and (self.opening_cost or self.acquisition_date):
+            raise UserError(_("Only opening balances have an exact cost and an original purchase date."))
+        if self.acquisition_date and self.acquisition_date > self.trade_date:
+            raise UserError(_("The original purchase date cannot be after the trade date."))
         if self.trade_date > fields.Date.context_today(self):
             raise UserError(_("The trade date cannot be in the future."))
         if self.settlement_date and self.settlement_date < self.trade_date:
@@ -603,7 +631,8 @@ class InvestmentOperation(models.Model):
     def _process_acquisition(self, pool, profile):
         cost, amount_currency = self._get_acquisition_cost(profile)
         self._create_lots([{
-            "pool_id": pool.id, "account_id": self.account_id.id, "date": self.trade_date,
+            "pool_id": pool.id, "account_id": self.account_id.id,
+            "date": self.acquisition_date or self.trade_date,
             "initial_quantity": self.quantity, "remaining_quantity": self.quantity,
             "cost": cost, "remaining_cost": cost, "currency_id": self.currency_id.id,
             "amount_currency": amount_currency, "remaining_amount_currency": amount_currency, "rate": self.rate,

@@ -19,7 +19,7 @@ MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
 PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel",
                   "action_register_payment", "action_open_documents", "action_open_operations",
-                  "action_open_position"}
+                  "action_open_position", "action_download_template", "action_check", "action_import"}
 
 
 @tagged("post_install", "-at_install")

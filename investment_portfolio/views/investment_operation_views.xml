@@ -91,6 +91,8 @@
                             <field name="profile_id" invisible="not profile_id"/>
                             <field name="opening_without_entry" readonly="state != 'draft'"
                                    invisible="operation_type != 'opening'"/>
+                            <field name="acquisition_date" readonly="state != 'draft'"
+                                   invisible="operation_type != 'opening'"/>
                             <field name="analytic_distribution" widget="analytic_distribution"
                                    groups="analytic.group_analytic_accounting" readonly="state != 'draft'"
                                    invisible="operation_type not in ('buy', 'sell')"/>
@@ -101,7 +103,9 @@
                             <field name="quantity" readonly="state != 'draft'"/>
                             <field name="available_quantity"
                                    invisible="state != 'draft' or operation_type not in ('sell', 'transfer')"/>
-                            <field name="price" readonly="state != 'draft'" invisible="operation_type == 'transfer'"/>
+                            <field name="opening_cost" readonly="state != 'draft'" invisible="operation_type != 'opening'"/>
+                            <field name="price" readonly="state != 'draft' or (operation_type == 'opening' and opening_cost)"
+                                   force_save="1" invisible="operation_type == 'transfer'"/>
                             <field name="currency_id" readonly="state != 'draft'" options="{'no_create': True}"
                                    invisible="operation_type == 'transfer'"/>
                             <label for="rate" invisible="operation_type == 'transfer' or not is_foreign"/>

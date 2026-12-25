@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:19+0000\n"
-"PO-Revision-Date: 2026-12-25 22:19+0000\n"
+"POT-Creation-Date: 2026-12-25 22:53+0000\n"
+"PO-Revision-Date: 2026-12-25 22:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -33,6 +33,62 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_account.py:0
 msgid "%(change)s: %(journal)s (%(currency)s)"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s cannot be after the cut-off date."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s has a formula. Paste its value."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s has an error."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s is missing or is not a text."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s must be a cell with date format."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s must be a number."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s must be greater than zero and less than %(limit)s."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "%(column)s: %(value)s does not exist in this company, or is archived."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"%(column)s: %(value)s matches several records. Use the name of the account "
+"or the ISIN of the instrument."
 msgstr ""
 
 #. module: investment_portfolio
@@ -147,10 +203,13 @@ msgid "%s (copy)"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__account_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__account_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_search
@@ -160,8 +219,18 @@ msgid "Account"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__number
 msgid "Account number"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Account number: or the name of the account, if two institutions have the "
+"same number."
 msgstr ""
 
 #. module: investment_portfolio
@@ -551,6 +620,16 @@ msgid "Charges purchase journal"
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Check file"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__is_checked
+msgid "Checked"
+msgstr ""
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "Choose a destination account other than the origin."
@@ -562,6 +641,12 @@ msgstr ""
 msgid ""
 "Choose for the charge %(charge)s one of the products of the accounting "
 "profile."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Choose the file to import."
 msgstr ""
 
 #. module: investment_portfolio
@@ -603,6 +688,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__company_id
@@ -619,6 +705,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__company_currency_id
 msgid "Company currency"
@@ -682,6 +770,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__cost_amount
 msgid "Cost added to the holding, or taken from it."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__company_cost
+msgid "Cost in company currency"
 msgstr ""
 
 #. module: investment_portfolio
@@ -757,6 +850,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__create_uid
@@ -775,6 +870,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__create_date
@@ -783,8 +880,11 @@ msgid "Created on"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__currency_id
 msgid "Currency"
@@ -803,9 +903,28 @@ msgid "Current position"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__date
+msgid "Cut-off date"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__date
 msgid "Date"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_opening_import__date
+msgid ""
+"Date of all the operations and their entries. The original purchase date is "
+"kept in the lots."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__acquisition_date
+msgid ""
+"Date of the lot, which sets the order of FIFO. The operation and its entry "
+"keep the trade date."
 msgstr ""
 
 #. module: investment_portfolio
@@ -835,6 +954,7 @@ msgid "Destination account"
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_date_view_form
 msgid "Discard"
 msgstr ""
@@ -853,6 +973,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__display_name
@@ -885,6 +1007,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid "Documents of %(operation)s"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Download template"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid ""
+"Download the template, fill in one row for each purchase still held, and check the file.\n"
+"                        Either all the rows are imported or none."
 msgstr ""
 
 #. module: investment_portfolio
@@ -933,6 +1067,19 @@ msgid "Empty when the cost is unified per company."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Enter the exchange rate of the purchase: it is never completed with the "
+"current one."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__error
+msgid "Error"
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid "Estimate"
 msgstr ""
@@ -945,6 +1092,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__estimated_result
 msgid "Estimated result"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__opening_cost
+msgid "Exact total cost"
 msgstr ""
 
 #. module: investment_portfolio
@@ -966,8 +1118,23 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__rate
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__rate
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__rate
 msgid "Exchange rate"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Exchange rate of the purchase"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Exchange rate: only for currencies other than the one of the company, at the"
+" purchase date."
 msgstr ""
 
 #. module: investment_portfolio
@@ -985,6 +1152,16 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__fair_value
 msgid "Fair value"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__file
+msgid "File"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__filename
+msgid "File name"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1124,6 +1301,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__id
@@ -1137,6 +1316,8 @@ msgid "ID"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__isin
 msgid "ISIN"
 msgstr ""
@@ -1200,6 +1381,27 @@ msgid "If empty, the interest income account is used."
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__import_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Import"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_opening_import
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_opening_import
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Import opening balances"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Imported opening balances"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__is_foreign
 msgid "In foreign currency"
 msgstr ""
@@ -1228,6 +1430,8 @@ msgid "Initial quantity"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__partner_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__partner_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__partner_id
@@ -1238,10 +1442,19 @@ msgid "Institution"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Instructions"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__instrument_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__instrument_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__instrument
@@ -1255,6 +1468,14 @@ msgid "Instrument"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Instrument (ticker or ISIN)"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__type_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__type_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__type
@@ -1359,6 +1580,22 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_lot_consumption
 msgid "Investment lot consumption"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_opening_import
+msgid "Investment opening balance import"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_opening_import_line
+msgid "Investment opening balance import line"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Investment opening balances"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1490,6 +1727,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__write_uid
@@ -1508,6 +1747,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__write_date
@@ -1536,6 +1777,11 @@ msgstr ""
 msgid ""
 "Leave it empty to share the instrument between companies. Once created, it "
 "can only be cleared."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__line_ids
+msgid "Lines"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1700,6 +1946,14 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Nothing was imported: %(count)s rows have errors. The first one is row "
+"%(row)s: %(error)s"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__name
 msgid "Number"
 msgstr ""
@@ -1768,6 +2022,20 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"One row for each purchase still held, or one for each instrument if there is"
+" no detail."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Only .xlsx files without macros are accepted."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "Only accountants can cancel operations."
 msgstr ""
@@ -1811,6 +2079,13 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"Only opening balances have an exact cost and an original purchase date."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "Only purchases and sales have charges."
 msgstr ""
 
@@ -1841,6 +2116,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid "Opening balance of %(instrument)s"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Opening balances"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1897,6 +2178,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__currency_id
 msgid "Original currency"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__acquisition_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__acquisition_date
+msgid "Original purchase date"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Original purchase date: optional. It sets the order of FIFO. If empty, the "
+"cut-off date is used."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2041,9 +2338,12 @@ msgid "Purchases"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__quantity
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__quantity
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__quantity
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__quantity
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__quantity
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__quantity
 msgid "Quantity"
@@ -2062,6 +2362,21 @@ msgstr ""
 #. module: investment_portfolio
 #: model:res.groups,name:investment_portfolio.group_investment_reader
 msgid "Reader"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__reference
+msgid "Reference"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Reference: a text of your own, such as CI-001. It cannot be repeated in the "
+"account."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2128,6 +2443,32 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__reversed
 msgid "Reversed"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__row
+msgid "Row"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Row %(row)s: %(error)s Nothing was imported."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__row_count
+msgid "Rows"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__error_count
+msgid "Rows with errors"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Rows:"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2262,6 +2603,11 @@ msgid "Taxes"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__template_file
+msgid "Template"
+msgstr ""
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_accounting_profile.py:0
 msgid "The account %(account)s is not a payable account."
@@ -2344,10 +2690,28 @@ msgid "The code of the listing must be unique per instrument."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The columns are not the ones of the template."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid ""
 "The company has no internal transfer account. Set it in the Accounting "
 "settings."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The content of the file is too large."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The cut-off date cannot be in the future."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2383,6 +2747,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The exchange rate of the company currency must be 1."
 msgstr ""
@@ -2393,6 +2758,35 @@ msgstr ""
 msgid ""
 "The expense account of the product %(product)s must be an active current or "
 "non-current asset account: it is the account of the investment."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The file cannot be read. Download the template and fill it in again."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The file has no rows."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The file has too many rows: the limit is %(limit)s."
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "The file is ready to import."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The file is too large: the limit is %(size)s MB."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2456,6 +2850,12 @@ msgid "The operation was cancelled and the lot got the quantity back."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "The original purchase date cannot be after the trade date."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid ""
 "The parameters apply to the active company. Empty ones are inherited from the instrument type\n"
@@ -2494,6 +2894,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The quantity has more than 6 decimals."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The quantity must be greater than zero."
 msgstr ""
@@ -2501,6 +2907,18 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_operation_values_not_negative
 msgid "The quantity, the price and the exchange rate cannot be negative."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The reference %(reference)s is repeated in the file."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "The reference %(reference)s was already used in the account."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2559,6 +2977,13 @@ msgid "There are documents in draft, for accounting to review."
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid ""
+"There are errors in some rows. Correct the file and check it again. Rows "
+"with errors:"
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_position
 msgid "There are no holdings"
 msgstr ""
@@ -2607,6 +3032,8 @@ msgid "This movement is already reversed."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__ticker
 msgid "Ticker"
 msgstr ""
@@ -2623,9 +3050,31 @@ msgid "Total charges"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__total_cost
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__cost
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__cost
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
 msgid "Total cost"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__opening_cost
+msgid ""
+"Total cost of the opening balance, in its currency. If it is set, the price "
+"is calculated from it."
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Total cost:"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Total cost: in the currency of the row, without charges nor VAT."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2682,6 +3131,7 @@ msgid "Unit cost"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_opening_import__without_entry
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__opening_without_entry
 msgid ""
 "Use it when the balance is already in the opening entry of the accounting."
@@ -2695,6 +3145,12 @@ msgstr ""
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Values in use"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "Values only, without formulas."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2747,6 +3203,7 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__without_entry
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__opening_without_entry
 msgid "Without journal entry"
 msgstr ""
@@ -2769,4 +3226,10 @@ msgstr ""
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
 msgid "e.g. Stocks and CEDEARs"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid "id"
 msgstr ""

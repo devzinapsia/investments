@@ -37,3 +37,9 @@
    company, whatever the filters are.
 #. In the vendor bills, use the *Investments* filter, the group by *Investment
    operation* or its optional column to find the documents of the operations.
+#. To load the initial holdings, go to *Investments > Operations > Import opening
+   balances* (accountants). Download the template, fill in one row for each
+   purchase still held, choose the cut-off date and click **Check file**. If no
+   row has errors, click **Import**. The accounts and the instruments must exist,
+   and each file accepts up to 500 rows. A reference already used in the account
+   is refused, so the same file is never imported twice.

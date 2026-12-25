@@ -121,5 +121,16 @@
         <field name="model_id" ref="model_investment_position_date"/>
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
+    <record id="investment_opening_import_own_rule" model="ir.rule">
+        <field name="name">Investment opening import: own records</field>
+        <field name="model_id" ref="model_investment_opening_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="investment_opening_import_line_own_rule" model="ir.rule">
+        <field name="name">Investment opening import line: own records</field>
+        <field name="model_id" ref="model_investment_opening_import_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 
 </odoo>

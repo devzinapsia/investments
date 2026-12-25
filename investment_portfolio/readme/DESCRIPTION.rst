@@ -27,6 +27,8 @@ Financial investments of the company: master data, operations and their cost.
 * **Position:** holdings by institution, account and instrument, with their cost
   and share of the portfolio, today or at a past date. An instrument held at two
   institutions is one total when grouped by instrument.
+* **Import of opening balances:** from a spreadsheet, with a template and a check
+  of every row. Either all the rows are imported or none.
 * **Access rights:** reader, operator, accountant and administrator.
 
 **Accounting is set up first.** This module works on top of an accounting that

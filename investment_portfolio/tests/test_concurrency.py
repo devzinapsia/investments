@@ -16,7 +16,7 @@ class TestConcurrency(BaseCase):
     def _open(self):
         cr = db_connect(get_db_name()).cursor()
         self.addCleanup(cr.close)
-        return api.Environment(cr, api.SUPERUSER_ID, {})
+        return api.Environment(cr, api.SUPERUSER_ID, {"lang": "en_US"})
 
     def test_two_sales_for_the_same_holding(self):
         env = self._open()

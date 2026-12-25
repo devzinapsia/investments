@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_opening_import_view_form" model="ir.ui.view">
+        <field name="name">investment.opening.import.form</field>
+        <field name="model">investment.opening.import</field>
+        <field name="arch" type="xml">
+            <form string="Import opening balances">
+                <sheet>
+                    <field name="is_checked" invisible="1"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <p class="text-muted">
+                        Download the template, fill in one row for each purchase still held, and check the file.
+                        Either all the rows are imported or none.
+                    </p>
+                    <group>
+                        <group>
+                            <field name="date" options="{'max_date': 'today'}"/>
+                            <field name="without_entry"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="file" filename="filename" options="{'accepted_file_extensions': '.xlsx'}"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-danger" role="alert" invisible="not is_checked or not error_count">
+                        There are errors in some rows. Correct the file and check it again. Rows with errors:
+                        <field name="error_count" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="not is_checked or error_count">
+                        <div>The file is ready to import.</div>
+                        <div>Rows: <field name="row_count" class="oe_inline"/></div>
+                        <div>Total cost: <field name="total_cost" class="oe_inline"/></div>
+                    </div>
+                    <field name="line_ids" invisible="not is_checked" readonly="1">
+                        <list create="0" edit="0" delete="0" decoration-danger="error" limit="40">
+                            <field name="row"/>
+                            <field name="error" column_invisible="not parent.error_count" width="900px"/>
+                            <field name="reference" column_invisible="parent.error_count"/>
+                            <field name="account_id" column_invisible="parent.error_count"/>
+                            <field name="instrument_id" column_invisible="parent.error_count"/>
+                            <field name="acquisition_date" column_invisible="parent.error_count"/>
+                            <field name="quantity" column_invisible="parent.error_count"/>
+                            <field name="currency_id" column_invisible="parent.error_count"/>
+                            <field name="cost" column_invisible="parent.error_count"/>
+                            <field name="rate" column_invisible="parent.error_count" optional="hide"/>
+                            <field name="company_currency_id" column_invisible="True"/>
+                            <field name="company_cost" column_invisible="parent.error_count"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"
+                            invisible="not is_checked or error_count"/>
+                    <button name="action_check" type="object" string="Check file" class="btn-primary"
+                            invisible="is_checked and not error_count"/>
+                    <button name="action_download_template" type="object" string="Download template"
+                            class="btn-secondary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_investment_opening_import" model="ir.actions.act_window">
+        <field name="name">Import opening balances</field>
+        <field name="res_model">investment.opening.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+</odoo>

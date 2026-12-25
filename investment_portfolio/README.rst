@@ -31,6 +31,8 @@ Financial investments of the company: master data, operations and their cost.
 * **Position:** holdings by institution, account and instrument, with their cost
   and share of the portfolio, today or at a past date. An instrument held at two
   institutions is one total when grouped by instrument.
+* **Import of opening balances:** from a spreadsheet, with a template and a check
+  of every row. Either all the rows are imported or none.
 * **Access rights:** reader, operator, accountant and administrator.
 
 **Accounting is set up first.** This module works on top of an accounting that
@@ -119,6 +121,12 @@ Usage
    company, whatever the filters are.
 #. In the vendor bills, use the *Investments* filter, the group by *Investment
    operation* or its optional column to find the documents of the operations.
+#. To load the initial holdings, go to *Investments > Operations > Import opening
+   balances* (accountants). Download the template, fill in one row for each
+   purchase still held, choose the cut-off date and click **Check file**. If no
+   row has errors, click **Import**. The accounts and the instruments must exist,
+   and each file accepts up to 500 rows. A reference already used in the account
+   is refused, so the same file is never imported twice.
 
 Bug Tracker
 ===========
