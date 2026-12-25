@@ -21,14 +21,20 @@ Financial investments of the company: master data, operations and their cost.
 * **Lots and movements:** each purchase creates a lot, and each sale consumes
   the oldest ones. The movements are append-only: cancelling an operation adds
   the inverse ones.
+* **Accounting documents:** a purchase creates the vendor bill of the asset,
+  and a sale its vendor credit note plus the entry of the result. The charges
+  go in their own bill, with VAT. They are standard Odoo documents, paid and
+  reconciled as any other bill, and the operation is settled when nothing is
+  left to pay.
+* **Analytic distribution:** optional in purchases and sales. It applies to the
+  charges and the results, never to the account of the investment.
 * **Access rights:** reader, operator, accountant and administrator.
 
 **Accounting is set up first.** This module works on top of an accounting that
 is already configured: it only selects existing journals, accounts and
 currencies, and never creates them.
 
-Bills, journal entries, payments and the position view are not available yet: at
-this point the operations do not create any accounting document.
+The position view, the prices and the valuation are not available yet.
 
 **Table of contents**
 
@@ -59,6 +65,14 @@ Then:
    scope, the default accounting profile and how operations are posted.
 #. Optionally, set other values in *Instrument types*. They apply to the active
    company only.
+#. Create in Accounting a **service** for each kind of asset, whose expense
+   account is the Investments account (a current or non-current asset account),
+   and set it in *Configuration > Instrument types*. An instrument can have its
+   own. The account is fixed by the first operation of the instrument.
+#. Create a service for each charge (commissions, fees), with its expense
+   account and its VAT, and add them to the accounting profile.
+#. *Configuration > Settings* tells whether the internal transfer account and
+   its reconciliation model are ready. They are set up in Accounting.
 
 Usage
 =====
@@ -87,6 +101,15 @@ Usage
 #. The charges are entered without VAT. They are part of the cost of a purchase
    only if the profile does not measure at fair value and the institution does
    not bill them apart.
+#. Confirming creates the documents, posted or in draft according to the
+   settings. Their amounts and status can only be changed from the operation.
+#. If the journal of the charges uses fiscal documents, their bill stays in
+   draft until the document type and number are completed.
+#. Reconcile the bank transaction with the documents, or click **Register
+   payment** (accountants). The operation becomes settled by itself.
+#. Cancelling reverses the documents with their original date. Undo the
+   reconciliations first. If the bill of the charges is a posted fiscal
+   document, register before the credit note of the institution.
 
 Bug Tracker
 ===========

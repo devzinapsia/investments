@@ -19,9 +19,6 @@ class TestOperations(InvestmentCommon):
         super().setUpClass()
         cls._setup_operations()
 
-    def _charges(self, amount):
-        return {"charge_ids": [Command.create({"name": "Commission", "amount": amount})]}
-
     def _assert_result(self, operation, cost, sale, fx=0.0):
         self.assertRecordValues(operation, [{
             "state": "confirmed", "cost_amount": cost, "sale_result": sale, "fx_result": fx,
@@ -43,7 +40,7 @@ class TestOperations(InvestmentCommon):
     # Acceptance cases
     # ------------------------------------------------------------------
     def test_e1_01_purchase_with_charges(self):
-        """Cost and charges. The bills and the VAT come in step 3."""
+        """Cost and charges. The bills are in test_documents."""
         buy = self._operation("buy", 100, 1000, **self._charges(500))
         self.assertRecordValues(buy, [{
             "gross_amount": 100000, "charges_amount": 500, "net_amount": 100500, "cost_amount": 100000,

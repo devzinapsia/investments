@@ -19,3 +19,11 @@ Then:
    scope, the default accounting profile and how operations are posted.
 #. Optionally, set other values in *Instrument types*. They apply to the active
    company only.
+#. Create in Accounting a **service** for each kind of asset, whose expense
+   account is the Investments account (a current or non-current asset account),
+   and set it in *Configuration > Instrument types*. An instrument can have its
+   own. The account is fixed by the first operation of the instrument.
+#. Create a service for each charge (commissions, fees), with its expense
+   account and its VAT, and add them to the accounting profile.
+#. *Configuration > Settings* tells whether the internal transfer account and
+   its reconciliation model are ready. They are set up in Accounting.

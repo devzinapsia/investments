@@ -34,6 +34,21 @@ class InvestmentSettings(models.TransientModel):
         [("auto", "Automatic"), ("draft", "Draft")], string="Operations posting", required=True,
     )
 
+    is_transfer_account_missing = fields.Boolean(
+        string="Transfer account missing", compute="_compute_transfer_setup")
+    is_transfer_model_missing = fields.Boolean(
+        string="Transfer model missing", compute="_compute_transfer_setup")
+
+    @api.depends("company_id")
+    def _compute_transfer_setup(self):
+        """The standard internal transfers need both. They are set up in Accounting."""
+        for settings in self:
+            account = settings.company_id.transfer_account_id
+            settings.is_transfer_account_missing = not account
+            settings.is_transfer_model_missing = not account or not self.env["account.reconcile.model"].search_count([
+                ("company_id", "=", settings.company_id.id), ("line_ids.account_id", "=", account.id),
+            ], limit=1)
+
     @api.model
     def default_get(self, fields_list):
         values = super().default_get(fields_list)

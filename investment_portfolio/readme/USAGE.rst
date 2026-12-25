@@ -22,3 +22,12 @@
 #. The charges are entered without VAT. They are part of the cost of a purchase
    only if the profile does not measure at fair value and the institution does
    not bill them apart.
+#. Confirming creates the documents, posted or in draft according to the
+   settings. Their amounts and status can only be changed from the operation.
+#. If the journal of the charges uses fiscal documents, their bill stays in
+   draft until the document type and number are completed.
+#. Reconcile the bank transaction with the documents, or click **Register
+   payment** (accountants). The operation becomes settled by itself.
+#. Cancelling reverses the documents with their original date. Undo the
+   reconciliations first. If the bill of the charges is a posted fiscal
+   document, register before the credit note of the institution.

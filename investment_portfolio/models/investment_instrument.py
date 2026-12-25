@@ -58,6 +58,12 @@ class InvestmentInstrument(models.Model):
     profile_source = fields.Selection(
         PARAMETER_SOURCES, string="Accounting profile source", compute="_compute_effective_parameters",
     )
+    effective_product_id = fields.Many2one(
+        "product.product", string="Effective asset product", compute="_compute_effective_parameters",
+    )
+    product_source = fields.Selection(
+        PARAMETER_SOURCES, string="Asset product source", compute="_compute_effective_parameters",
+    )
 
     _ticker_uniq = models.UniqueIndex(
         "(type_id, ticker, COALESCE(company_id, 0)) WHERE ticker IS NOT NULL",
@@ -123,7 +129,7 @@ class InvestmentInstrument(models.Model):
         for value, source in (
             (instrument[name], "instrument"),
             (instrument.type_id[name], "type"),
-            (company[company_field], "company"),
+            (company[company_field] if company_field else False, "company"),
         ):
             if value:
                 return value, source
@@ -139,6 +145,8 @@ class InvestmentInstrument(models.Model):
                 instrument._get_effective_parameter("cost_scope"))
             instrument.effective_profile_id, instrument.profile_source = (
                 instrument._get_effective_parameter("profile_id"))
+            instrument.effective_product_id, instrument.product_source = (
+                instrument._get_effective_parameter("product_id"))
 
     @api.model
     def _normalize_vals(self, vals):

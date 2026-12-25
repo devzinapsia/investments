@@ -12,6 +12,7 @@
                 <field name="cost_method" optional="show"/>
                 <field name="cost_scope" optional="show"/>
                 <field name="profile_id" optional="show"/>
+                <field name="product_id" optional="hide"/>
             </list>
         </field>
     </record>
@@ -37,6 +38,8 @@
                         <group string="Default parameters" name="parameters">
                             <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>
                             <field name="cost_scope" placeholder="Inherited" readonly="not can_edit_parameters"/>
+                            <field name="product_id" placeholder="Inherited" readonly="not can_edit_parameters"
+                                   options="{'no_create': True}"/>
                             <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                    options="{'no_create': True}"/>
                         </group>

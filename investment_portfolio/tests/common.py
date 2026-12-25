@@ -28,10 +28,47 @@ class InvestmentCommon(AccountTestInvoicingCommon):
         if cls.company_a.currency_id == cls.foreign:
             cls.foreign = cls.env.ref("base.USD")
         cls.foreign.active = True
+        # Everything that must NOT reach the documents of the assets: taxes on
+        # the account and the product, and the payable account of the partner.
+        cls.asset_accounts, cls.payable_accounts, cls.charge_products, asset_products = {}, {}, {}, {}
+        for data in (cls.company_data, cls.data_b):
+            company = data["company"]
+            Account = cls.env["account.account"].with_company(company)
+            vat_account = Account.create({"name": "Test VAT", "code": "TINV3", "account_type": "asset_current"})
+            tax = cls.env["account.tax"].with_company(company).create({
+                "name": "Test VAT 21%", "amount": 21, "type_tax_use": "purchase", "company_id": company.id,
+                "price_include_override": "tax_excluded",
+                "tax_group_id": data["default_tax_purchase"].tax_group_id.id,
+                "country_id": data["default_tax_purchase"].country_id.id,
+                **{name: [Command.create({"repartition_type": "base"}),
+                          Command.create({"repartition_type": "tax", "account_id": vat_account.id})]
+                   for name in ("invoice_repartition_line_ids", "refund_repartition_line_ids")},
+            })
+            cls.asset_accounts[company] = Account.create({
+                "name": "Test investments", "code": "TINV1", "account_type": "asset_current",
+                "tax_ids": [Command.set(tax.ids)],
+            })
+            cls.payable_accounts[company] = Account.create({
+                "name": "Test investments payable", "code": "TINV2", "account_type": "liability_payable",
+                "reconcile": True,
+            })
+            Product = cls.env["product.product"].with_company(company)
+            asset_products[company], cls.charge_products[company] = Product.create([{
+                "name": name, "type": "service", "company_id": company.id,
+                "property_account_expense_id": account.id, "supplier_taxes_id": [Command.set(tax.ids)],
+            } for name, account in (
+                ("Test asset", cls.asset_accounts[company]), ("Test commission", data["default_account_expense"]),
+            )])
+        cls.asset_products = asset_products
+        cls.asset_account = cls.asset_accounts[cls.company_a]
+        cls.payable_account = cls.payable_accounts[cls.company_a]
+        cls.charge_product = cls.charge_products[cls.company_a]
         cls.profile_a = cls._create_profile(cls.company_data, "Profile A")
         cls.profile_b = cls._create_profile(cls.data_b, "Profile B")
         cls.type_stock = cls.env.ref("investment_portfolio.instrument_type_stock")
         cls.type_test = cls.env["investment.instrument.type"].create({"name": "Test type", "code": "TEST_TYPE"})
+        for company, product in asset_products.items():
+            cls.type_test.with_company(company).product_id = product
         cls.instrument = cls.env["investment.instrument"].create({
             "name": "Shared instrument", "ticker": "SHRD", "type_id": cls.type_test.id,
         })
@@ -66,7 +103,9 @@ class InvestmentCommon(AccountTestInvoicingCommon):
             "asset_journal_id": journal.id,
             "charges_journal_id": data["default_journal_purchase"].id,
             "misc_journal_id": data["default_journal_misc"].id,
-            "payable_account_id": data["default_account_payable"].id,
+            "payable_account_id": cls.payable_accounts[data["company"]].id,
+            "charge_product_ids": [Command.set(cls.charge_products[data["company"]].ids)],
+            "opening_account_id": data["default_account_assets"].id,
             "interest_income_account_id": data["default_account_revenue"].id,
             "interest_expense_account_id": data["default_account_expense"].id,
         }
@@ -115,6 +154,13 @@ class InvestmentCommon(AccountTestInvoicingCommon):
             operation.action_confirm()
         return operation
 
+    def _new_service(self, account, **vals):
+        return self.env["product.product"].with_company(self.company_a).create({
+            "name": "Other product", "type": "service", "property_account_expense_id": account.id, **vals})
+
+    def _charges(self, amount, **vals):
+        return {"charge_ids": [Command.create({"product_id": self.charge_product.id, "amount": amount, **vals})]}
+
     def _foreign(self, rate):
         return {"currency_id": self.foreign.id, "rate": rate}
 
@@ -125,7 +171,7 @@ class InvestmentCommon(AccountTestInvoicingCommon):
         ])
 
     def _assert_books(self):
-        """Rule 2 of the FRD, as far as this step goes: pools = ledger = lots."""
+        """Rule 2 of the FRD: accounting = pools = ledger = lots."""
         self.env.flush_all()
         self.env.invalidate_all()
         for pool in self.env["investment.cost.pool"].search([]):
@@ -135,3 +181,12 @@ class InvestmentCommon(AccountTestInvoicingCommon):
             self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_quantity")), pool.quantity, 6)
             if pool.cost_method == "fifo" or not pool.quantity:
                 self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_cost")), pool.cost, 2)
+        for company, account in self.asset_accounts.items():
+            [(balance,)] = self.env["account.move.line"]._read_group(
+                [("account_id", "=", account.id), ("parent_state", "!=", "cancel")], aggregates=["balance:sum"])
+            without_entry = self.env["investment.operation"].search([
+                ("company_id", "=", company.id), ("opening_without_entry", "=", True),
+                ("state", "in", ("confirmed", "settled")),
+            ])
+            cost = sum(self.env["investment.cost.pool"].search([("asset_account_id", "=", account.id)]).mapped("cost"))
+            self.assertAlmostEqual(balance or 0.0, cost - sum(without_entry.mapped("cost_amount")), 2)

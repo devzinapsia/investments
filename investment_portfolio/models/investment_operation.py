@@ -2,7 +2,7 @@ import logging
 from contextlib import contextmanager
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, LockError, UserError
+from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 from odoo.tools import format_date
 
 from .investment_cost_pool import QUANTITY_PRECISION
@@ -15,16 +15,20 @@ SEQUENCE_CODE = "investment.operation"
 DRAFT_FIELDS = {
     "operation_type", "account_id", "dest_account_id", "instrument_id", "listing_id", "trade_date",
     "settlement_date", "quantity", "price", "currency_id", "rate", "charge_ids", "external_ref",
+    "analytic_distribution", "opening_without_entry",
 }
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {
     "name", "state", "profile_id", "cost_amount", "sale_result", "fx_result",
     "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
     "lot_ids", "consumption_ids", "ledger_ids",
+    "asset_account_id", "asset_move_id", "charge_move_id", "result_move_id", "move_ids",
 }
+FLOW_LISTS = {"lot_ids", "consumption_ids", "ledger_ids", "move_ids"}
 # Calculated and stored, and calculated again on confirmation.
 COMPUTED_FIELDS = {
     "company_id", "partner_id", "gross_amount", "gross_company_amount", "charges_amount", "net_amount",
+    "tax_amount", "total_amount",
 }
 PROTECTED_FIELDS = FLOW_FIELDS | COMPUTED_FIELDS
 
@@ -32,7 +36,7 @@ PROTECTED_FIELDS = FLOW_FIELDS | COMPUTED_FIELDS
 class InvestmentOperation(models.Model):
     _name = "investment.operation"
     _description = "Investment operation"
-    _inherit = ["investment.record.mixin", "mail.thread", "mail.activity.mixin"]
+    _inherit = ["investment.record.mixin", "analytic.mixin", "mail.thread", "mail.activity.mixin"]
     _order = "trade_date desc, id desc"
     _rec_names_search = ["name", "external_ref"]
     _check_company_auto = True
@@ -90,6 +94,16 @@ class InvestmentOperation(models.Model):
         string="Broker reference", copy=False, tracking=True,
         help="Number of the contract note. It cannot be repeated in the account.",
     )
+    charge_product_ids = fields.Many2many(
+        "product.product", string="Available charge products", compute="_compute_charge_product_ids")
+    analytic_distribution = fields.Json(
+        string="Analytic distribution",
+        help="Applied to the charges and the results. Buying or selling the asset itself is not a cost nor an income.",
+    )
+    opening_without_entry = fields.Boolean(
+        string="Without journal entry",
+        help="Use it when the balance is already in the opening entry of the accounting.",
+    )
 
     gross_amount = fields.Monetary(string="Gross amount", compute="_compute_amounts", store=True)
     gross_company_amount = fields.Monetary(
@@ -101,6 +115,10 @@ class InvestmentOperation(models.Model):
     )
     net_amount = fields.Monetary(
         string="Net amount", compute="_compute_amounts", store=True, help="Gross amount plus or minus the charges, without VAT.",
+    )
+    tax_amount = fields.Monetary(string="VAT of the charges", compute="_compute_amounts", store=True)
+    total_amount = fields.Monetary(
+        string="Total", compute="_compute_amounts", store=True, help="Net amount plus or minus the VAT of the charges.",
     )
 
     cost_amount = fields.Monetary(
@@ -173,6 +191,8 @@ class InvestmentOperation(models.Model):
             self.listing_id = False
         if self.operation_type not in ("buy", "sell"):
             self.charge_ids = False
+        if self.operation_type != "opening":
+            self.opening_without_entry = False
 
     def _get_official_rate(self):
         """Official rate and its date, or (0, False) if there is none.
@@ -213,11 +233,12 @@ class InvestmentOperation(models.Model):
             company = operation.company_id or self.env.company
             operation.is_foreign = bool(operation.currency_id) and operation.currency_id != company.currency_id
 
-    @api.depends("operation_type", "instrument_id", "quantity", "price", "currency_id", "rate", "charge_ids.amount")
+    @api.depends("operation_type", "instrument_id", "quantity", "price", "currency_id", "rate", "charge_ids.amount",
+                 "charge_ids.tax_ids")
     def _compute_amounts(self):
         for operation in self:
             if operation.state not in (False, "draft"):
-                for name in ("gross_amount", "gross_company_amount", "charges_amount", "net_amount"):
+                for name in COMPUTED_FIELDS - {"company_id", "partner_id"}:
                     operation[name] = operation[name]
                 continue
             operation._set_amounts()
@@ -234,6 +255,22 @@ class InvestmentOperation(models.Model):
         self.gross_company_amount = company_currency.round(gross * self.rate)
         self.charges_amount = charges
         self.net_amount = gross - charges if self.operation_type == "sell" else gross + charges
+        # sudo: only the rates of the taxes, to show the total.
+        taxes = currency.round(sum(
+            tax["amount"]
+            for charge in self.charge_ids
+            for tax in charge.sudo().tax_ids._origin.compute_all(charge.amount, currency)["taxes"]
+        ))
+        self.tax_amount = taxes
+        self.total_amount = self.net_amount - taxes if self.operation_type == "sell" else self.net_amount + taxes
+
+    @api.depends("instrument_id", "account_id")
+    @api.depends_context("company")
+    def _compute_charge_product_ids(self):
+        for operation in self:
+            profile = operation.instrument_id and operation.instrument_id._get_effective_parameter(
+                "profile_id", operation.company_id or self.env.company)[0]
+            operation.charge_product_ids = profile.charge_product_ids if profile else False
 
     @api.depends("operation_type", "state", "account_id", "instrument_id", "quantity", "price", "currency_id", "rate")
     def _compute_preview(self):
@@ -279,7 +316,7 @@ class InvestmentOperation(models.Model):
             # Explicit values, so default_* context keys and user defaults do
             # not reach them. The mixin takes care of the calculated ones.
             vals = {key: value for key, value in vals.items() if key not in PROTECTED_FIELDS}
-            vals.update(dict.fromkeys(FLOW_FIELDS - {"lot_ids", "consumption_ids", "ledger_ids"}, False), state="draft")
+            vals.update(dict.fromkeys(FLOW_FIELDS - FLOW_LISTS, False), state="draft")
             self._normalize_vals(vals)
             clean_list.append(vals)
         operations = super().create(clean_list)
@@ -378,6 +415,8 @@ class InvestmentOperation(models.Model):
         pools = pool | dest_pool
         pools._lock()
         self._check_chronology(pools)
+        asset_account = pool._get_asset_account(self.company_id, self.instrument_id)
+        pools.asset_account_id = asset_account
         if self.operation_type in ("opening", "buy"):
             vals = self._process_acquisition(pool, profile)
         elif self.operation_type == "sell":
@@ -390,9 +429,11 @@ class InvestmentOperation(models.Model):
             "name": self._next_name(),
             "state": "confirmed",
             "profile_id": profile.id,
+            "asset_account_id": asset_account.id,
             "confirmed_by_id": self.env.uid,
             "confirmed_date": fields.Datetime.now(),
         })
+        self._create_documents()
 
     def _next_name(self):
         # sudo: users have no rights on sequences. One per company, created
@@ -446,14 +487,19 @@ class InvestmentOperation(models.Model):
         # sudo: operators cannot read journals. Only to know the lock dates;
         # the exceptions are still the ones of the user.
         profile = profile.sudo()
-        journal = profile.asset_journal_id if self.operation_type in ("buy", "sell") else profile.misc_journal_id
+        # The bill of the charges is not here: Odoo books it in the next open
+        # period, as any bill that arrives late.
+        journals = {
+            "buy": profile.asset_journal_id, "sell": profile.asset_journal_id | profile.misc_journal_id,
+        }.get(self.operation_type, profile.misc_journal_id)
         company = self.company_id.sudo()
-        violated = company._get_violated_lock_dates(self.trade_date, False, journal)
-        if violated:
-            raise UserError(_(
-                "The date %(date)s is in a locked period: %(locks)s.",
-                date=format_date(self.env, self.trade_date), locks=company._format_lock_dates(violated),
-            ))
+        for journal in journals:
+            violated = company._get_violated_lock_dates(self.trade_date, False, journal)
+            if violated:
+                raise UserError(_(
+                    "The date %(date)s is in a locked period: %(locks)s.",
+                    date=format_date(self.env, self.trade_date), locks=company._format_lock_dates(violated),
+                ))
 
     def _check_chronology(self, pools):
         for pool in pools:
@@ -475,6 +521,25 @@ class InvestmentOperation(models.Model):
                 instrument=self.instrument_id.display_name, quantity=self.quantity,
             ))
 
+    def _are_charges_in_cost(self, profile):
+        return (self.operation_type == "buy" and profile.measurement_method != "fair_value"
+                and self.account_id.charges_mode == "per_operation")
+
+    def _get_charges_company_amount(self):
+        """Charges in company currency, without VAT, rounded as in their bill:
+        it depends on the rounding method of the company."""
+        # sudo: operators cannot read every tax detail. Only a calculation.
+        operation = self.sudo()
+        Tax = operation.env["account.tax"]
+        lines = [Tax._prepare_base_line_for_taxes_computation(
+            None, price_unit=charge.amount, quantity=1.0, currency_id=operation.currency_id, rate=1.0 / operation.rate,
+            tax_ids=charge.tax_ids, product_id=charge.product_id, partner_id=operation.partner_id,
+        ) for charge in operation.charge_ids]
+        Tax._add_tax_details_in_base_lines(lines, operation.company_id)
+        Tax._round_base_lines_tax_details(lines, operation.company_id)
+        return sum(
+            line["tax_details"]["total_excluded"] + line["tax_details"]["delta_total_excluded"] for line in lines)
+
     def _get_acquisition_cost(self, profile):
         """Cost of a purchase: (company currency, currency of the operation).
 
@@ -484,9 +549,8 @@ class InvestmentOperation(models.Model):
         """
         self.ensure_one()
         cost, amount_currency = self.gross_company_amount, self.gross_amount
-        if (self.operation_type == "buy" and profile.measurement_method != "fair_value"
-                and self.account_id.charges_mode == "per_operation"):
-            cost += sum(self.company_currency_id.round(charge.amount * self.rate) for charge in self.charge_ids)
+        if self._are_charges_in_cost(profile):
+            cost += self._get_charges_company_amount()
             amount_currency += self.charges_amount
         return self.company_currency_id.round(cost), self.currency_id.round(amount_currency)
 
@@ -611,7 +675,8 @@ class InvestmentOperation(models.Model):
         """Add the inverse movements, with the date of the operation, and give
         the lots back what was taken from them."""
         self.ensure_one()
-        self._lock_operation(("confirmed",))
+        self._lock_operation(("confirmed", "settled"))
+        self._check_documents_cancellable()
         self._check_lock_dates(self.profile_id)
         lines = self.ledger_ids
         # sudo: pools, lots and consumptions are only written by this flow.
@@ -647,6 +712,7 @@ class InvestmentOperation(models.Model):
         })
         # The unique index of the broker reference reads the state.
         self.flush_recordset()
+        self._cancel_documents()
 
 
 class InvestmentOperationCharge(models.Model):
@@ -657,14 +723,47 @@ class InvestmentOperationCharge(models.Model):
     _inherit = ["investment.record.mixin"]
     _fixed_field = "operation_id"
     _order = "id"
+    _check_company_auto = True
 
     operation_id = fields.Many2one("investment.operation", required=True, index=True, ondelete="cascade")
     company_id = fields.Many2one(related="operation_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="operation_id.currency_id")
-    name = fields.Char(string="Description", required=True)
+    product_id = fields.Many2one(
+        "product.product", string="Product", ondelete="restrict", check_company=True,
+        help="One of the charge products of the accounting profile. It sets the expense account.",
+    )
+    name = fields.Char(
+        string="Description", required=True, compute="_compute_name", store=True, readonly=False, precompute=True,
+    )
     amount = fields.Monetary(help="Amount without VAT.")
+    tax_ids = fields.Many2many(
+        "account.tax", string="Taxes", compute="_compute_tax_ids", store=True, readonly=False,
+        check_company=True, domain="[('type_tax_use', '=', 'purchase')]",
+    )
 
     _amount_positive = models.Constraint("CHECK (amount >= 0)", "The amount of a charge cannot be negative.")
+
+    @api.depends("product_id")
+    def _compute_name(self):
+        for charge in self:
+            charge.name = charge.product_id.name or charge.name
+
+    @api.depends("product_id")
+    def _compute_tax_ids(self):
+        for charge in self:
+            company = charge.operation_id.company_id or self.env.company
+            # sudo: the product can have taxes of companies the user cannot read.
+            taxes = charge.product_id.sudo().supplier_taxes_id._filter_taxes_by_company(company)
+            charge.tax_ids = taxes.ids
+
+    @api.constrains("tax_ids")
+    def _check_taxes(self):
+        for tax in self.sudo().tax_ids:
+            if tax.type_tax_use != "purchase" or tax.price_include:
+                raise ValidationError(_(
+                    "The tax %(tax)s cannot be used: the charges need purchase taxes not included in the price.",
+                    tax=tax.name,
+                ))
 
     def _check_draft(self):
         if any(charge.operation_id.state != "draft" for charge in self):

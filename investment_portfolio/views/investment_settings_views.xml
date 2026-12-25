@@ -29,6 +29,20 @@
                                  help="Post the documents when an operation is confirmed, or leave them in draft for accounting to review.">
                             <field name="posting_mode"/>
                         </setting>
+                        <setting id="investment_transfers" string="Internal transfers"
+                                 help="Funds are moved between the bank and the broker with the standard internal transfers of Odoo.">
+                            <field name="is_transfer_account_missing" invisible="1"/>
+                            <field name="is_transfer_model_missing" invisible="1"/>
+                            <div class="text-warning" invisible="not is_transfer_account_missing">
+                                The company has no internal transfer account. Set it in the Accounting settings.
+                            </div>
+                            <div class="text-warning" invisible="is_transfer_account_missing or not is_transfer_model_missing">
+                                No reconciliation model uses the internal transfer account. Create it in Accounting.
+                            </div>
+                            <div class="text-success" invisible="is_transfer_account_missing or is_transfer_model_missing">
+                                The transfer account and its reconciliation model are ready.
+                            </div>
+                        </setting>
                     </block>
                 </app>
             </form>

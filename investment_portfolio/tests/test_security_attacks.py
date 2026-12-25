@@ -17,7 +17,8 @@ from .common import InvestmentCommon
 
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
-PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel"}
+PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel",
+                  "action_register_payment", "action_open_documents"}
 
 
 @tagged("post_install", "-at_install")
@@ -76,7 +77,8 @@ class TestSecurityAttacks(InvestmentCommon):
         accountant = self.users["accountant"]
         Instrument = self.env["investment.instrument"].with_user(accountant)
         vals = {"name": "Attack", "type_id": self.type_test.id}
-        for name, value in (("cost_method", "fifo"), ("cost_scope", "company"), ("profile_id", self.profile_a.id)):
+        for name, value in (("cost_method", "fifo"), ("cost_scope", "company"), ("profile_id", self.profile_a.id),
+                            ("product_id", self.asset_products[self.company_a].id)):
             with self.assertRaises(AccessError):
                 Instrument.create({**vals, name: value})
             for new_value in (value, False):
@@ -246,6 +248,9 @@ class TestSecurityAttacks(InvestmentCommon):
             "state": "cancelled", "name": "HACK", "cost_amount": 1, "sale_result": 1, "fx_result": 1,
             "gross_amount": 1, "gross_company_amount": 1, "charges_amount": 1, "net_amount": 1,
             "profile_id": self.profile_a.id, "confirmed_by_id": 1, "company_id": self.company_b.id,
+            "tax_amount": 1, "total_amount": 1, "asset_account_id": self.asset_account.id,
+            "asset_move_id": done.asset_move_id.id, "charge_move_id": done.asset_move_id.id,
+            "result_move_id": done.asset_move_id.id, "move_ids": [(5, 0, 0)],
             "lot_ids": [(5, 0, 0)], "consumption_ids": [(5, 0, 0)], "ledger_ids": [(5, 0, 0)],
         }
         for role in ("operator", "accountant", "admin"):
@@ -269,15 +274,127 @@ class TestSecurityAttacks(InvestmentCommon):
         self._setup_operations()
         operation = self._as(self.env["investment.operation"], "operator").with_context(
             default_state="confirmed", default_name="HACK", default_cost_amount=1, default_gross_amount=1,
-            default_company_id=self.company_b.id, default_sale_result=5,
+            default_company_id=self.company_b.id, default_sale_result=5, default_asset_move_id=1,
+            default_asset_account_id=self.payable_account.id, default_total_amount=7,
         ).create({
             "account_id": self.broker_account.id, "instrument_id": self.instrument.id, "quantity": 10, "price": 10,
             "trade_date": self.day, "currency_id": self.company_a.currency_id.id,
         })
         self.assertRecordValues(operation.sudo(), [{
             "state": "draft", "name": False, "cost_amount": 0, "gross_amount": 100, "sale_result": 0,
-            "company_id": self.company_a.id,
+            "company_id": self.company_a.id, "asset_move_id": False, "asset_account_id": False, "total_amount": 100,
         }])
+
+    # ------------------------------------------------------------------
+    # Documents
+    # ------------------------------------------------------------------
+    def test_documents_cannot_be_changed_outside(self):
+        self._setup_operations()
+        other = self.env["account.account"].search([
+            ("company_ids", "=", self.company_a.id), ("account_type", "=", "asset_current"),
+            ("id", "!=", self.asset_account.id),
+        ], limit=1)
+        for mode in ("auto", "draft"):
+            self.company_a.investment_posting_mode = mode
+            self._operation("buy", 10, 10, **self._charges(5))
+            sale = self._operation("sell", 5, 12, **self._charges(5))
+            for move in (sale.asset_move_id, sale.charge_move_id, sale.result_move_id):
+                as_admin = self._as(move, "admin")
+                line = as_admin.line_ids[0]
+                product_line = as_admin.line_ids.filtered(lambda line: line.balance)[0]
+                attacks = [
+                    as_admin.unlink, as_admin.button_cancel,
+                    lambda: as_admin.write({"state": "cancel"}),
+                    lambda: as_admin.write({"journal_id": self.profile_a.asset_journal_id.id
+                                            if move == sale.charge_move_id else self.company_data["default_journal_purchase"].id}),
+                    lambda: as_admin.write({"partner_id": self.company_b.partner_id.id}),
+                    lambda: as_admin.write({"line_ids": [(5, 0, 0)]}),
+                    lambda: as_admin.write({"line_ids": [(0, 0, {"account_id": other.id, "balance": 1})]}),
+                    lambda: product_line.write({"account_id": other.id}),
+                    lambda: product_line.write({"balance": 99}),
+                    lambda: product_line.with_context(check_move_validity=False, skip_invoice_sync=True).write(
+                        {"balance": 99}),
+                    line.unlink, line.with_context(dynamic_unlink=True, force_delete=True).unlink,
+                    lambda: line.copy({"move_id": move.id}),
+                ]
+                if mode == "auto":
+                    attacks.append(as_admin.button_draft)
+                if move != sale.charge_move_id:
+                    attacks += [
+                        lambda: as_admin.write({"date": "2024-05-05"}), lambda: as_admin._reverse_moves(cancel=True),
+                    ]
+                if move == sale.asset_move_id:
+                    attacks += [
+                        as_admin.action_switch_move_type, lambda: as_admin.write({"invoice_currency_rate": 5}),
+                        lambda: product_line.write({"price_unit": 5}),
+                    ]
+                for number, attack in enumerate(attacks):
+                    with self.subTest(mode=mode, role=move.investment_role, attack=number):
+                        with self.assertRaises(UserError):
+                            attack()
+            self._assert_books()
+            sale.action_cancel()
+
+    def test_document_link_cannot_be_forged(self):
+        self._setup_operations()
+        buy = self._operation("buy", 10, 10)
+        admin = self.users["admin"]
+        Move = self.env["account.move"].with_user(admin).with_context(allowed_company_ids=self.company_a.ids)
+        with self.assertRaises(AccessError):
+            Move.create({"move_type": "entry", "investment_operation_id": buy.id})
+        move = Move.with_context(default_investment_operation_id=buy.id, default_investment_role="asset").create({
+            "move_type": "entry"})
+        self.assertFalse(move.investment_operation_id or move.investment_role)
+        for vals in ({"investment_operation_id": buy.id}, {"investment_role": "charges"}):
+            with self.assertRaises(AccessError):
+                move.write(vals)
+            with self.assertRaises(AccessError):
+                self._as(buy.asset_move_id, "admin").write(dict.fromkeys(vals, False))
+        self.assertFalse(self._as(buy.asset_move_id, "admin").copy().investment_operation_id)
+
+    def test_hostile_context_does_not_reach_the_documents(self):
+        self._setup_operations()
+        draft = self._operation("buy", 10, 10, confirm=False, **self._charges(5))
+        self._as(draft, "operator").with_context(
+            default_move_type="out_invoice", default_journal_id=self.company_data["default_journal_sale"].id,
+            default_state="posted", default_partner_id=self.company_b.partner_id.id, default_name="HACK",
+            default_account_id=self.payable_account.id, default_tax_ids=[], default_currency_id=self.foreign.id,
+            skip_invoice_sync=True, check_move_validity=False, move_reverse_cancel=True,
+        ).action_confirm()
+        self.assertRecordValues(draft.asset_move_id, [{
+            "move_type": "in_invoice", "state": "posted", "amount_total": 100, "partner_id": self.broker.id,
+            "journal_id": self.profile_a.asset_journal_id.id, "currency_id": self.company_a.currency_id.id,
+        }])
+        self.assertAlmostEqual(draft.charge_move_id.amount_total, 6.05)
+        self._assert_books()
+
+    def test_payment_and_documents_need_rights(self):
+        self._setup_operations()
+        buy = self._operation("buy", 10, 10)
+        for role in ("plain", "reader", "operator"):
+            with self.assertRaises(AccessError):
+                self._as(buy, role).action_register_payment()
+        for role in ("reader", "operator"):
+            action = self._as(buy, role).action_open_documents()
+            with self.assertRaises(AccessError):
+                self._as(self.env["account.move"], role).search(action["domain"]).read(["name"])
+            # The screens of these users work without accounting rights.
+            self._as(buy, role).read(["state", "is_charge_number_pending", "has_draft_documents", "total_amount"])
+            self._as(buy, role).web_read({"name": {}, "document_count": {}, "charge_product_ids": {}})
+        self.assertTrue(self._as(buy, "accountant").action_register_payment())
+
+    def test_charges_only_with_the_products_of_the_profile(self):
+        self._setup_operations()
+        other = self._new_service(self.company_data["default_account_expense"])
+        for vals in ({"product_id": other.id}, {"product_id": False, "name": "x"}):
+            draft = self._operation("buy", 1, 10, confirm=False, **self._charges(5, **vals))
+            with self.assertRaises(UserError):
+                self._as(draft, "operator").action_confirm()
+        with self.assertRaises(UserError):
+            self._as(self.env["investment.operation"], "operator").create({
+                "account_id": self.broker_account.id, "instrument_id": self.instrument.id,
+                **self._charges(5, product_id=self.charge_products[self.company_b].id),
+            })
 
     def test_ledger_is_append_only(self):
         self._setup_operations()

@@ -26,6 +26,10 @@ class InvestmentCostPool(models.Model):
     )
     cost_method = fields.Selection(COST_METHODS, string="Cost method", required=True)
     cost_scope = fields.Selection(COST_SCOPES, string="Cost scope", required=True)
+    asset_account_id = fields.Many2one(
+        "account.account", string="Investments account", ondelete="restrict",
+        help="Fixed for the company and the instrument by the first operation.",
+    )
     quantity = fields.Float(digits=QUANTITY_PRECISION)
     cost = fields.Monetary(currency_field="company_currency_id")
     currency_id = fields.Many2one(
@@ -60,6 +64,25 @@ class InvestmentCostPool(models.Model):
             return used.cost_method, used.cost_scope
         return (instrument._get_effective_parameter("cost_method", company)[0],
                 instrument._get_effective_parameter("cost_scope", company)[0])
+
+    @api.model
+    def _get_asset_account(self, company, instrument):
+        """Investments account: like the cost method, fixed by the first
+        operation, so a sale never credits other account than the purchase."""
+        used = self.search([
+            ("company_id", "=", company.id), ("instrument_id", "=", instrument.id),
+            ("last_operation_id", "!=", False), ("asset_account_id", "!=", False),
+        ], limit=1)
+        if used:
+            return used.asset_account_id
+        product = instrument._get_effective_parameter("product_id", company)[0]
+        if not product:
+            raise UserError(_(
+                "%(instrument)s has no product. Set one in the instrument or its type: it defines the account of "
+                "the investment.",
+                instrument=instrument.display_name,
+            ))
+        return product._get_investment_account(company)
 
     @api.model
     def _find(self, company, instrument, account):

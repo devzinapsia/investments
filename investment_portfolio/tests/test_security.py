@@ -97,7 +97,8 @@ class TestSecurity(InvestmentCommon):
             "account_id": account_b.id, "instrument_id": instrument_b.id, "quantity": 2, "price": 10,
             "trade_date": "2024-03-01", "currency_id": self.company_b.currency_id.id,
         }
-        operation_b = Operation.create({**vals, "charge_ids": [Command.create({"name": "Fee", "amount": 1})]})
+        operation_b = Operation.create({**vals, "charge_ids": [Command.create({
+            "product_id": self.charge_products[self.company_b].id, "amount": 1})]})
         operation_b.action_confirm()
         sale_b = Operation.create({**vals, "operation_type": "sell", "quantity": 1})
         sale_b.action_confirm()

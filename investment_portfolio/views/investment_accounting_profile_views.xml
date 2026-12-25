@@ -45,6 +45,9 @@
                             <field name="misc_journal_id" options="{'no_create': True}"/>
                         </group>
                     </group>
+                    <group string="Charges">
+                        <field name="charge_product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
                     <group>
                         <group string="Gains">
                             <field name="interest_income_account_id" options="{'no_create': True}"/>

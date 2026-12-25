@@ -5,11 +5,12 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .res_company import COST_METHODS, COST_SCOPES
 
-# Inheritable parameter -> res.company field with the global value.
+# Inheritable parameter -> res.company field with the global value, if any.
 PARAMETER_FIELDS = {
     "cost_method": "investment_cost_method",
     "cost_scope": "investment_cost_scope",
     "profile_id": "investment_profile_id",
+    "product_id": None,
 }
 
 
@@ -40,6 +41,12 @@ class InvestmentParameterMixin(models.AbstractModel):
         check_company=True, ondelete="restrict",
         help="Leave it empty to inherit the value.",
     )
+    product_id = fields.Many2one(
+        "product.product", string="Asset product", company_dependent=True, copy=False,
+        check_company=True, ondelete="restrict", domain="[('type', '=', 'service')]",
+        help="Service of the asset bills. Its expense account is the account of the investment. "
+             "Leave it empty to inherit the value.",
+    )
     can_edit_parameters = fields.Boolean(string="Can edit parameters", compute="_compute_can_edit_parameters")
 
     def _get_parameter_company(self):
@@ -61,6 +68,12 @@ class InvestmentParameterMixin(models.AbstractModel):
             profile = record.profile_id.sudo()
             if profile and profile.company_id != self.env.company:
                 raise ValidationError(_("The accounting profile belongs to another company."))
+
+    @api.constrains("product_id")
+    def _check_product_account(self):
+        for record in self:
+            if record.product_id:
+                record.product_id._get_investment_account(self.env.company)
 
     def _check_parameter_access(self):
         if not self.env.su and not self.env.user.has_group("investment_portfolio.group_investment_admin"):

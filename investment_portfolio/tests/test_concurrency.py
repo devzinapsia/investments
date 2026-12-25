@@ -22,7 +22,15 @@ class TestConcurrency(BaseCase):
         env = self._open()
         self.assertTrue(env.company.investment_profile_id, "the scratch database needs a default profile")
         account = env["investment.account"].search([("company_id", "=", env.company.id)], limit=1)
+        asset_account = env["account.account"].create({
+            "name": "Concurrency", "code": "TCON%s" % (env["account.account"].search_count([]) + 1),
+            "account_type": "asset_current",
+        })
+        product = env["product.product"].create({
+            "name": "Concurrency", "type": "service", "property_account_expense_id": asset_account.id,
+        })
         instrument = env["investment.instrument"].create({
+            "product_id": product.id,
             "name": "Concurrency", "type_id": env.ref("investment_portfolio.instrument_type_stock").id,
         })
         vals = {

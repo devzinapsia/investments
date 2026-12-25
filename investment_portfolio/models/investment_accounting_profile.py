@@ -43,6 +43,11 @@ class InvestmentAccountingProfile(models.Model):
         ondelete="restrict", domain="[('type', '=', 'purchase')]",
         help="Fiscal purchase journal, for the bills of commissions, fees and VAT.",
     )
+    charge_product_ids = fields.Many2many(
+        "product.product", string="Charge products", check_company=True, tracking=True,
+        domain="[('type', '=', 'service')]",
+        help="Commissions, fees and other charges the operations can use. Each one sets its expense account and VAT.",
+    )
     misc_journal_id = fields.Many2one(
         "account.journal", string="Result journal", required=True, check_company=True, tracking=True,
         ondelete="restrict", domain="[('type', '=', 'general')]",

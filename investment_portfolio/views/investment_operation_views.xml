@@ -19,6 +19,9 @@
                 <field name="gross_amount" optional="show"/>
                 <field name="charges_amount" optional="hide"/>
                 <field name="net_amount" optional="hide"/>
+                <field name="total_amount" optional="hide"/>
+                <field name="analytic_distribution" widget="analytic_distribution" optional="hide"
+                       groups="analytic.group_analytic_accounting"/>
                 <field name="cost_amount" optional="hide"/>
                 <field name="sale_result" optional="hide"/>
                 <field name="fx_result" optional="hide"/>
@@ -39,13 +42,32 @@
                 <header>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
                             invisible="state != 'draft'" groups="investment_portfolio.group_investment_operator"/>
+                    <button name="action_register_payment" type="object" string="Register payment" class="btn-primary"
+                            invisible="not can_register_payment" groups="investment_portfolio.group_investment_accountant"/>
                     <button name="action_cancel" type="object" string="Cancel operation"
-                            invisible="state != 'confirmed'" groups="investment_portfolio.group_investment_accountant"
+                            invisible="state not in ('confirmed', 'settled')"
+                            groups="investment_portfolio.group_investment_accountant"
                             confirm="The movements of this operation will be reversed. Do you want to continue?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,settled"/>
                 </header>
+                <div class="alert alert-warning" role="alert" invisible="not is_charge_number_pending">
+                    The bill of the charges is in draft: complete its document type and number, and post it.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="not has_draft_documents">
+                    There are documents in draft, for accounting to review.
+                </div>
                 <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_open_documents" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not document_count" groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
                     <field name="is_foreign" invisible="1"/>
+                    <field name="can_register_payment" invisible="1"/>
+                    <field name="is_charge_number_pending" invisible="1"/>
+                    <field name="has_draft_documents" invisible="1"/>
+                    <field name="charge_product_ids" invisible="1"/>
                     <field name="company_currency_id" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                     <div class="oe_title">
@@ -67,6 +89,11 @@
                             <field name="external_ref" readonly="state != 'draft'"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="profile_id" invisible="not profile_id"/>
+                            <field name="opening_without_entry" readonly="state != 'draft'"
+                                   invisible="operation_type != 'opening'"/>
+                            <field name="analytic_distribution" widget="analytic_distribution"
+                                   groups="analytic.group_analytic_accounting" readonly="state != 'draft'"
+                                   invisible="operation_type not in ('buy', 'sell')"/>
                         </group>
                     </group>
                     <group>
@@ -92,7 +119,8 @@
                             <field name="gross_amount"/>
                             <field name="gross_company_amount" invisible="not is_foreign"/>
                             <field name="charges_amount" invisible="operation_type == 'opening'"/>
-                            <field name="net_amount" invisible="operation_type == 'opening'"/>
+                            <field name="tax_amount" invisible="operation_type == 'opening'"/>
+                            <field name="total_amount" invisible="operation_type == 'opening'"/>
                         </group>
                     </group>
                     <group>
@@ -110,8 +138,11 @@
                         <page string="Charges" name="charges" invisible="operation_type not in ('buy', 'sell')">
                             <field name="charge_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"
+                                           domain="[('id', 'in', parent.charge_product_ids)]"/>
                                     <field name="name"/>
                                     <field name="amount" sum="Total"/>
+                                    <field name="tax_ids" widget="many2many_tax_tags" options="{'no_create': True}"/>
                                     <field name="currency_id" column_invisible="True"/>
                                 </list>
                             </field>
@@ -158,6 +189,16 @@
                                     <field name="company_currency_id" column_invisible="True"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Accounting" name="accounting" invisible="not asset_account_id" groups="account.group_account_readonly,account.group_account_invoice">
+                            <group>
+                                <group>
+                                    <field name="asset_account_id"/>
+                                    <field name="asset_move_id" invisible="not asset_move_id"/>
+                                    <field name="charge_move_id" invisible="not charge_move_id"/>
+                                    <field name="result_move_id" invisible="not result_move_id"/>
+                                </group>
+                            </group>
                         </page>
                         <page string="Audit" name="audit" invisible="state == 'draft'">
                             <group>

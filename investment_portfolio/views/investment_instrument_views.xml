@@ -57,7 +57,9 @@
                                 <group string="Own values">
                                     <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>
                                     <field name="cost_scope" placeholder="Inherited" readonly="not can_edit_parameters"/>
-                                    <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
+                                    <field name="product_id" placeholder="Inherited" readonly="not can_edit_parameters"
+                                   options="{'no_create': True}"/>
+                            <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                            options="{'no_create': True}"/>
                                 </group>
                                 <group string="Values in use">
@@ -73,6 +75,13 @@
                                         <field name="effective_cost_scope" class="oe_inline"/>
                                         <span class="text-muted" invisible="not cost_scope_source">
                                             (<field name="cost_scope_source" class="oe_inline"/>)
+                                        </span>
+                                    </div>
+                                    <label for="effective_product_id" string="Asset product"/>
+                                    <div>
+                                        <field name="effective_product_id" class="oe_inline"/>
+                                        <span class="text-muted" invisible="not product_source">
+                                            (<field name="product_source" class="oe_inline"/>)
                                         </span>
                                     </div>
                                     <label for="effective_profile_id" string="Accounting profile"/>
