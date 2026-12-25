@@ -11,7 +11,8 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
-| D-06 | Licencia: AGPL-3 como los demás módulos, o una propietaria | Zinapsia | Primera entrega a un cliente |
+| D-06 | Licencia: AGPL-3 como los demás módulos, o una propietaria. Mientras tanto el módulo lleva AGPL-3 | Zinapsia | Primera entrega a un cliente |
+| D-07 | Asistente para cambiar método, alcance o dólar contable con operaciones cargadas (FRD 4): en qué paso o etapa se hace | Zinapsia | Definir antes del paso 2 de la etapa 1 |
 
 ## Decididas (25/12/2026)
 
@@ -30,3 +31,19 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Operaciones retroactivas | Se rechazan |
 | Dólar | Oficial, MEP y CCL; los dos últimos en tabla propia. Contable inicial: oficial |
 | Módulos | Separados por comportamiento |
+
+### Etapa 1, paso 1 (25/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Contabilidad primero | El módulo se implementa sobre una contabilidad ya definida. Diarios (incluidos los de cada moneda), cuentas y monedas se crean en Contabilidad; el módulo solo los selecciona y nunca los crea |
+| Ajustes | Pantalla propia (`investment.settings`), porque los ajustes generales exigen administrador del sistema |
+| Parámetros del tipo | `company_dependent`, igual que en el instrumento |
+| Edición de maestros | Instrumentos y especies: Contador y Administrador. Tipos, cuentas en entidades, perfiles y parámetros: solo Administrador |
+| Permisos contables | Lectura y Operador: ninguno. Contador y Administrador: `account.group_account_user`. Revisar "Registrar pago" del Operador en el paso 3 |
+| Método de medición | Se define en el perfil contable y se hereda a través de él |
+| Productos | Los campos de producto de perfil, tipo e instrumento van en el paso 3 |
+| Aviso de cuenta puente y modelo de conciliación | Paso 3 |
+| Historial | Chatter también en tipos y perfiles. En registros compartidos, el mensaje indica la compañía y lo ven las demás |
+| Compañía de los maestros | Fija desde el alta, para que nadie mueva registros a otra compañía. Un instrumento solo puede pasar de una compañía a compartido |
+| Tipos iniciales | Fuente en inglés ("Stock", "CEDEAR") y traducción "Acción" |

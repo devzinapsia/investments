@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+venv*/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+
+# Odoo (local configuration and data)
+*.conf
+.odoorc
+*.log
+filestore/
+sessions/
+
+# Database dumps and backups: client data, never commit (docs/SECURITY.md)
+*.dump
+*.sql.gz
+*.zip
+*.7z
+*.tar.gz
+*.sql
+# Connectors must ship their neutralize script
+!**/data/neutralize.sql
+
+# Spreadsheets and statements from clients or brokers, never commit
+*.xls
+*.xlsx
+*.xlsm
+*.pdf
+# Import templates shipped with a module
+!**/static/**/*.xlsx
+
+# Secrets
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+
+# Translation leftovers (.pot and .po files ARE committed)
+*.mo
+*.po~
+*.pot~
+
+# Claude Code, personal settings only
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Tooling
+node_modules/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# System (AppleDouble files appear on external drives)
+.DS_Store
+._*
+Thumbs.db
