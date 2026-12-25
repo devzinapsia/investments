@@ -7,8 +7,9 @@
 - **Paso 2** (aprobado): operaciones, pools, lotes y libro, con pruebas de costo.
 - **Paso 3** (aprobado): productos, facturas, notas de crédito, asientos, conciliación y analítica.
 - **Paso 4** (aprobado): vista de posición, consulta a una fecha y pantallas.
+- **Paso 5** (aprobado): carga inicial por Excel. Falta la prueba en staging.
 
-**Siguiente:** etapa 1, paso 5: carga inicial por Excel y prueba en staging. Presentar el plan y esperar el OK.
+**Siguiente:** prueba de la etapa 1 en staging (cliente zinapsia, rama `staging`) y diseño de la etapa 2. Presentar el plan y esperar el OK.
 
 **Pendientes**
 - Validar con el contador el tratamiento de los cargos (`DECISIONS.md`, paso 2) y su comprobante (D-01).

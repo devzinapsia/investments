@@ -94,3 +94,16 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Moneda | Costo en la moneda de la compañía y, opcional, en la original. El selector pesos, dólar oficial, MEP y CCL va en la etapa 2, como prioridad: MEP y CCL necesitan su tabla de cotizaciones |
 | Kanban y vencimiento (FRD 6) | No se incluyen: el vencimiento llega con renta fija y el kanban no suma sin precios |
 | Método y alcance en el instrumento | Con operaciones cargadas se muestran los que fijó la primera, no los de los parámetros |
+
+### Etapa 1, paso 5 (25/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Fecha de corte | Única por archivo: fecha de las operaciones y de los asientos. La compra original queda en el lote y ordena el FIFO |
+| Costo | Manda el costo total, exacto al centavo. El precio unitario es informativo |
+| Todo o nada | Con una fila con error no se carga ninguna. Al importar se vuelve a leer el archivo |
+| Referencia | Obligatoria y única por cuenta, salvo operaciones canceladas. Evita cargar dos veces el mismo archivo |
+| Tipo de cambio | Obligatorio en otra moneda. Nunca se completa con el actual |
+| Maestros | No se crean desde el archivo. Si un número de cuenta o un ticker se repite, se usa el nombre de la cuenta o el ISIN |
+| Límites | `.xlsx` sin macros ni fórmulas, 5 MB y 500 filas. Se habían propuesto 2.000, pero tardaban 188 segundos y Odoo corta a los 120 (o a los 60 de procesador). Con 500: 38 y 18 |
+| Migración | De `19.0.1.3.0` a `19.0.1.4.0` no hay script: solo se agregan dos columnas vacías |
