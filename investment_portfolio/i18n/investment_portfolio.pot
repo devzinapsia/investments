@@ -6,14 +6,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 21:51+0000\n"
-"PO-Revision-Date: 2026-12-25 21:51+0000\n"
+"POT-Creation-Date: 2026-12-25 22:19+0000\n"
+"PO-Revision-Date: 2026-12-25 22:19+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__portfolio_percent
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
+msgid "% of portfolio"
+msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
@@ -146,8 +152,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__account_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__account_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__account_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Account"
 msgstr ""
 
@@ -557,6 +565,12 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_position_report.py:0
+msgid "Choose today or a past date."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__code
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__code
 msgid "Code"
@@ -591,10 +605,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__company_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Company"
 msgstr ""
 
@@ -604,6 +620,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__company_currency_id
 msgid "Company currency"
 msgstr ""
 
@@ -671,6 +688,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__amount_currency
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__amount_currency
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__amount_currency
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__amount_currency
 msgid "Cost in original currency"
 msgstr ""
 
@@ -679,6 +697,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__cost_method
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__cost_method
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__cost_method
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__cost_method
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__cost_method
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
@@ -695,6 +714,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__cost_scope
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__cost_scope
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__cost_scope
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__cost_scope
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__cost_scope
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
@@ -739,6 +759,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__create_uid
 msgid "Created by"
 msgstr ""
@@ -756,6 +777,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__create_date
 msgid "Created on"
 msgstr ""
@@ -776,7 +798,13 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_position_today
+msgid "Current position"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__date
 msgid "Date"
 msgstr ""
 
@@ -807,6 +835,11 @@ msgid "Destination account"
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_date_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_move__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_partial_reconcile__display_name
@@ -823,6 +856,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_record_mixin__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__display_name
@@ -888,6 +923,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_ledger__currency_id
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__currency_id
 msgid "Empty if the cost mixes several currencies."
 msgstr ""
 
@@ -940,6 +976,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_method__fifo
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_settings__cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__res_company__investment_cost_method__fifo
 msgid "FIFO"
@@ -958,6 +995,14 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__charges_journal_id
 msgid "Fiscal purchase journal, for the bills of commissions, fees and VAT."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__operations
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__operations
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__operations
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__operations
+msgid "Fixed by the first operation"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1082,6 +1127,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_record_mixin__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__id
@@ -1183,8 +1230,10 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__partner_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__partner_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__partner_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Institution"
 msgstr ""
 
@@ -1194,22 +1243,26 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__instrument_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__instrument_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__instrument
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Instrument"
 msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__type_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__type_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__type
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Instrument type"
 msgstr ""
 
@@ -1312,6 +1365,7 @@ msgstr ""
 #: model:ir.model,name:investment_portfolio.model_investment_operation
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_bank_statement_line__investment_operation_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_move__investment_operation_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.account_move_view_bill_search
 msgid "Investment operation"
 msgstr ""
 
@@ -1331,6 +1385,16 @@ msgid "Investment parameters"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_position_report
+msgid "Investment position"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_position_date
+msgid "Investment position at a date"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_record_mixin
 msgid "Investment record protections"
 msgstr ""
@@ -1343,6 +1407,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_root
 #: model:res.groups.privilege,name:investment_portfolio.res_groups_privilege_investment
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.account_move_view_bill_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Investments"
 msgstr ""
@@ -1427,6 +1492,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__write_uid
 msgid "Last Updated by"
 msgstr ""
@@ -1444,6 +1510,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -1523,7 +1590,9 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__instrument_currency_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Main currency"
 msgstr ""
 
@@ -1795,6 +1864,12 @@ msgid "Operations"
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_position_report.py:0
+msgid "Operations of %(instrument)s"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__posting_mode
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Operations posting"
@@ -1820,7 +1895,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__currency_id
 msgid "Original currency"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__portfolio_percent
+msgid ""
+"Over the total cost of the company at that date, whatever the filters are."
 msgstr ""
 
 #. module: investment_portfolio
@@ -1857,6 +1939,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_scope__account
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_settings__cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__res_company__investment_cost_scope__account
 msgid "Per account"
@@ -1881,7 +1964,35 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__pool_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__pool_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__pool_id
 msgid "Pool"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_position
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_position
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_graph
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_pivot
+msgid "Position"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_position_report.py:0
+msgid "Position at %(date)s"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_position_date
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_position_date
+msgid "Position at a date"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__position_date
+msgid "Position date"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1934,6 +2045,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__quantity
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__quantity
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__quantity
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__quantity
 msgid "Quantity"
 msgstr ""
 
@@ -2246,6 +2358,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_position_report.py:0
+msgid "The date of the position is not valid."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/res_company.py:0
 msgid "The default investment profile belongs to another company."
 msgstr ""
@@ -2441,6 +2559,11 @@ msgid "There are documents in draft, for accounting to review."
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_position
+msgid "There are no holdings"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_account_number_uniq
 msgid "There is already an account with this number at the institution."
 msgstr ""
@@ -2474,6 +2597,11 @@ msgid "There is not enough holding of %(name)s."
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_position
+msgid "They appear when a purchase or an opening balance is confirmed."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_ledger_reversal_uniq
 msgid "This movement is already reversed."
 msgstr ""
@@ -2492,6 +2620,12 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__charges_amount
 msgid "Total charges"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__cost
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
+msgid "Total cost"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2536,9 +2670,15 @@ msgstr ""
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_scope__company
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_settings__cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__res_company__investment_cost_scope__company
 msgid "Unified per company"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__unit_cost
+msgid "Unit cost"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2555,6 +2695,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Values in use"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_date_view_form
+msgid "View position"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2583,6 +2728,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_method__average
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_settings__cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__res_company__investment_cost_method__average
 msgid "Weighted average"

@@ -31,3 +31,9 @@
 #. Cancelling reverses the documents with their original date. Undo the
    reconciliations first. If the bill of the charges is a posted fiscal
    document, register before the credit note of the institution.
+#. *Investments > Position* shows the holdings, by trade date, and *Position at a
+   date* the ones of a past day. Click a line to see its operations. Cancelled
+   operations never appear, and the percentage is over the total cost of the
+   company, whatever the filters are.
+#. In the vendor bills, use the *Investments* filter, the group by *Investment
+   operation* or its optional column to find the documents of the operations.

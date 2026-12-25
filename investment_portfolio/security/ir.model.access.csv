@@ -20,3 +20,5 @@ access_investment_cost_pool_reader,investment.cost.pool reader,model_investment_
 access_investment_lot_reader,investment.lot reader,model_investment_lot,group_investment_reader,1,0,0,0
 access_investment_lot_consumption_reader,investment.lot.consumption reader,model_investment_lot_consumption,group_investment_reader,1,0,0,0
 access_investment_ledger_reader,investment.ledger reader,model_investment_ledger,group_investment_reader,1,0,0,0
+access_investment_position_report_reader,investment.position.report reader,model_investment_position_report,group_investment_reader,1,0,0,0
+access_investment_position_date_reader,investment.position.date reader,model_investment_position_date,group_investment_reader,1,1,1,1

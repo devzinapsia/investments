@@ -18,6 +18,8 @@ EDITORS = {
     "investment.lot": set(),
     "investment.lot.consumption": set(),
     "investment.ledger": set(),
+    "investment.position.report": set(),
+    "investment.position.date": {"reader", "operator", "accountant", "admin"},
 }
 
 
@@ -106,6 +108,7 @@ class TestSecurity(InvestmentCommon):
             instrument_b, instrument_b.listing_ids, account_b, account_b.journal_line_ids, self.profile_b,
             operation_b, operation_b.charge_ids, operation_b.lot_ids, operation_b.ledger_ids,
             operation_b.ledger_ids.pool_id, sale_b.consumption_ids,
+            self.env["investment.position.report"].search([("company_id", "=", self.company_b.id)]),
         ]
         self.env.flush_all()
         for role, user in self.users.items():

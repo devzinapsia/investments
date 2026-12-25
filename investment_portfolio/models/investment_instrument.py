@@ -7,7 +7,8 @@ from .investment_parameter_mixin import PARAMETER_FIELDS
 from .res_company import COST_METHODS, COST_SCOPES
 
 ISIN_RE = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
-PARAMETER_SOURCES = [("instrument", "Instrument"), ("type", "Instrument type"), ("company", "Company settings")]
+PARAMETER_SOURCES = [("instrument", "Instrument"), ("type", "Instrument type"), ("company", "Company settings"),
+                     ("operations", "Fixed by the first operation")]
 
 
 class InvestmentInstrument(models.Model):
@@ -147,6 +148,12 @@ class InvestmentInstrument(models.Model):
                 instrument._get_effective_parameter("profile_id"))
             instrument.effective_product_id, instrument.product_source = (
                 instrument._get_effective_parameter("product_id"))
+            used = self.env["investment.cost.pool"]._get_used_pool(
+                instrument.company_id or self.env.company, instrument._origin)
+            if used:
+                instrument.effective_cost_method = used.cost_method
+                instrument.effective_cost_scope = used.cost_scope
+                instrument.cost_method_source = instrument.cost_scope_source = "operations"
 
     @api.model
     def _normalize_vals(self, vals):

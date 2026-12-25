@@ -28,13 +28,16 @@ Financial investments of the company: master data, operations and their cost.
   left to pay.
 * **Analytic distribution:** optional in purchases and sales. It applies to the
   charges and the results, never to the account of the investment.
+* **Position:** holdings by institution, account and instrument, with their cost
+  and share of the portfolio, today or at a past date. An instrument held at two
+  institutions is one total when grouped by instrument.
 * **Access rights:** reader, operator, accountant and administrator.
 
 **Accounting is set up first.** This module works on top of an accounting that
 is already configured: it only selects existing journals, accounts and
 currencies, and never creates them.
 
-The position view, the prices and the valuation are not available yet.
+The prices, the market value and the holding gains are not available yet.
 
 **Table of contents**
 
@@ -110,6 +113,12 @@ Usage
 #. Cancelling reverses the documents with their original date. Undo the
    reconciliations first. If the bill of the charges is a posted fiscal
    document, register before the credit note of the institution.
+#. *Investments > Position* shows the holdings, by trade date, and *Position at a
+   date* the ones of a past day. Click a line to see its operations. Cancelled
+   operations never appear, and the percentage is over the total cost of the
+   company, whatever the filters are.
+#. In the vendor bills, use the *Investments* filter, the group by *Investment
+   operation* or its optional column to find the documents of the operations.
 
 Bug Tracker
 ===========

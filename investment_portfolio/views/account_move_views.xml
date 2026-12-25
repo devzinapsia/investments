@@ -11,4 +11,38 @@
             </xpath>
         </field>
     </record>
+
+    <record id="account_move_view_bill_list" model="ir.ui.view">
+        <field name="name">account.move.bill.list.investment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="before">
+                <field name="investment_operation_id" optional="hide"
+                       groups="investment_portfolio.group_investment_reader"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_move_view_bill_search" model="ir.ui.view">
+        <field name="name">account.move.bill.search.investment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_bill_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='in_refund']" position="after">
+                <separator/>
+                <filter string="Investments" name="investments" domain="[('investment_operation_id', '!=', False)]"
+                        groups="investment_portfolio.group_investment_reader"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="investment_operation_id" groups="investment_portfolio.group_investment_reader"/>
+            </xpath>
+            <xpath expr="//group/filter[1]" position="before">
+                <filter string="Investment operation" name="group_investment_operation"
+                        context="{'group_by': 'investment_operation_id'}"
+                        groups="investment_portfolio.group_investment_reader"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

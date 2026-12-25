@@ -24,10 +24,13 @@ Financial investments of the company: master data, operations and their cost.
   left to pay.
 * **Analytic distribution:** optional in purchases and sales. It applies to the
   charges and the results, never to the account of the investment.
+* **Position:** holdings by institution, account and instrument, with their cost
+  and share of the portfolio, today or at a past date. An instrument held at two
+  institutions is one total when grouped by instrument.
 * **Access rights:** reader, operator, accountant and administrator.
 
 **Accounting is set up first.** This module works on top of an accounting that
 is already configured: it only selects existing journals, accounts and
 currencies, and never creates them.
 
-The position view, the prices and the valuation are not available yet.
+The prices, the market value and the holding gains are not available yet.

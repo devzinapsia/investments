@@ -12,5 +12,6 @@ from . import investment_lot
 from . import investment_ledger
 from . import investment_operation
 from . import investment_operation_document
+from . import investment_position_report
 from . import account_move
 from . import product_product

@@ -5,5 +5,6 @@ from . import test_documents
 from . import test_documents_ar
 from . import test_operations
 from . import test_parameters
+from . import test_position
 from . import test_security
 from . import test_security_attacks

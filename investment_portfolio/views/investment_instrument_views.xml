@@ -23,6 +23,11 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="%(action_investment_position)d" type="action" string="Position"
+                                class="oe_stat_button" icon="fa-pie-chart" invisible="not id"
+                                context="{'search_default_instrument_id': id}"/>
+                    </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <field name="active" invisible="1"/>
                     <field name="can_edit_parameters" invisible="1"/>

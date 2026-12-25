@@ -54,12 +54,17 @@ class InvestmentCostPool(models.Model):
             pool.display_name = " - ".join(filter(None, (pool.instrument_id.display_name, pool.account_id.name)))
 
     @api.model
+    def _get_used_pool(self, company, instrument):
+        """Any pool with operations: they all share the method and the scope."""
+        return self.search([
+            ("company_id", "=", company.id), ("instrument_id", "=", instrument.id), ("last_operation_id", "!=", False),
+        ], limit=1)
+
+    @api.model
     def _get_rule(self, company, instrument):
         """Cost method and scope: fixed for the company and the instrument by
         the first operation; until then, the parameters in force."""
-        used = self.search([
-            ("company_id", "=", company.id), ("instrument_id", "=", instrument.id), ("last_operation_id", "!=", False),
-        ], limit=1)
+        used = self._get_used_pool(company, instrument)
         if used:
             return used.cost_method, used.cost_scope
         return (instrument._get_effective_parameter("cost_method", company)[0],

@@ -18,7 +18,8 @@ from .common import InvestmentCommon
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
 PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel",
-                  "action_register_payment", "action_open_documents"}
+                  "action_register_payment", "action_open_documents", "action_open_operations",
+                  "action_open_position"}
 
 
 @tagged("post_install", "-at_install")
@@ -395,6 +396,31 @@ class TestSecurityAttacks(InvestmentCommon):
                 "account_id": self.broker_account.id, "instrument_id": self.instrument.id,
                 **self._charges(5, product_id=self.charge_products[self.company_b].id),
             })
+
+    def test_position_date_from_the_browser(self):
+        self._setup_operations()
+        self._operation("buy", 10, 10)
+        Report = self._as(self.env["investment.position.report"], "reader")
+        for value in ("2024-01-01'; DROP TABLE investment_ledger; --", "x", 5, [1], {"a": 1}, "2024-13-45"):
+            with self.subTest(value=value), self.assertRaises(UserError):
+                Report.with_context(investment_position_date=value).search([])
+        self.assertEqual(len(Report.search([])), 1)
+
+    def test_position_is_read_only_and_needs_rights(self):
+        self._setup_operations()
+        self._operation("buy", 10, 10)
+        line = self.env["investment.position.report"].search([("company_id", "=", self.company_a.id)])
+        for role in ("reader", "operator", "accountant", "admin"):
+            record = self._as(line, role)
+            self.assertTrue(record.action_open_operations())
+            for func in (lambda: record.write({"cost": 1}), record.unlink, lambda: record.create({"cost": 1})):
+                with self.assertRaises(AccessError):
+                    func()
+        with self.assertRaises(AccessError):
+            self._as(line, "plain").action_open_operations()
+        wizard = self.env["investment.position.date"].with_user(self.users["admin"]).create({})
+        with self.assertRaises(AccessError):
+            self._as(wizard, "reader").action_open_position()
 
     def test_ledger_is_append_only(self):
         self._setup_operations()

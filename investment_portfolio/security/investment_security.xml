@@ -111,5 +111,15 @@
         <field name="model_id" ref="model_investment_ledger"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="investment_position_report_company_rule" model="ir.rule">
+        <field name="name">Investment position: multi-company</field>
+        <field name="model_id" ref="model_investment_position_report"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="investment_position_date_own_rule" model="ir.rule">
+        <field name="name">Investment position at a date: own records</field>
+        <field name="model_id" ref="model_investment_position_date"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 
 </odoo>

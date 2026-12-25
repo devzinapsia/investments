@@ -3,6 +3,12 @@
     <menuitem id="menu_investment_root" name="Investments" sequence="66"
               web_icon="investment_portfolio,static/description/icon.png" groups="group_investment_reader"/>
 
+    <menuitem id="menu_investment_position" name="Position" parent="menu_investment_root" sequence="10"/>
+    <menuitem id="menu_investment_position_today" name="Current position" parent="menu_investment_position" sequence="10"
+              action="action_investment_position"/>
+    <menuitem id="menu_investment_position_date" name="Position at a date" parent="menu_investment_position" sequence="20"
+              action="action_investment_position_date"/>
+
     <menuitem id="menu_investment_operations" name="Operations" parent="menu_investment_root" sequence="20"/>
     <menuitem id="menu_investment_operations_buy" name="Purchases" parent="menu_investment_operations" sequence="10"
               action="action_investment_operation_buy"/>
