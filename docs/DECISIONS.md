@@ -63,3 +63,21 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Cancelación | Solo la última operación del pool; en transferencias, de los dos |
 | Numeración | `OPI/<año>/<número>`, una secuencia por compañía. No se usa `INV/` porque es el prefijo habitual de las facturas |
 | Migración | De `19.0.1.0.0` a `19.0.1.1.0` no hay script: solo se agregan tablas. Actualización probada con maestros cargados |
+
+### Etapa 1, paso 3 (25/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Cuenta de Inversiones | Fija por compañía e instrumento desde la primera operación, igual que el método de costo |
+| Producto del activo | En el tipo, con excepción por instrumento. Servicio cuya cuenta de gastos es de activo, sin moneda propia |
+| Productos de cargos | Lista en el perfil. El Operador solo elige de ahí, así no define cuentas |
+| Fecha contable | La de concertación. Odoo correría las facturas de fechas pasadas |
+| Factura de cargos | Con documentos fiscales queda en borrador hasta completar tipo y número. Si el período está bloqueado, va al siguiente abierto |
+| Protección | Importes y estado de los documentos solo cambian desde la operación. Contabilidad puede publicarlos y completar el comprobante |
+| Cancelación | Borradores: se anulan. Publicados: se revierten con su fecha, sin conciliar. Cargos fiscales publicados: primero la nota de crédito de la entidad |
+| Registrar pago | Solo Contador y Administrador. Al Operador habría que darle Facturación |
+| Liquidada | Automática: documentos publicados y sin saldo. Vuelve a Confirmada si se rompe la conciliación |
+| Carga inicial sin asiento | Casilla en la operación |
+| Diferencia de cambio del pago | La genera Odoo, con las cuentas de la compañía |
+| Analítica | Distribución opcional en la operación, para cargos y resultados. Nunca en la cuenta de Inversiones. Sin campo de proyecto: se usa su cuenta analítica |
+| Operaciones del paso 2 | No se les crean documentos. Se pueden cancelar |

@@ -4,18 +4,15 @@
 
 **Hecho:** análisis funcional (FRD), diseño de la etapa 1, política de seguridad y, de la etapa 1:
 - **Paso 1** (aprobado): estructura, permisos, maestros y herencia de parámetros.
-- **Paso 2** (falta aprobación): operaciones, pools, lotes y libro, con pruebas de costo.
+- **Paso 2** (aprobado): operaciones, pools, lotes y libro, con pruebas de costo.
+- **Paso 3** (aprobado): productos, facturas, notas de crédito, asientos, conciliación y analítica.
 
-**Siguiente:** etapa 1, paso 3: productos, facturas, notas de crédito, asiento de resultado y conciliación. Presentar el plan y esperar el OK.
+**Siguiente:** etapa 1, paso 4: vista de posición y pantallas. Presentar el plan y esperar el OK.
 
-**Pendientes para el paso 3**
-- Campos de producto en perfil, tipo e instrumento; producto e impuestos en los cargos.
-- Aviso de cuenta puente y modelo de conciliación faltantes.
-- E1-01 y E1-02 con facturas e IVA, E1-10 con el mayor, y E1-14 a E1-18.
-- Volver a validar que el diario del activo no use documentos fiscales al crear cada factura.
-- Permiso del Operador para registrar pagos.
-- Validar con el contador el tratamiento de los cargos (`DECISIONS.md`, paso 2).
-- Las operaciones confirmadas con el paso 2 no tienen documentos: no usarlo con datos reales antes del paso 3.
+**Pendientes**
+- Paso 4: en la lista de facturas, filtro, agrupación y columna opcional por operación de inversión (aprobado).
+- Validar con el contador el tratamiento de los cargos (`DECISIONS.md`, paso 2) y su comprobante (D-01).
+- Paso 5: carga inicial por Excel y prueba en staging.
 
 **Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-1-diseno.md` (sección 10) y `docs/DECISIONS.md`.
 
