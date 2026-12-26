@@ -4,13 +4,13 @@
 <li><strong>Si el extracto se carga en Odoo:</strong> conciliar el movimiento bancario con los documentos abiertos de la entidad. Un solo débito puede cancelar el activo y los cargos.</li>
 <li><strong>Si no hay extracto:</strong> usar el botón <strong>Registrar pago</strong> de la operación (contador).</li>
 </ul>
-<p>Cuando no queda nada pendiente, la operación pasa sola a <strong>Liquidada</strong>.</p>
+<p>Cuando no queda nada pendiente, la operación pasa sola a <strong>Liquidada</strong>. Si el diario bancario no tiene una cuenta de pagos pendientes, eso ocurre recién al conciliar el extracto. Mientras tanto no se puede registrar otro pago.</p>
 <h2>Factura de cargos en borrador</h2>
 <p>Con documentos fiscales, la factura de cargos espera el tipo y el número de comprobante. Se completan en la factura y después se publica.</p>
 <h2>Corregir una operación confirmada</h2>
 <p>No se modifica: se cancela y se carga de nuevo.</p>
 <ol>
-<li>Si ya está conciliada, romper primero la conciliación.</li>
+<li>Si ya está conciliada, romper primero la conciliación. Si tiene un pago registrado, cancelarlo.</li>
 <li>Hacer clic en <strong>Cancelar operación</strong> (contador).</li>
 <li>Cargar la operación correcta.</li>
 </ol>

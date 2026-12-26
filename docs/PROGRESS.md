@@ -11,14 +11,15 @@
 
 **Etapa 2** (`19.0.1.10.0`), pasos 1 a 7 desarrollados: precios; MEP y CCL; posición a valor de mercado y en cuatro monedas; valuación contable y venta sobre valor contable; FCI; dividendos y splits; cambio de método o alcance del costo.
 
-**Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`). Paso 2, esperar el cierre y resultado en dólares, desarrollado (`19.0.1.12.0`). Paso 3, índices UVA y CER, desarrollado (`19.0.1.13.0`).
+**Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`). Paso 2, esperar el cierre y resultado en dólares, desarrollado (`19.0.1.12.0`). Paso 3, índices UVA y CER, desarrollado (`19.0.1.13.0`). Paso 4, plazo fijo tradicional, desarrollado: módulo nuevo `investment_term_deposit` (`19.0.1.0.0`) y puntos de extensión en la base (`19.0.1.14.0`). La misma versión de la base separa acciones argentinas y del exterior, y muestra en cada tipo los valores que hereda.
 
-**Siguiente:** paso 4, plazo fijo tradicional (módulo nuevo `investment_term_deposit`). La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+**Siguiente:** aprobar el plan del catálogo de instrumentos (acciones, CEDEARs y fondos por sociedad gerente) y seguir con el paso 5: UVA, renovación y precancelación. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
 
-**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, y completar la hoja de plazos fijos en la etapa 3.
+**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, La hoja contable detalla cuentas, diarios, productos y perfiles. Falta, en el paso 6: dólar por instrumento, esperar el cierre e índices.
 
 **Pendientes**
-- Validar con el contador: cargos y su comprobante (D-01), MEP o CCL en el balance (D-02), asientos de valuación (D-08) y dividendos (D-09).
+- Definir cómo cargar los plazos fijos que ya existen al empezar a usar el sistema: hoy no hay carga inicial para ellos.
+- Validar con el contador: cargos y su comprobante (D-01), MEP o CCL en el balance (D-02), asientos de valuación (D-08) y dividendos (D-09) y plazos fijos (D-10).
 
 **Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-2-diseno.md` y `docs/DECISIONS.md`.
 

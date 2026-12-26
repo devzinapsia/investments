@@ -18,7 +18,7 @@ Estado: **aprobado para desarrollo** (26/12/2026), partes A y B. El contador tod
 Cada instrumento define si usa dólar MEP o CCL, por ejemplo un CEDEAR. Al vender, muchas veces hay que esperar el cierre de la rueda para conocer la cotización.
 
 ### Parámetro "Dólar"
-Oficial, MEP o CCL. **Solo para CEDEARs y bonos:** cada tipo de instrumento indica si admite MEP y CCL. Acciones, fondos y plazos fijos usan siempre el oficial y no muestran el parámetro. Se define en el instrumento o en su tipo, sin valor global. Inicial: **oficial**, así que nada cambia hasta que alguien lo configure.
+Oficial, MEP o CCL. **Solo para CEDEARs, acciones del exterior (CCL inicial) y, más adelante, bonos:** cada tipo de instrumento indica si admite MEP y CCL. Acciones argentinas, fondos y plazos fijos usan siempre el oficial y no muestran el parámetro. Se define en el instrumento o en su tipo, sin valor global. Inicial: **oficial**, así que nada cambia hasta que alguien lo configure.
 
 | Dónde se usa | Efecto |
 |---|---|
@@ -153,7 +153,7 @@ Cotización cada 100 nominales, cronograma de rentas y amortizaciones, valor res
 | 12 | Sigue: vence con tipo de cambio 1.150 | Cobro de USD 10.030; interés 23.000; diferencia de cambio 500.500; Inversiones en cero |
 | 13 | Pesos, dólares y euros en la misma cuenta | Cada uno se paga y cobra por el diario de su moneda |
 | 14 | Plazo fijo en euros sin diario en euros en la cuenta | No se constituye; el aviso indica la moneda |
-| 15 | Acción, fondo o plazo fijo en dólares con MEP cargado | Usa el dólar oficial; no se puede elegir MEP ni CCL |
+| 15 | Acción argentina, fondo o plazo fijo en dólares con MEP cargado | Usa el dólar oficial; no se puede elegir MEP ni CCL |
 
 Después de cada caso: cuenta de Inversiones = valor contable de la posición = libro.
 

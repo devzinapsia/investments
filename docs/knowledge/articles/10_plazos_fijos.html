@@ -1,10 +1,35 @@
 <h1>Plazos fijos</h1>
-<p><strong>El módulo todavía no maneja plazos fijos.</strong> Están previstos para la próxima etapa, incluidos los ajustados por UVA. Cuando estén disponibles, esta hoja va a explicar la carga paso a paso.</p>
-<h2>Qué hacer mientras tanto</h2>
+<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>. Los ajustados por UVA, la renovación y la precancelación todavía no están disponibles.</p>
+<h2>Antes del primero</h2>
 <ul>
-<li>Registrarlos directamente en <strong>Contabilidad</strong>, con el circuito que definió el contador de la empresa.</li>
-<li><strong>No cargarlos como acción ni como fondo.</strong> El módulo no calcularía los intereses ni el vencimiento, y la posición mostraría datos equivocados.</li>
-<li>Tener en cuenta que <strong>no aparecen en la posición</strong>. Para ver el total invertido hay que sumarlos aparte.</li>
+<li>El tipo de instrumento «Plazo fijo» tiene que tener su <strong>Producto del activo</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>.</li>
+<li>La cuenta en entidad tiene que tener un diario bancario en la moneda del plazo fijo. Si falta, el aviso dice cuál.</li>
+<li>En moneda extranjera, la cotización oficial tiene que estar cargada en Contabilidad. Los plazos fijos no usan MEP ni CCL.</li>
 </ul>
-<h2>Otros instrumentos pendientes</h2>
-<p>Lo mismo vale para bonos, obligaciones negociables, letras y cauciones.</p>
+<h2>1. Constituir</h2>
+<ol>
+<li>Entrar en <em>Inversiones &gt; Operaciones &gt; Plazos fijos</em> y hacer clic en <strong>Nuevo</strong>.</li>
+<li>Elegir la cuenta y la moneda. El diario bancario se completa solo.</li>
+<li>Cargar el certificado, el capital, la fecha, el plazo o el vencimiento, y la TNA.</li>
+<li>Controlar el <strong>Interés al vencimiento</strong> con el certificado. Si difiere en centavos, corregirlo.</li>
+<li>Hacer clic en <strong>Constituir</strong> (operador). Después no se pueden cambiar las condiciones.</li>
+</ol>
+<h2>2. Pagar</h2>
+<p>Conciliar el movimiento del banco con la factura, o usar <strong>Registrar pago</strong> (contador). No se acepta un diario de otra moneda. Si el diario bancario no tiene una cuenta de pagos pendientes, la operación pasa a <strong>Liquidada</strong> recién al conciliar el extracto.</p>
+<h2>3. Devengar los intereses</h2>
+<p>Se hace con la <a href="kt-article:valuacion">valuación</a> de fin de mes, junto con las demás inversiones. No hay que cargar precios. Por ejemplo, 1.000.000 a 30 días con TNA 36,5 % devenga 10.000 a los 10 días y 30.000 al vencimiento.</p>
+<h2>4. Cobrar</h2>
+<ol>
+<li>Desde el vencimiento, abrir el plazo fijo y hacer clic en <strong>Cobrar</strong> (contador).</li>
+<li>Revisar la fecha. Si ya se valuó después del vencimiento, tiene que ser posterior a esa valuación.</li>
+<li>Agregar las retenciones, si hay.</li>
+<li>Confirmar y conciliar la acreditación del banco.</li>
+</ol>
+<h2>Seguimiento</h2>
+<ul>
+<li>El responsable recibe una actividad antes del vencimiento. Los días de aviso se eligen en los Ajustes.</li>
+<li>La lista tiene filtros de vigentes, los que vencen en 7 días y los vencidos sin cobrar. También hay un calendario.</li>
+<li>En la posición, cada uno ocupa su propia línea, con su vencimiento.</li>
+</ul>
+<h2>Corregir</h2>
+<p><strong>Anular el cobro</strong> y <strong>Cancelar el plazo fijo</strong> (contador) revierten los documentos. Si hubo una valuación en el medio, primero hay que revertirla. Si hay pagos conciliados, primero hay que romper la conciliación.</p>

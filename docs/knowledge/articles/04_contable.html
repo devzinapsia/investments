@@ -1,42 +1,157 @@
 <h1>Parametrización contable</h1>
 <p>Se hace una sola vez, antes de cargar la primera operación. Conviene definirla junto con el contador.</p>
-<h2>1. Preparar en Contabilidad</h2>
-<p>Estos registros se crean en la aplicación <strong>Contabilidad</strong>, no en Inversiones.</p>
+<p>El orden es: cuentas, diarios, productos, perfiles. Todo menos los perfiles se crea en la aplicación <strong>Contabilidad</strong>. El módulo no crea nada de esto.</p>
+<h2>1. Cuentas contables</h2>
+<p>Los nombres son una sugerencia. El código y el lugar en el plan de cuentas los define el contador. Dejar vacía la <strong>moneda</strong> de estas cuentas.</p>
+<h3>Cuentas comunes a todos los perfiles</h3>
 <table class="table table-bordered">
-<thead><tr><th>Qué</th><th>Para qué</th></tr></thead>
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Campo del perfil</th><th>Obligatoria</th></tr></thead>
 <tbody>
-<tr><td>Un diario de banco por moneda, para cada banco o ALyC</td><td>Pagar compras y cobrar ventas</td></tr>
-<tr><td>Un diario de compras para los activos</td><td>Facturas y notas de crédito de los activos. Con la localización argentina, hay que <strong>desactivar</strong> <em>¿Usar documentos?</em></td></tr>
-<tr><td>El diario de compras fiscal</td><td>Facturas de comisiones, derechos e IVA. Puede ser el de siempre</td></tr>
-<tr><td>Un diario de operaciones varias</td><td>Resultados, valuaciones y carga inicial</td></tr>
-<tr><td>Una cuenta a pagar de inversiones</td><td>Separar esta deuda de la de proveedores comerciales</td></tr>
-<tr><td>Una cuenta de Inversiones, de activo</td><td>Guardar el valor de los activos. Puede haber una por tipo</td></tr>
-<tr><td>Cuentas de intereses ganados e intereses perdidos</td><td>Obligatorias. Reciben los resultados que no tengan cuenta propia</td></tr>
+<tr><td>Inversiones a pagar</td><td>Por pagar</td><td>Cuenta a pagar de inversiones</td><td>Sí</td></tr>
+<tr><td>Intereses ganados</td><td>Ingresos u Otros ingresos</td><td>Cuenta de intereses ganados</td><td>Sí</td></tr>
+<tr><td>Intereses perdidos</td><td>Gastos</td><td>Cuenta de intereses perdidos</td><td>Sí</td></tr>
+<tr><td>Diferencia de cambio ganada</td><td>Otros ingresos</td><td>Cuenta de ganancia por diferencia de cambio</td><td>No</td></tr>
+<tr><td>Diferencia de cambio perdida</td><td>Gastos</td><td>Cuenta de pérdida por diferencia de cambio</td><td>No</td></tr>
+<tr><td>Saldos iniciales de inversiones</td><td>La que indique el contador</td><td>Contrapartida de carga inicial</td><td>Solo para la carga inicial</td></tr>
 </tbody>
 </table>
-<h2>2. Crear los productos</h2>
+<p>Una cuenta no obligatoria que queda vacía se reemplaza por la de intereses: los resultados se registran igual, pero todos juntos.</p>
+<h3>Perfil «Acciones argentinas»</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Dónde se carga</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: acciones</td><td>Activo corriente</td><td>Cuenta de gastos del producto «Acciones»</td></tr>
+<tr><td>Resultado por venta de acciones, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por venta</td></tr>
+<tr><td>Resultado por tenencia de acciones, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por tenencia</td></tr>
+<tr><td>Dividendos ganados</td><td>Otros ingresos</td><td>Cuenta de ingresos por dividendos</td></tr>
+</tbody>
+</table>
+<h3>Perfil «CEDEARs y acciones del exterior»</h3>
+<p>Las mismas cuentas del perfil anterior, con su propio nombre, y además:</p>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Dónde se carga</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: CEDEARs</td><td>Activo corriente</td><td>Cuenta de gastos del producto «CEDEARs»</td></tr>
+<tr><td>Inversiones: acciones del exterior</td><td>Activo corriente</td><td>Cuenta de gastos del producto «Acciones del exterior»</td></tr>
+<tr><td>Diferencia por tipo de dólar</td><td>Otros ingresos</td><td>Cuenta de diferencia por tipo de dólar. Recibe lo que surge de comprar a una cotización y valuar con MEP o CCL. Vacía, usa las de diferencia de cambio</td></tr>
+</tbody>
+</table>
+<h3>Perfil «Fondos comunes»</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Dónde se carga</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: fondos comunes</td><td>Activo corriente</td><td>Cuenta de gastos del producto «Fondos comunes»</td></tr>
+<tr><td>Resultado por rescate de fondos, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por venta</td></tr>
+<tr><td>Resultado por tenencia de fondos, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por tenencia</td></tr>
+</tbody>
+</table>
+<h3>Perfil «Plazos fijos»</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Dónde se carga</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: plazos fijos</td><td>Activo corriente</td><td>Cuenta de gastos del producto «Plazos fijos»</td></tr>
+<tr><td>Intereses de plazos fijos</td><td>Ingresos u Otros ingresos</td><td>Cuenta de intereses ganados de este perfil</td></tr>
+<tr><td>Retenciones sufridas</td><td>Activo corriente</td><td>Cuenta de gastos del producto de la retención</td></tr>
+</tbody>
+</table>
+<p>Las cuentas de venta y de tenencia no se usan en los plazos fijos.</p>
+<h3>¿Cuántos perfiles hacen falta?</h3>
+<p>Alcanza con uno solo si todas las inversiones comparten las cuentas de resultado y el método de medición. La cuenta de <strong>Inversiones</strong> no depende del perfil: sale del producto, así que puede haber una por tipo aun con un solo perfil. Crear un perfil por tipo cuando el contador quiera ver los resultados separados.</p>
+<h2>2. Diarios</h2>
+<p>En <em>Contabilidad &gt; Configuración &gt; Diarios</em>.</p>
+<h3>Diario de compras de activos financieros</h3>
+<p>Recibe las facturas y las notas de crédito de los activos: compras, ventas, constitución y cobro de plazos fijos, y dividendos.</p>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Nombre</td><td>Compras de activos financieros</td></tr>
+<tr><td>Tipo</td><td>Compras</td></tr>
+<tr><td>Código corto</td><td>Uno propio, por ejemplo INVC</td></tr>
+<tr><td>¿Usar documentos?</td><td><strong>Desactivado</strong>. No son comprobantes fiscales. Si está activado, el perfil no lo acepta</td></tr>
+<tr><td>Cuenta de gastos predeterminada</td><td>Odoo la pide y solo acepta una de gastos. Poner cualquiera, por ejemplo la de comisiones: el módulo no la usa, siempre toma la cuenta del producto</td></tr>
+<tr><td>Moneda</td><td>Vacía. Cada documento lleva la moneda de su operación</td></tr>
+</tbody>
+</table>
+<p>Usarlo solo para inversiones, así no se mezcla con las compras a proveedores ni con el libro de IVA.</p>
+<h3>Diario de resultados financieros</h3>
+<p>Recibe los asientos de resultado de las ventas, las valuaciones, los intereses devengados y la carga inicial.</p>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Nombre</td><td>Resultados financieros</td></tr>
+<tr><td>Tipo</td><td>Misceláneo (según el idioma, Varios)</td></tr>
+<tr><td>Código corto</td><td>Uno propio, por ejemplo INVR</td></tr>
+<tr><td>Moneda</td><td>Vacía. Estos asientos van en la moneda de la compañía</td></tr>
+</tbody>
+</table>
+<p>Se puede usar el diario de operaciones varias que ya existe. Uno propio facilita revisar el cierre.</p>
+<h3>Los otros diarios</h3>
+<table class="table table-bordered">
+<thead><tr><th>Diario</th><th>Configuración</th></tr></thead>
+<tbody>
+<tr><td>Compras de cargos</td><td>Tipo Compras. Es el diario fiscal de siempre, con <em>¿Usar documentos?</em> activado. Recibe comisiones, derechos, IVA y retenciones</td></tr>
+<tr><td>Banco, uno por moneda y por entidad</td><td>Tipo Banco, con su moneda. El de pesos puede quedar sin moneda. Se eligen en la <a href="kt-article:maestros">cuenta en entidad</a></td></tr>
+</tbody>
+</table>
+<h2>3. Productos</h2>
+<p>En Odoo la cuenta de cada documento sale de un producto. Se cargan una sola vez.</p>
+<h3>Productos de los activos</h3>
+<table class="table table-bordered">
+<thead><tr><th>Producto</th><th>Cuenta de gastos</th><th>Dónde se asigna</th></tr></thead>
+<tbody>
+<tr><td>Acciones</td><td>Inversiones: acciones</td><td>Tipo «Acción argentina»</td></tr>
+<tr><td>Acciones del exterior</td><td>Inversiones: acciones del exterior</td><td>Tipo «Acción del exterior»</td></tr>
+<tr><td>CEDEARs</td><td>Inversiones: CEDEARs</td><td>Tipo «CEDEAR»</td></tr>
+<tr><td>Fondos comunes</td><td>Inversiones: fondos comunes</td><td>Tipo «Fondo común de inversión»</td></tr>
+<tr><td>Plazos fijos</td><td>Inversiones: plazos fijos</td><td>Tipo «Plazo fijo»</td></tr>
+</tbody>
+</table>
+<p>Configuración de todos ellos:</p>
 <ul>
-<li><strong>Producto del activo:</strong> un <strong>servicio</strong> por cada clase de activo, por ejemplo «Acciones». Su <em>cuenta de gastos</em> tiene que ser la cuenta de <strong>Inversiones</strong>, para que la compra vaya al activo y no a un gasto.</li>
-<li><strong>Productos de cargos:</strong> un servicio por comisión, derecho de mercado, etc., con su cuenta de gastos y su IVA.</li>
+<li><strong>Tipo de producto:</strong> Servicio.</li>
+<li><strong>Cuenta de gastos</strong> (solapa Contabilidad): la cuenta de Inversiones, de tipo Activo corriente o Activo no corriente. Con otro tipo de cuenta, el módulo no lo acepta.</li>
+<li><strong>Impuestos de compra:</strong> vacío. El activo no lleva IVA y el módulo no lo agrega.</li>
+<li><strong>Compañía:</strong> vacía, o la misma que va a operar.</li>
+<li>No hace falta un producto por ticker ni por fondo: con uno por tipo alcanza.</li>
 </ul>
-<h2>3. Crear el perfil contable</h2>
-<p>En <em>Inversiones &gt; Configuración &gt; Perfiles contables</em> (administrador). Reúne los diarios y las cuentas que usan las inversiones.</p>
+<p>Se asignan en <em>Inversiones &gt; Configuración &gt; Tipos de instrumento</em>, campo <strong>Producto del activo</strong>. La primera operación de cada instrumento fija su cuenta: revisarlos antes de operar.</p>
+<h3>Productos de cargos y retenciones</h3>
 <table class="table table-bordered">
-<thead><tr><th>Campo</th><th>Qué poner</th></tr></thead>
+<thead><tr><th>Producto</th><th>Cuenta de gastos</th><th>Impuesto de compra</th></tr></thead>
 <tbody>
-<tr><td>Método de medición</td><td><strong>Valor razonable:</strong> se actualiza a precio de mercado y los cargos de compra son gasto. <strong>Costo</strong> o <strong>Costo amortizado:</strong> no se ajusta a mercado y los cargos de compra forman parte del costo</td></tr>
-<tr><td>Diario de compras de activos</td><td>El diario sin documentos fiscales</td></tr>
-<tr><td>Diario de compras de cargos</td><td>El diario de compras fiscal</td></tr>
-<tr><td>Diario de resultados</td><td>El de operaciones varias</td></tr>
-<tr><td>Cuenta a pagar de inversiones</td><td>La cuenta a pagar separada</td></tr>
-<tr><td>Cuenta de intereses ganados y perdidos</td><td>Obligatorias</td></tr>
-<tr><td>Cuentas de ganancia y pérdida por venta, por tenencia y por diferencia de cambio</td><td>Opcionales. Si están vacías, se usan las de intereses</td></tr>
-<tr><td>Cuenta de ingresos por dividendos</td><td>Opcional. Si está vacía, se usa la de intereses ganados</td></tr>
-<tr><td>Contrapartida de carga inicial</td><td>La cuenta contra la que se registran las tenencias iniciales</td></tr>
-<tr><td>Productos de cargos</td><td>Las comisiones y derechos que se podrán elegir en las operaciones</td></tr>
+<tr><td>Comisión de la ALyC o del banco</td><td>Comisiones y gastos bancarios</td><td>IVA 21 %, si el comprobante lo discrimina</td></tr>
+<tr><td>Derechos de mercado</td><td>Comisiones y gastos bancarios</td><td>El que figure en el comprobante</td></tr>
+<tr><td>Retención de Ganancias u otra</td><td>Retenciones sufridas, de tipo Activo corriente</td><td>Vacío</td></tr>
 </tbody>
 </table>
-<h2>4. Qué asientos se generan</h2>
+<p>También son servicios. Se agregan en el perfil, en <strong>Productos de cargos</strong>: solo esos se pueden elegir en las operaciones y al cobrar un plazo fijo.</p>
+<h2>4. Crear los perfiles contables</h2>
+<p>En <em>Inversiones &gt; Configuración &gt; Perfiles contables</em> (administrador), uno por cada columna que se use:</p>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Acciones argentinas</th><th>CEDEARs y exterior</th><th>Fondos comunes</th><th>Plazos fijos</th></tr></thead>
+<tbody>
+<tr><td>Método de medición</td><td>Valor razonable</td><td>Valor razonable</td><td>Valor razonable</td><td>Costo amortizado</td></tr>
+<tr><td>Diario de compras de activos</td><td>Compras de activos financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
+<tr><td>Diario de compras de cargos</td><td>Compras fiscal</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
+<tr><td>Diario de resultados</td><td>Resultados financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
+<tr><td>Cuenta a pagar de inversiones</td><td>Inversiones a pagar</td><td>La misma</td><td>La misma</td><td>La misma</td></tr>
+<tr><td>Intereses ganados y perdidos</td><td>Generales</td><td>Generales</td><td>Generales</td><td>Las de plazos fijos</td></tr>
+<tr><td>Ganancia y pérdida por venta</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td></tr>
+<tr><td>Ganancia y pérdida por tenencia</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td></tr>
+<tr><td>Diferencia de cambio</td><td>No hace falta en pesos</td><td>Sí</td><td>Solo fondos en dólares</td><td>Solo en moneda extranjera</td></tr>
+<tr><td>Diferencia por tipo de dólar</td><td>No</td><td>Sí</td><td>No</td><td>No</td></tr>
+<tr><td>Ingresos por dividendos</td><td>Sí</td><td>Sí</td><td>No</td><td>No</td></tr>
+<tr><td>Productos de cargos</td><td>Comisión y derechos</td><td>Comisión, derechos y retención</td><td>Los que cobre el fondo</td><td>Retenciones</td></tr>
+</tbody>
+</table>
+<p>Después, asignarlos:</p>
+<ol>
+<li>El más usado, en <em>Inversiones &gt; Configuración &gt; Ajustes</em>, como perfil por defecto.</li>
+<li>Los demás, en el <strong>Perfil contable</strong> de cada tipo de instrumento.</li>
+<li>Controlar en la lista de tipos que la columna <strong>Perfil contable</strong> muestre el que corresponde.</li>
+</ol>
+<p><strong>Valor razonable</strong> actualiza a precio de mercado y toma como gasto los cargos de compra. Con <strong>Costo</strong> o <strong>Costo amortizado</strong> no se ajusta a mercado y esos cargos forman parte del costo. El interés de los plazos fijos se devenga con cualquiera de los tres.</p>
+<h2>5. Qué asientos se generan</h2>
 <h3>Compra</h3>
 <table class="table table-bordered">
 <thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
@@ -74,6 +189,20 @@
 <tr><td>Ingresos por dividendos</td><td></td><td>Dividendo</td></tr>
 </tbody>
 </table>
+<h3>Plazo fijo</h3>
+<table class="table table-bordered">
+<thead><tr><th>Momento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Constitución (factura)</td><td>Inversiones: plazos fijos</td><td>Capital</td><td></td></tr>
+<tr><td>Constitución (factura)</td><td>Cuenta a pagar de inversiones</td><td></td><td>Capital</td></tr>
+<tr><td>Valuación</td><td>Inversiones: plazos fijos</td><td>Interés devengado</td><td></td></tr>
+<tr><td>Valuación</td><td>Intereses ganados</td><td></td><td>Interés devengado</td></tr>
+<tr><td>Cobro (nota de crédito)</td><td>Cuenta a pagar de inversiones</td><td>Capital más interés</td><td></td></tr>
+<tr><td>Cobro (nota de crédito)</td><td>Inversiones: plazos fijos</td><td></td><td>Capital más interés</td></tr>
+<tr><td>Cobro (asiento)</td><td>Inversiones: plazos fijos</td><td>Interés que faltaba devengar</td><td></td></tr>
+<tr><td>Cobro (asiento)</td><td>Intereses ganados</td><td></td><td>Interés que faltaba devengar</td></tr>
+</tbody>
+</table>
 <h3>Sin asiento</h3>
 <p>Los splits y los cambios de método de costo no generan asiento. Las transferencias de títulos tampoco, salvo que cambie la cuenta de Inversiones.</p>
-<p><strong>A validar con el contador:</strong> el tratamiento de los cargos y su comprobante, los asientos de valuación y los dividendos con sus retenciones.</p>
+<p><strong>A validar con el contador:</strong> las cuentas y el método de medición sugeridos para cada perfil, las retenciones como activo y su registro en el diario fiscal de compras, el tratamiento de los cargos y su comprobante, los asientos de valuación, los dividendos y los plazos fijos con sus retenciones, y el uso de MEP o CCL en la contabilidad.</p>

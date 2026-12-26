@@ -138,3 +138,14 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Cierre de la rueda | Una venta puede tener que esperar el cierre para conocer la cotización. Forma aprobada en `etapa-3-diseno.md` |
 | Staging | La prueba se hace más adelante, con todas las etapas juntas |
 | Plazos fijos en moneda extranjera | En cualquier moneda, por ejemplo pesos, dólares y euros, contra el diario de banco de esa moneda. Siempre con la cotización oficial: MEP y CCL no se aplican a plazos fijos |
+
+### Etapa 3, paso 4 (26/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Acciones | Tipos separados. Argentinas: moneda de la compañía y dólar oficial. Del exterior: dólares y CCL inicial, que se puede cambiar. Definición de Zinapsia; su uso en el balance sigue abierto (D-02) |
+| MEP y CCL | Por ahora solo CEDEARs y acciones del exterior. Bonos, más adelante |
+| Parámetros del tipo | Se siguen heredando. El tipo muestra el valor en uso de método, alcance y perfil |
+| Plazos fijos | Siempre dólar oficial, en cualquier moneda, contra el diario bancario de esa moneda |
+| Desinstalar plazos fijos | Las tenencias y sus documentos quedan en la base como instrumentos comunes |
+| Catálogo de instrumentos | Las listas de acciones argentinas, CEDEARs y fondos (con su sociedad gerente) van incluidas en el módulo como valores por defecto. Para bonos se aplica el mismo criterio. Falta revisar los términos de uso de BYMA y CAFCI, porque el repositorio es público |

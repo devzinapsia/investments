@@ -30,7 +30,18 @@
 </table>
 <p>La pantalla avisa si faltan la cuenta o el modelo de transferencias internas. Se configuran en Contabilidad.</p>
 <h2>3. Tipos de instrumento</h2>
-<p>En <em>Inversiones &gt; Configuración &gt; Tipos de instrumento</em>. Vienen creados Acción, CEDEAR y Fondo común de inversión. En cada uno hay que completar el <strong>Producto del activo</strong> y, si corresponde, un perfil, método de costo o antigüedad propios.</p>
+<p>En <em>Inversiones &gt; Configuración &gt; Tipos de instrumento</em>. Vienen creados:</p>
+<table class="table table-bordered">
+<thead><tr><th>Tipo</th><th>Moneda</th><th>Dólar</th></tr></thead>
+<tbody>
+<tr><td>Acción argentina</td><td>La de la compañía</td><td>Oficial</td></tr>
+<tr><td>Acción del exterior</td><td>Dólar</td><td>CCL. Se puede cambiar</td></tr>
+<tr><td>CEDEAR</td><td>La de la compañía</td><td>Oficial, MEP o CCL, a elección</td></tr>
+<tr><td>Fondo común de inversión</td><td>La de la compañía</td><td>Oficial</td></tr>
+<tr><td>Plazo fijo, con su módulo</td><td>La de cada certificado</td><td>Siempre oficial</td></tr>
+</tbody>
+</table>
+<p>En cada uno hay que completar el <strong>Producto del activo</strong>. El método de costo, el alcance y el perfil contable muestran debajo el valor <strong>en uso</strong> que se hereda de los ajustes: completarlos solo si el tipo necesita otro.</p>
 <h2>4. Cómo se heredan los parámetros</h2>
 <p>El módulo busca cada valor en este orden y usa el primero que encuentra:</p>
 <ol>
