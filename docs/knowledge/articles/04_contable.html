@@ -1,0 +1,79 @@
+<h1>Parametrización contable</h1>
+<p>Se hace una sola vez, antes de cargar la primera operación. Conviene definirla junto con el contador.</p>
+<h2>1. Preparar en Contabilidad</h2>
+<p>Estos registros se crean en la aplicación <strong>Contabilidad</strong>, no en Inversiones.</p>
+<table class="table table-bordered">
+<thead><tr><th>Qué</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td>Un diario de banco por moneda, para cada banco o ALyC</td><td>Pagar compras y cobrar ventas</td></tr>
+<tr><td>Un diario de compras para los activos</td><td>Facturas y notas de crédito de los activos. Con la localización argentina, hay que <strong>desactivar</strong> <em>¿Usar documentos?</em></td></tr>
+<tr><td>El diario de compras fiscal</td><td>Facturas de comisiones, derechos e IVA. Puede ser el de siempre</td></tr>
+<tr><td>Un diario de operaciones varias</td><td>Resultados, valuaciones y carga inicial</td></tr>
+<tr><td>Una cuenta a pagar de inversiones</td><td>Separar esta deuda de la de proveedores comerciales</td></tr>
+<tr><td>Una cuenta de Inversiones, de activo</td><td>Guardar el valor de los activos. Puede haber una por tipo</td></tr>
+<tr><td>Cuentas de intereses ganados e intereses perdidos</td><td>Obligatorias. Reciben los resultados que no tengan cuenta propia</td></tr>
+</tbody>
+</table>
+<h2>2. Crear los productos</h2>
+<ul>
+<li><strong>Producto del activo:</strong> un <strong>servicio</strong> por cada clase de activo, por ejemplo «Acciones». Su <em>cuenta de gastos</em> tiene que ser la cuenta de <strong>Inversiones</strong>, para que la compra vaya al activo y no a un gasto.</li>
+<li><strong>Productos de cargos:</strong> un servicio por comisión, derecho de mercado, etc., con su cuenta de gastos y su IVA.</li>
+</ul>
+<h2>3. Crear el perfil contable</h2>
+<p>En <em>Inversiones &gt; Configuración &gt; Perfiles contables</em> (administrador). Reúne los diarios y las cuentas que usan las inversiones.</p>
+<table class="table table-bordered">
+<thead><tr><th>Campo</th><th>Qué poner</th></tr></thead>
+<tbody>
+<tr><td>Método de medición</td><td><strong>Valor razonable:</strong> se actualiza a precio de mercado y los cargos de compra son gasto. <strong>Costo</strong> o <strong>Costo amortizado:</strong> no se ajusta a mercado y los cargos de compra forman parte del costo</td></tr>
+<tr><td>Diario de compras de activos</td><td>El diario sin documentos fiscales</td></tr>
+<tr><td>Diario de compras de cargos</td><td>El diario de compras fiscal</td></tr>
+<tr><td>Diario de resultados</td><td>El de operaciones varias</td></tr>
+<tr><td>Cuenta a pagar de inversiones</td><td>La cuenta a pagar separada</td></tr>
+<tr><td>Cuenta de intereses ganados y perdidos</td><td>Obligatorias</td></tr>
+<tr><td>Cuentas de ganancia y pérdida por venta, por tenencia y por diferencia de cambio</td><td>Opcionales. Si están vacías, se usan las de intereses</td></tr>
+<tr><td>Cuenta de ingresos por dividendos</td><td>Opcional. Si está vacía, se usa la de intereses ganados</td></tr>
+<tr><td>Contrapartida de carga inicial</td><td>La cuenta contra la que se registran las tenencias iniciales</td></tr>
+<tr><td>Productos de cargos</td><td>Las comisiones y derechos que se podrán elegir en las operaciones</td></tr>
+</tbody>
+</table>
+<h2>4. Qué asientos se generan</h2>
+<h3>Compra</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Inversiones</td><td>Importe bruto</td><td></td></tr>
+<tr><td>Cuenta a pagar de inversiones</td><td></td><td>Importe bruto</td></tr>
+</tbody>
+</table>
+<p>Las comisiones van en otra factura, con su IVA.</p>
+<h3>Venta con ganancia</h3>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Nota de crédito</td><td>Cuenta a pagar de inversiones</td><td>Importe bruto</td><td></td></tr>
+<tr><td>Nota de crédito</td><td>Inversiones</td><td></td><td>Importe bruto</td></tr>
+<tr><td>Asiento de resultado</td><td>Inversiones</td><td>Ganancia</td><td></td></tr>
+<tr><td>Asiento de resultado</td><td>Ganancia por venta</td><td></td><td>Ganancia</td></tr>
+</tbody>
+</table>
+<p>Entre los dos, Inversiones baja exactamente por el valor contable de lo vendido. Si hay pérdida, el asiento de resultado se invierte.</p>
+<h3>Valuación con ganancia</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Inversiones</td><td>Aumento de valor</td><td></td></tr>
+<tr><td>Ganancia por tenencia</td><td></td><td>Parte que viene del precio</td></tr>
+<tr><td>Ganancia por diferencia de cambio</td><td></td><td>Parte que viene del tipo de cambio</td></tr>
+</tbody>
+</table>
+<h3>Dividendo en efectivo</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Cuenta a pagar de inversiones</td><td>Dividendo</td><td></td></tr>
+<tr><td>Ingresos por dividendos</td><td></td><td>Dividendo</td></tr>
+</tbody>
+</table>
+<h3>Sin asiento</h3>
+<p>Los splits y los cambios de método de costo no generan asiento. Las transferencias de títulos tampoco, salvo que cambie la cuenta de Inversiones.</p>
+<p><strong>A validar con el contador:</strong> el tratamiento de los cargos y su comprobante, los asientos de valuación y los dividendos con sus retenciones.</p>

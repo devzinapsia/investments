@@ -9,13 +9,16 @@
 - **Paso 4** (aprobado): vista de posición, consulta a una fecha y pantallas.
 - **Paso 5** (aprobado): carga inicial por Excel. Falta la prueba en staging.
 
-**Siguiente:** prueba de la etapa 1 en staging (cliente zinapsia, rama `staging`) y diseño de la etapa 2. Presentar el plan y esperar el OK.
+**Etapa 2** (`19.0.1.10.0`), pasos 1 a 7 desarrollados: precios; MEP y CCL; posición a valor de mercado y en cuatro monedas; valuación contable y venta sobre valor contable; FCI; dividendos y splits; cambio de método o alcance del costo.
+
+**Siguiente:** prueba de las etapas 1 y 2 en staging (cliente zinapsia, rama `staging`), a cargo del usuario. Después, diseño de la etapa 3. Presentar el plan y esperar el OK.
+
+**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, y completar la hoja de plazos fijos en la etapa 3.
 
 **Pendientes**
-- Validar con el contador el tratamiento de los cargos (`DECISIONS.md`, paso 2) y su comprobante (D-01).
-- Etapa 2: selector de moneda de la posición (pesos, dólar oficial, MEP, CCL), pedido como prioridad.
+- Validar con el contador: cargos y su comprobante (D-01), MEP o CCL en el balance (D-02), asientos de valuación (D-08) y dividendos (D-09).
 
-**Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-1-diseno.md` (sección 10) y `docs/DECISIONS.md`.
+**Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-2-diseno.md` y `docs/DECISIONS.md`.
 
 **Bases locales de prueba:** `inv_e1_base` (solo `account`) e `inv_e1_ar` (`l10n_ar` y contabilidad Enterprise). Datos inventados, descartables.
 

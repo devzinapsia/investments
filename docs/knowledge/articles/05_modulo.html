@@ -1,0 +1,49 @@
+<h1>Parametrización del módulo</h1>
+<h2>1. Permisos</h2>
+<p>En la ficha de cada usuario, elegir su permiso de <strong>Inversiones</strong>.</p>
+<table class="table table-bordered">
+<thead><tr><th>Puede</th><th>Lectura</th><th>Operador</th><th>Contador</th><th>Administrador</th></tr></thead>
+<tbody>
+<tr><td>Ver posición, operaciones y precios</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Cargar y confirmar compras, ventas, transferencias y dividendos</td><td></td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Cargar precios y dólares</td><td></td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Crear instrumentos</td><td></td><td></td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Carga inicial, splits, valuaciones, cancelar y registrar pagos</td><td></td><td></td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Cuentas, perfiles, tipos y ajustes</td><td></td><td></td><td></td><td>Sí</td></tr>
+<tr><td>Cambiar método o alcance del costo</td><td></td><td></td><td></td><td>Sí</td></tr>
+</tbody>
+</table>
+<p>Contador y Administrador reciben también permisos de Contabilidad.</p>
+<h2>2. Ajustes generales</h2>
+<p>En <em>Inversiones &gt; Configuración &gt; Ajustes</em> (administrador). Valen para la compañía activa.</p>
+<table class="table table-bordered">
+<thead><tr><th>Ajuste</th><th>Opciones</th></tr></thead>
+<tbody>
+<tr><td>Método de costo</td><td>Promedio ponderado (PPP) o FIFO</td></tr>
+<tr><td>Alcance del costo</td><td>Por cuenta o Unificado por compañía</td></tr>
+<tr><td>Perfil contable por defecto</td><td>El que se usa si el tipo o el instrumento no tienen uno propio</td></tr>
+<tr><td>Publicación de operaciones</td><td><strong>Automática:</strong> los documentos quedan publicados al confirmar. <strong>Borrador:</strong> alguien los revisa y publica</td></tr>
+<tr><td>Confirmación de valuaciones</td><td><strong>Manual:</strong> se revisan antes. <strong>Automática:</strong> se confirman al calcularlas, si no falta ningún precio</td></tr>
+<tr><td>Antigüedad máxima de los precios</td><td>Cuántos días se puede usar un precio después de su fecha. Inicial: 5</td></tr>
+<tr><td>Especies de referencia (moneda de la compañía, MEP y CCL)</td><td>El título con el que se calcula el dólar MEP y CCL</td></tr>
+</tbody>
+</table>
+<p>La pantalla avisa si faltan la cuenta o el modelo de transferencias internas. Se configuran en Contabilidad.</p>
+<h2>3. Tipos de instrumento</h2>
+<p>En <em>Inversiones &gt; Configuración &gt; Tipos de instrumento</em>. Vienen creados Acción, CEDEAR y Fondo común de inversión. En cada uno hay que completar el <strong>Producto del activo</strong> y, si corresponde, un perfil, método de costo o antigüedad propios.</p>
+<h2>4. Cómo se heredan los parámetros</h2>
+<p>El módulo busca cada valor en este orden y usa el primero que encuentra:</p>
+<ol>
+<li>El instrumento</li>
+<li>El tipo de instrumento</li>
+<li>Los ajustes de la compañía</li>
+</ol>
+<p>Un campo vacío hereda. En la solapa <em>Parámetros</em> del instrumento se ve el valor vigente y de dónde viene.</p>
+<h2>5. Cambiar el método o el alcance del costo</h2>
+<p>La primera operación de un instrumento fija su método y su alcance. Cambiar los ajustes después solo afecta a los instrumentos sin operaciones. Para cambiar uno en uso:</p>
+<ol>
+<li>Entrar en <em>Inversiones &gt; Configuración &gt; Cambiar el método o el alcance del costo</em> (administrador).</li>
+<li>Elegir los instrumentos, la fecha efectiva, el nuevo método y alcance, y escribir el motivo.</li>
+<li>Hacer clic en <strong>Cambiar</strong>.</li>
+</ol>
+<p>El costo total no cambia, no hay asiento y los resultados anteriores quedan igual.</p>

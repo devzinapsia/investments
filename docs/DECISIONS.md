@@ -11,13 +11,15 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
-| D-06 | Licencia: AGPL-3 como los demás módulos, o una propietaria. Mientras tanto el módulo lleva AGPL-3 | Zinapsia | Primera entrega a un cliente |
+| D-08 | Asientos de la valuación y de la venta sobre valor contable, tal como están en `etapa-2-diseno.md` | Contador | Uso en producción |
+| D-09 | Dividendo en efectivo como nota de crédito de la entidad y retenciones en la factura de cargos | Contador | Uso en producción |
 
 ## Decididas (25/12/2026)
 
 | Decisión | Detalle |
 |---|---|
-| Repositorio | `investments`, rama `19.0` |
+| Repositorio | `investments`, rama `19.0`. Público |
+| D-06, licencia | AGPL-3, la misma que Gestión de tarjetas de crédito |
 | Edición | Los clientes usan Enterprise; la base depende solo de `account` |
 | Compra y venta | Factura y nota de crédito de proveedor a la entidad, con producto que define la cuenta |
 | Cargos | Factura fiscal separada de la del activo |
@@ -46,7 +48,7 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Historial | Chatter también en tipos y perfiles. En registros compartidos, el mensaje indica la compañía y lo ven las demás |
 | Compañía de los maestros | Fija desde el alta, para que nadie mueva registros a otra compañía. Un instrumento solo puede pasar de una compañía a compartido |
 | Tipos iniciales | Fuente en inglés ("Stock", "CEDEAR") y traducción "Acción" |
-| D-07, asistente para cambiar método o alcance del costo con operaciones cargadas | Se hace en la etapa 2. Hasta entonces los pools existentes conservan los suyos y un cambio en Ajustes solo afecta a los nuevos (E1-13) |
+| D-07, asistente para cambiar método o alcance del costo con operaciones cargadas | Hecho en la etapa 2, paso 7. Un cambio en Ajustes sigue afectando solo a los instrumentos sin operaciones (E1-13) |
 
 ### Etapa 1, paso 2 (25/12/2026)
 
@@ -107,3 +109,22 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 | Maestros | No se crean desde el archivo. Si un número de cuenta o un ticker se repite, se usa el nombre de la cuenta o el ISIN |
 | Límites | `.xlsx` sin macros ni fórmulas, 5 MB y 500 filas. Se habían propuesto 2.000, pero tardaban 188 segundos y Odoo corta a los 120 (o a los 60 de procesador). Con 500: 38 y 18 |
 | Migración | De `19.0.1.3.0` a `19.0.1.4.0` no hay script: solo se agregan dos columnas vacías |
+
+### Etapa 2 (25/12/2026)
+
+Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definidos al desarrollar, a revisar en la prueba:
+
+| Decisión | Detalle |
+|---|---|
+| Precio en otra moneda | Pasa a pesos al dólar oficial y después al dólar elegido. Una especie en USD vista en MEP no muestra su propio precio en USD. Aislado en `_get_price_rate` |
+| Costo en dólares | Cada compra a la cotización de su fecha. Un split o un cambio de regla no lo modifican |
+| % de cartera | Sobre el valor de mercado total de la compañía |
+| Orden de la valuación | Se valúa antes de cargar las operaciones del período siguiente. Una tenencia con operaciones posteriores no se puede valuar |
+| Precio usado | Si una valuación confirmada lo usó, no se cambia ni se borra hasta revertirla |
+| FCI | Importe exacto opcional. El valor de cuotaparte puede diferir hasta 0,1 % del que surge de importe y cuotapartes (`PRICE_TOLERANCE`) |
+| Especie por defecto | Todo instrumento nuevo tiene una, con ticker, ISIN o nombre, para poder cargarle precio |
+| Dividendo | Por unidad, sobre la tenencia de la cuenta a la fecha de registro. No bloquea ni es bloqueado por otras operaciones |
+| Split | Uno por instrumento y compañía, solo Contador. Los precios anteriores dejan de usarse |
+| Cambio de método o alcance | Es una operación más, solo Administrador, con fecha y motivo. Costo total, valor contable y costo en dólares no cambian y no hay asiento. De PPP a FIFO, cada lote toma el costo promedio |
+| Cancelar un split o un cambio de regla | Solo si no hay ningún movimiento posterior del instrumento en la compañía, en ninguna cuenta |
+| Pantallas | En los formularios con grilla, el chatter va abajo y la hoja usa todo el ancho. Las valuaciones llevan chatter |

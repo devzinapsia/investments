@@ -1,0 +1,37 @@
+<h1>Inversiones financieras</h1>
+<p>Instructivo del módulo <strong>Inversiones financieras</strong>: cómo configurarlo y cómo registrar en Odoo las inversiones de la empresa.</p>
+<h2>¿Qué hace el módulo?</h2>
+<p>Registra las inversiones que la empresa tiene en bancos y ALyCs, calcula su costo y su resultado, y crea los documentos contables. Todo se ve en una sola posición, aunque haya varias entidades y monedas.</p>
+<ul>
+<li><strong>Operaciones:</strong> compras, ventas, suscripciones y rescates de fondos, dividendos, splits y transferencias de títulos.</li>
+<li><strong>Costo:</strong> promedio ponderado (PPP) o FIFO, por cuenta o unificado para toda la compañía.</li>
+<li><strong>Contabilidad:</strong> cada operación crea facturas, notas de crédito y asientos estándar de Odoo, que se pagan y concilian como cualquier otro.</li>
+<li><strong>Posición:</strong> cantidad, costo, valor de mercado y ganancia, hoy o a una fecha pasada, en moneda local, dólar oficial, MEP o CCL.</li>
+<li><strong>Valuación:</strong> registra en la contabilidad el resultado por tenencia.</li>
+</ul>
+<h2>Qué instrumentos se pueden cargar hoy</h2>
+<table class="table table-bordered">
+<thead><tr><th>Instrumento</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>Acciones</td><td>Disponible</td></tr>
+<tr><td>CEDEARs</td><td>Disponible</td></tr>
+<tr><td>Fondos comunes de inversión</td><td>Disponible</td></tr>
+<tr><td>Plazos fijos</td><td>Todavía no disponible. Ver <a href="kt-article:plazos_fijos">Plazos fijos</a></td></tr>
+<tr><td>Bonos, obligaciones negociables, letras y cauciones</td><td>Todavía no disponibles</td></tr>
+</tbody>
+</table>
+<h2>Índice</h2>
+<p>El instructivo tiene dos partes. Cada una tiene su propio índice.</p>
+<table class="table table-bordered">
+<thead><tr><th>Parte</th><th>Para quién</th><th>Qué explica</th></tr></thead>
+<tbody>
+<tr><td><a href="kt-article:implementador">Guía del implementador</a></td><td>Quien configura el módulo, junto con el contador</td><td>Contabilidad, perfiles, permisos, ajustes, cuentas, instrumentos y carga inicial</td></tr>
+<tr><td><a href="kt-article:usuario">Guía del usuario</a></td><td>Quien carga operaciones, controla la posición o hace el cierre</td><td>Compras, fondos, plazos fijos, ventas, dividendos, precios, posición y valuación</td></tr>
+</tbody>
+</table>
+<h2>Antes de usarlo</h2>
+<ul>
+<li><strong>Primero la contabilidad.</strong> El módulo no crea diarios, cuentas ni monedas: solo usa los que ya existen.</li>
+<li><strong>El módulo no opera en el mercado.</strong> No compra ni vende: registra lo que se hizo en el banco o la ALyC.</li>
+<li><strong>Los asientos se validan con el contador</strong> de cada empresa antes de usarlos, sobre todo los de cargos, valuación y dividendos.</li>
+</ul>

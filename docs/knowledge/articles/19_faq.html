@@ -1,0 +1,45 @@
+<h1>Preguntas y respuestas del usuario</h1>
+<h2>Generales</h2>
+<h3>¿El módulo compra o vende en el mercado?</h3>
+<p>No. Solo registra lo que ya se hizo en el banco o la ALyC.</p>
+<h3>¿Trae los precios automáticamente?</h3>
+<p>Todavía no. Se cargan a mano o con Excel. La conexión con proveedores está prevista para más adelante.</p>
+<h3>¿Puedo cargar plazos fijos o bonos?</h3>
+<p>Todavía no. Ver <a href="kt-article:plazos_fijos">Plazos fijos</a>.</p>
+<h3>No veo un menú o un botón. ¿Por qué?</h3>
+<p>Depende del permiso. Por ejemplo, los splits y las valuaciones son del contador, y la configuración, del administrador. Ver <a href="kt-article:modulo">Parametrización del módulo</a>.</p>
+<h2>Operaciones</h2>
+<h3>¿Por qué la compra es una factura de proveedor?</h3>
+<p>Porque así la deuda con la entidad se paga y se concilia con las herramientas estándar de Odoo. El importe va al activo, no a un gasto.</p>
+<h3>¿Por qué la venta es una nota de crédito y no una factura de cliente?</h3>
+<p>Porque vender un activo financiero no es una venta de la actividad. La nota de crédito baja la inversión y deja el importe a cobrar a la entidad.</p>
+<h3>Me rechaza una operación por la fecha.</h3>
+<p>Hay otra posterior ya confirmada de la misma tenencia, o una valuación de esa fecha o posterior. Hay que cancelar o revertir lo posterior, cargar la que faltaba y volver a cargar el resto.</p>
+<h3>No me deja vender.</h3>
+<p>La cantidad supera lo disponible <strong>en esa cuenta</strong>. Si los títulos están en otra, cargar antes la transferencia.</p>
+<h3>Me equivoqué en una operación confirmada. ¿La edito?</h3>
+<p>No. Se cancela y se carga de nuevo. Ver <a href="kt-article:correcciones">Pagar, corregir y cancelar</a>.</p>
+<h3>¿Por qué la factura de cargos quedó en borrador?</h3>
+<p>Le falta el tipo o el número de comprobante fiscal, o los ajustes publican en borrador.</p>
+<h3>El fondo dice que precio, cuotapartes e importe no coinciden.</h3>
+<p>Revisar la base de precio: si el valor de cuotaparte es cada 1.000, tiene que ser 1.000. Después, controlar cantidad e importe contra el comprobante.</p>
+<h2>Costo y resultados</h2>
+<h3>El resultado de la venta es menor que mi ganancia real.</h3>
+<p>Una parte ya se registró en las valuaciones anteriores. La <em>Ganancia sobre el costo original</em> muestra el total. Ver <a href="kt-article:venta">Vender una inversión</a>.</p>
+<h3>¿Las comisiones forman parte del costo?</h3>
+<p>Las de compra, solo si el perfil <strong>no</strong> mide a valor razonable y la entidad no las factura aparte. Las de venta son siempre gasto.</p>
+<h2>Posición y valuación</h2>
+<h3>¿Por qué el valor de mercado está vacío?</h3>
+<p>No hay un precio válido: nunca se cargó, es más viejo que el máximo permitido o es anterior a un split.</p>
+<h3>¿Por qué no veo el costo en MEP?</h3>
+<p>Falta la cotización MEP de la fecha de alguna compra.</p>
+<h3>Cargué el MEP. ¿Cambian mis facturas en dólares?</h3>
+<p>No. Facturas y asientos usan siempre el dólar oficial.</p>
+<h3>No puedo confirmar la valuación.</h3>
+<p>Hay una tenencia sin precio o cotización. Cargarlo, o excluirla con un motivo.</p>
+<h3>Ya cargué operaciones de este mes y no valué el anterior. ¿Qué hago?</h3>
+<p>Cancelar las operaciones posteriores de esas tenencias, valuar y volver a cargarlas. Las que ya están conciliadas necesitan romper antes la conciliación.</p>
+<h3>No me deja modificar un precio.</h3>
+<p>Lo usó una valuación confirmada. Para cambiarlo hay que revertirla.</p>
+<h3>¿La posición y el balance tienen que coincidir?</h3>
+<p>La cuenta de Inversiones coincide con el <strong>valor contable</strong>, no con el valor de mercado. Las dos cifras se igualan el día de la valuación, en lo que se mide a valor razonable.</p>

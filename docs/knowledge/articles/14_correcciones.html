@@ -1,0 +1,24 @@
+<h1>Pagar, corregir y cancelar</h1>
+<h2>Pagar o cobrar una operación</h2>
+<ul>
+<li><strong>Si el extracto se carga en Odoo:</strong> conciliar el movimiento bancario con los documentos abiertos de la entidad. Un solo débito puede cancelar el activo y los cargos.</li>
+<li><strong>Si no hay extracto:</strong> usar el botón <strong>Registrar pago</strong> de la operación (contador).</li>
+</ul>
+<p>Cuando no queda nada pendiente, la operación pasa sola a <strong>Liquidada</strong>.</p>
+<h2>Factura de cargos en borrador</h2>
+<p>Con documentos fiscales, la factura de cargos espera el tipo y el número de comprobante. Se completan en la factura y después se publica.</p>
+<h2>Corregir una operación confirmada</h2>
+<p>No se modifica: se cancela y se carga de nuevo.</p>
+<ol>
+<li>Si ya está conciliada, romper primero la conciliación.</li>
+<li>Hacer clic en <strong>Cancelar operación</strong> (contador).</li>
+<li>Cargar la operación correcta.</li>
+</ol>
+<h2>Reglas para cancelar</h2>
+<ul>
+<li>Se cancela <strong>de la última a la primera</strong>. Si hay operaciones posteriores de la misma tenencia, van antes.</li>
+<li>Si la tenencia ya se valuó con esa operación adentro, hay que revertir primero la valuación.</li>
+<li>Un split o un cambio de método solo se cancela si no hay ningún movimiento posterior del instrumento, en ninguna cuenta.</li>
+<li>Los documentos se revierten con su fecha original. Si el período está bloqueado, no se puede.</li>
+<li>Si la factura de cargos es fiscal y está publicada, cargar antes la nota de crédito de la entidad.</li>
+</ul>

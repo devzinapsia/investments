@@ -22,6 +22,8 @@ sessions/
 *.dump
 *.sql.gz
 *.zip
+# Except the manual, without client data.
+!docs/knowledge_*.zip
 *.7z
 *.tar.gz
 *.sql

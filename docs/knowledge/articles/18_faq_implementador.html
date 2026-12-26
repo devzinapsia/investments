@@ -1,0 +1,30 @@
+<h1>Preguntas y respuestas del implementador</h1>
+<h2>Contabilidad</h2>
+<h3>¿El módulo crea los diarios o las cuentas?</h3>
+<p>No. Primero se define la contabilidad y después se eligen esos registros en el perfil.</p>
+<h3>No puedo elegir un diario en el perfil.</h3>
+<p>El diario de activos tiene que ser de compras y no usar documentos fiscales. Con la localización argentina, desactivar <em>¿Usar documentos?</em>.</p>
+<h3>¿Por qué el producto del activo es un servicio?</h3>
+<p>Porque los títulos no son mercadería. Su cuenta de gastos es la de Inversiones, y así la factura carga el activo sin mover stock.</p>
+<h3>¿Puedo usar una cuenta de Inversiones distinta por tipo?</h3>
+<p>Sí, con un producto por tipo o por instrumento. La primera operación del instrumento la deja fija.</p>
+<h3>¿Dónde configuro las transferencias de dinero?</h3>
+<p>En Contabilidad. Los ajustes de Inversiones solo avisan si falta la cuenta o el modelo.</p>
+<h2>Parámetros</h2>
+<h3>¿De dónde sale el valor que usa un instrumento?</h3>
+<p>Primero del instrumento, después de su tipo y por último de los ajustes. Se ve en la solapa <em>Parámetros</em>.</p>
+<h3>¿PPP o FIFO? ¿Por cuenta o unificado?</h3>
+<p>Lo define el contador. Es mejor decidirlo antes de la primera operación.</p>
+<h3>Cambié el método en Ajustes y un instrumento sigue igual.</h3>
+<p>Los ajustes no cambian un instrumento con operaciones. Hay que usar <em>Inversiones &gt; Configuración &gt; Cambiar el método o el alcance del costo</em>.</p>
+<h3>¿Los parámetros valen para todas las compañías?</h3>
+<p>No. Valen para la compañía activa, aunque el instrumento sea compartido.</p>
+<h3>No puedo cambiar la compañía de un registro.</h3>
+<p>Las cuentas y los perfiles no cambian de compañía. Un instrumento solo se puede compartir.</p>
+<h2>Carga inicial</h2>
+<h3>La apertura contable ya tiene el saldo. ¿Se duplica?</h3>
+<p>Sí, salvo que se marque <strong>Sin asiento</strong>.</p>
+<h3>Tengo más de 500 compras.</h3>
+<p>Dividirlas en varios archivos. La referencia evita repetir filas.</p>
+<h3>Me equivoqué en la carga inicial.</h3>
+<p>Se cancela como cualquier operación, de la última a la primera, y se carga de nuevo. Una referencia cancelada se puede volver a usar.</p>

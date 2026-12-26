@@ -1,0 +1,21 @@
+<h1>Carga inicial de tenencias</h1>
+<p>Sirve para cargar lo que la empresa ya tenía antes de empezar a usar el módulo. La hace un contador.</p>
+<h2>Con Excel</h2>
+<ol>
+<li>Crear antes las cuentas en entidades y los instrumentos. El archivo no los crea.</li>
+<li>Entrar en <em>Inversiones &gt; Operaciones &gt; Importar carga inicial</em> y descargar la plantilla.</li>
+<li>Completar una fila por cada compra que todavía esté en cartera, con su cantidad, costo total, fecha original y una referencia única.</li>
+<li>Elegir la <strong>fecha de corte</strong>: la fecha de las operaciones y de sus asientos.</li>
+<li>Subir el archivo y hacer clic en <strong>Revisar archivo</strong>. Se muestran los errores de cada fila.</li>
+<li>Sin errores, hacer clic en <strong>Importar</strong>.</li>
+</ol>
+<ul>
+<li>Se carga todo o nada: con una fila mal, no se importa ninguna.</li>
+<li>Hasta 500 filas por archivo.</li>
+<li>La referencia evita cargar dos veces lo mismo.</li>
+<li>En moneda extranjera, el tipo de cambio es obligatorio.</li>
+</ul>
+<h2>A mano</h2>
+<p>En <em>Inversiones &gt; Operaciones &gt; Todas las operaciones</em>, crear una operación de tipo <strong>Carga inicial</strong>.</p>
+<h2>Con o sin asiento</h2>
+<p>La carga inicial registra Inversiones contra la <em>Contrapartida de carga inicial</em> del perfil. Si el saldo <strong>ya está</strong> en el asiento de apertura de la contabilidad, hay que marcar <strong>Sin asiento</strong> para no duplicarlo.</p>

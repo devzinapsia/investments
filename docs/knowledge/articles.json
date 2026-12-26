@@ -1,0 +1,145 @@
+{
+  "zip_name": "knowledge_inversiones_financieras.zip",
+  "articles": [
+    {
+      "key": "inversiones",
+      "parent": null,
+      "name": "Inversiones financieras",
+      "icon": "📈",
+      "body": "articles/00_inversiones.html"
+    },
+    {
+      "key": "implementador",
+      "parent": "inversiones",
+      "name": "Guía del implementador",
+      "icon": "🛠️",
+      "body": "articles/01_implementador.html"
+    },
+    {
+      "key": "usuario",
+      "parent": "inversiones",
+      "name": "Guía del usuario",
+      "icon": "👤",
+      "body": "articles/02_usuario.html"
+    },
+    {
+      "key": "conceptos",
+      "parent": "usuario",
+      "name": "Conceptos básicos",
+      "icon": "📚",
+      "body": "articles/03_conceptos.html"
+    },
+    {
+      "key": "contable",
+      "parent": "implementador",
+      "name": "Parametrización contable",
+      "icon": "🏦",
+      "body": "articles/04_contable.html"
+    },
+    {
+      "key": "modulo",
+      "parent": "implementador",
+      "name": "Parametrización del módulo",
+      "icon": "⚙️",
+      "body": "articles/05_modulo.html"
+    },
+    {
+      "key": "maestros",
+      "parent": "implementador",
+      "name": "Cuentas en entidades e instrumentos",
+      "icon": "🗂️",
+      "body": "articles/06_maestros.html"
+    },
+    {
+      "key": "carga_inicial",
+      "parent": "implementador",
+      "name": "Carga inicial de tenencias",
+      "icon": "📥",
+      "body": "articles/07_carga_inicial.html"
+    },
+    {
+      "key": "acciones",
+      "parent": "usuario",
+      "name": "Comprar acciones y CEDEARs",
+      "icon": "🛒",
+      "body": "articles/08_acciones.html"
+    },
+    {
+      "key": "fondos",
+      "parent": "usuario",
+      "name": "Fondos comunes de inversión",
+      "icon": "💼",
+      "body": "articles/09_fondos.html"
+    },
+    {
+      "key": "plazos_fijos",
+      "parent": "usuario",
+      "name": "Plazos fijos",
+      "icon": "🔒",
+      "body": "articles/10_plazos_fijos.html"
+    },
+    {
+      "key": "venta",
+      "parent": "usuario",
+      "name": "Vender una inversión",
+      "icon": "💰",
+      "body": "articles/11_venta.html"
+    },
+    {
+      "key": "dividendos",
+      "parent": "usuario",
+      "name": "Dividendos en efectivo",
+      "icon": "🪙",
+      "body": "articles/12_dividendos.html"
+    },
+    {
+      "key": "splits",
+      "parent": "usuario",
+      "name": "Splits y transferencias de títulos",
+      "icon": "🔀",
+      "body": "articles/13_splits.html"
+    },
+    {
+      "key": "correcciones",
+      "parent": "usuario",
+      "name": "Pagar, corregir y cancelar",
+      "icon": "🧾",
+      "body": "articles/14_correcciones.html"
+    },
+    {
+      "key": "precios",
+      "parent": "usuario",
+      "name": "Precios y dólares",
+      "icon": "💱",
+      "body": "articles/15_precios.html"
+    },
+    {
+      "key": "posicion",
+      "parent": "usuario",
+      "name": "Ver la posición",
+      "icon": "📊",
+      "body": "articles/16_posicion.html"
+    },
+    {
+      "key": "valuacion",
+      "parent": "usuario",
+      "name": "Valuación de fin de mes",
+      "icon": "📅",
+      "body": "articles/17_valuacion.html"
+    },
+    {
+      "key": "faq_implementador",
+      "parent": "implementador",
+      "name": "Preguntas y respuestas del implementador",
+      "icon": "🧰",
+      "body": "articles/18_faq_implementador.html"
+    },
+    {
+      "key": "faq",
+      "parent": "usuario",
+      "name": "Preguntas y respuestas del usuario",
+      "icon": "❓",
+      "body": "articles/19_faq.html"
+    }
+  ]
+}

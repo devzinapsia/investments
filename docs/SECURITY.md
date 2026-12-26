@@ -109,7 +109,7 @@ any arguments and any record ids.
 - Prefer Odoo and the standard library. A new package needs approval, a pinned
   version and a check of maintainer, license and known vulnerabilities.
 - Third-party modules are never modified.
-- GitHub: private repo, two-factor authentication, minimum permissions,
+- GitHub: public repo (no client data, ever), two-factor authentication, minimum permissions,
   protected `19.0` branch, no force-push, secret scanning if the plan has it.
 - If a secret reaches git, **revoke it first**; then clean the history.
 

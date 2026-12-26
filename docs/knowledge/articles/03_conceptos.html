@@ -1,0 +1,45 @@
+<h1>Conceptos básicos</h1>
+<p>Las palabras que usa el módulo, para leer las demás hojas sin dudas.</p>
+<table class="table table-bordered">
+<thead><tr><th>Concepto</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td>Entidad</td><td>El banco o la ALyC donde están las inversiones. En Odoo es un proveedor.</td></tr>
+<tr><td>Cuenta en entidad</td><td>Cada cuenta comitente o de inversión de la empresa en una entidad.</td></tr>
+<tr><td>Instrumento</td><td>Lo que se compra: una acción, un CEDEAR, un fondo.</td></tr>
+<tr><td>Especie</td><td>La forma en que cotiza un instrumento, con su moneda. Un mismo instrumento puede tener una especie en pesos y otra en dólares.</td></tr>
+<tr><td>Base de precio</td><td>A cuántas unidades se refiere el precio: 1 en acciones y CEDEARs, normalmente 1.000 en fondos.</td></tr>
+<tr><td>Lote</td><td>Cada compra que todavía está en cartera, con su fecha y su costo.</td></tr>
+<tr><td>Boleto</td><td>El número de comprobante de la entidad. No se puede repetir en la misma cuenta.</td></tr>
+<tr><td>Fecha de concertación</td><td>El día en que se hizo la operación. Es la que cuenta para la posición.</td></tr>
+<tr><td>Valor contable</td><td>El costo más los resultados por tenencia ya registrados.</td></tr>
+<tr><td>Valor de mercado</td><td>La cantidad por el último precio válido.</td></tr>
+</tbody>
+</table>
+<h2>Método de costo</h2>
+<ul>
+<li><strong>Promedio ponderado (PPP):</strong> todas las unidades tienen el mismo costo promedio.</li>
+<li><strong>FIFO:</strong> primero se vende lo que se compró primero.</li>
+</ul>
+<h2>Alcance del costo</h2>
+<ul>
+<li><strong>Por cuenta:</strong> cada cuenta lleva su propio costo.</li>
+<li><strong>Unificado por compañía:</strong> todas las cuentas comparten el costo.</li>
+</ul>
+<p><strong>Ejemplo.</strong> Se compran 100 acciones a $ 1.000 en una ALyC y 100 a $ 1.200 en un banco. Después se venden 50 en la ALyC a $ 1.500, con PPP:</p>
+<table class="table table-bordered">
+<thead><tr><th>Alcance</th><th>Costo unitario</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Por cuenta</td><td>$ 1.000</td><td>$ 25.000</td></tr>
+<tr><td>Unificado</td><td>$ 1.100</td><td>$ 20.000</td></tr>
+</tbody>
+</table>
+<h2>Estados de una operación</h2>
+<table class="table table-bordered">
+<thead><tr><th>Estado</th><th>Significa</th></tr></thead>
+<tbody>
+<tr><td>Borrador</td><td>Se puede modificar. No afecta la posición ni la contabilidad.</td></tr>
+<tr><td>Confirmada</td><td>Ya cambió la tenencia y creó sus documentos.</td></tr>
+<tr><td>Liquidada</td><td>No queda nada por pagar ni cobrar. Pasa sola a este estado.</td></tr>
+<tr><td>Cancelada</td><td>Se anuló y sus documentos se revirtieron.</td></tr>
+</tbody>
+</table>

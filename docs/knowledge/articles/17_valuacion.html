@@ -1,0 +1,29 @@
+<h1>Valuación de fin de mes</h1>
+<p>La posición muestra el valor de mercado, pero no lo registra. La <strong>valuación</strong> crea el asiento que lleva las inversiones a ese valor. La hace un contador, y solo incluye los instrumentos con perfil a <strong>Valor razonable</strong>.</p>
+<p><strong>Importante:</strong> hay que valuar <strong>antes</strong> de cargar las operaciones del mes siguiente. Una tenencia con operaciones posteriores no se puede valuar a esa fecha.</p>
+<h2>Orden del cierre</h2>
+<ol>
+<li>Cargar y confirmar todas las operaciones del mes.</li>
+<li>Cargar los precios del último día y revisar el dólar oficial.</li>
+<li>Entrar en <em>Inversiones &gt; Valuaciones</em>, crear una nueva con la fecha de cierre y hacer clic en <strong>Calcular</strong>.</li>
+<li>Revisar las líneas. Las que tienen un problema indican cuál.</li>
+<li><strong>Confirmar</strong>. Se crea el asiento.</li>
+<li>Recién entonces, cargar las operaciones del mes siguiente.</li>
+</ol>
+<h2>Si falta un precio</h2>
+<p>La valuación no se confirma. Hay dos salidas: cargar el precio y hacer clic en <strong>Calcular de nuevo</strong>, o marcar <strong>Excluir</strong> y escribir el motivo.</p>
+<h2>Ejemplo</h2>
+<table class="table table-bordered">
+<thead><tr><th>Momento</th><th>Precio</th><th>Valor contable</th><th>Asiento</th></tr></thead>
+<tbody>
+<tr><td>Compra de 100</td><td>$ 1.000</td><td>$ 100.000</td><td>Compra</td></tr>
+<tr><td>Cierre del primer mes</td><td>$ 1.100</td><td>$ 110.000</td><td>Ganancia de $ 10.000</td></tr>
+<tr><td>Cierre del segundo mes</td><td>$ 1.080</td><td>$ 108.000</td><td>Pérdida de $ 2.000</td></tr>
+</tbody>
+</table>
+<p>Cada valuación registra solo la variación desde la anterior.</p>
+<h2>Precio y tipo de cambio</h2>
+<p>Si el costo y el precio están en la misma moneda extranjera, el resultado se separa. <strong>Ejemplo:</strong> 10 acciones a USD 100 con dólar a 1.000, que pasan a USD 110 con dólar a 1.200: $ 120.000 por precio y $ 200.000 por diferencia de cambio.</p>
+<h2>Revertir</h2>
+<p>Solo se revierte la última valuación, y si no hay operaciones posteriores en sus tenencias. Mientras esté confirmada, los precios que usó no se pueden modificar.</p>
+<p><strong>A validar con el contador:</strong> los asientos de valuación. El balance usa siempre el dólar oficial; MEP y CCL son solo para consulta.</p>
