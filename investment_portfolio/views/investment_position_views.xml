@@ -5,7 +5,27 @@
         <field name="model">investment.position.report</field>
         <field name="arch" type="xml">
             <list create="0" edit="0" delete="0" action="action_open_operations" type="object"
-                  default_group_by="partner_id">
+                  default_group_by="partner_id" js_class="investment_position_list" decoration-warning="not has_market_value">
+                <header>
+                    <button name="action_open_position" type="object" string="Local currency" display="always"
+                            context="{'investment_position_currency': 'company'}"
+                            invisible="context.get('investment_position_currency', 'company') == 'company'"/>
+                    <button name="action_open_position" type="object" string="Official dollar" display="always"
+                            context="{'investment_position_currency': 'official'}"
+                            invisible="context.get('investment_position_currency', 'company') == 'official'"/>
+                    <button name="action_open_position" type="object" string="MEP dollar" display="always"
+                            context="{'investment_position_currency': 'mep'}"
+                            invisible="context.get('investment_position_currency', 'company') == 'mep'"/>
+                    <button name="action_open_position" type="object" string="CCL dollar" display="always"
+                            context="{'investment_position_currency': 'ccl'}"
+                            invisible="context.get('investment_position_currency', 'company') == 'ccl'"/>
+                </header>
+                <field name="price_id" column_invisible="True"/>
+                <field name="has_cost" column_invisible="True"/>
+                <field name="has_market_value" column_invisible="True"/>
+                <field name="has_gain" column_invisible="True"/>
+                <field name="has_portfolio_percent" column_invisible="True"/>
+                <field name="display_currency_id" column_invisible="True"/>
                 <field name="position_date" optional="hide"/>
                 <field name="partner_id" optional="hide"/>
                 <field name="account_id" optional="show"/>
@@ -13,9 +33,18 @@
                 <field name="instrument_id"/>
                 <field name="instrument_currency_id" optional="hide"/>
                 <field name="quantity"/>
-                <field name="unit_cost" optional="show" width="130px"/>
-                <field name="cost" sum="Total cost"/>
-                <field name="portfolio_percent" string="% of portfolio" optional="show"/>
+                <field name="unit_cost" optional="show" width="130px" invisible="not has_cost"/>
+                <field name="cost_display" sum="Total cost" invisible="not has_cost"/>
+                <field name="price" optional="show" invisible="not price_id"/>
+                <field name="price_currency_id" optional="hide"/>
+                <field name="price_date" optional="show"/>
+                <field name="price_source" optional="hide"/>
+                <field name="market_value" sum="Total market value" invisible="not has_market_value"/>
+                <field name="gain" sum="Total gain" invisible="not has_gain"
+                       decoration-success="gain &gt; 0" decoration-danger="gain &lt; 0"/>
+                <field name="return_percent" optional="show" invisible="not has_gain"/>
+                <field name="portfolio_percent" string="% of portfolio" optional="show" invisible="not has_portfolio_percent"/>
+                <field name="cost" optional="hide"/>
                 <field name="amount_currency" optional="hide"/>
                 <field name="currency_id" optional="hide"/>
                 <field name="cost_method" optional="hide"/>
@@ -33,8 +62,9 @@
             <pivot string="Position">
                 <field name="instrument_id" type="row"/>
                 <field name="partner_id" type="col"/>
-                <field name="quantity" type="measure"/>
-                <field name="cost" type="measure"/>
+                <field name="cost_display" type="measure"/>
+                <field name="market_value" type="measure"/>
+                <field name="gain" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -45,7 +75,7 @@
         <field name="arch" type="xml">
             <graph string="Position" type="pie">
                 <field name="instrument_id"/>
-                <field name="cost" type="measure"/>
+                <field name="market_value" type="measure"/>
             </graph>
         </field>
     </record>
@@ -78,12 +108,21 @@
         <field name="name">Position</field>
         <field name="res_model">investment.position.report</field>
         <field name="view_mode">list,pivot,graph</field>
-        <!-- Always today, also when opened from a screen of a past date. -->
-        <field name="context">{'investment_position_date': False}</field>
+        <!-- Always today and in company currency, also when opened from another position. -->
+        <field name="context">{'investment_position_date': False, 'investment_position_currency': 'company'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">There are no holdings</p>
             <p>They appear when a purchase or an opening balance is confirmed.</p>
         </field>
+    </record>
+
+    <record id="action_investment_position_open" model="ir.actions.server">
+        <field name="name">Position</field>
+        <field name="model_id" ref="model_investment_position_report"/>
+        <field name="group_ids" eval="[Command.link(ref('group_investment_reader'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.with_context(
+    investment_position_date=False, investment_position_currency="company").action_open_position()</field>
     </record>
 
     <record id="investment_position_date_view_form" model="ir.ui.view">
@@ -93,6 +132,7 @@
             <form>
                 <group>
                     <field name="date" options="{'max_date': 'today'}"/>
+                    <field name="currency"/>
                 </group>
                 <footer>
                     <button name="action_open_position" type="object" string="View position" class="btn-primary"/>

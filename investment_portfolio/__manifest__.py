@@ -1,6 +1,6 @@
 {
     "name": "Inversiones financieras",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.6.0",
     "category": "Accounting/Accounting",
     "summary": "Compras, ventas y transferencias de acciones y CEDEARs, con su costo y resultado, en bancos y ALyCs",
     "author": "Zinapsia",
@@ -27,6 +27,11 @@
         "views/account_move_views.xml",
         "views/investment_menus.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "investment_portfolio/static/src/**/*",
+        ],
+    },
     "uninstall_hook": "uninstall_hook",
     "application": True,
     "installable": True,

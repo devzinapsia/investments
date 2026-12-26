@@ -164,6 +164,15 @@ class InvestmentCommon(AccountTestInvoicingCommon):
     def _foreign(self, rate):
         return {"currency_id": self.foreign.id, "rate": rate}
 
+    def _set_price(self, price, days=0, instrument=None):
+        instrument = instrument or self.instrument
+        listing = instrument._get_valuation_listing(self.company_a) or instrument.listing_ids.create({
+            "instrument_id": instrument.id, "code": "L%s" % instrument.id, "currency_id": self.company_a.currency_id.id})
+        return self.env["investment.price"].create({
+            "listing_id": listing.id,
+            "date": self.day + timedelta(days=days), "price": price,
+        })
+
     def _pool(self, account=None, instrument=None):
         return self.env["investment.cost.pool"].search([
             ("company_id", "=", self.company_a.id), ("instrument_id", "=", (instrument or self.instrument).id),

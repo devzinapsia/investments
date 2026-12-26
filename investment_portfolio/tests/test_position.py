@@ -18,10 +18,10 @@ class TestPosition(InvestmentCommon):
         cls.bank_account.unlink()
         cls.bank_account = cls._create_account(name="Bank account", number="B-2", partner_id=cls.bank.id)
 
-    def _position(self, days=None, domain=()):
+    def _position(self, days=None, domain=(), currency="company"):
         self.env.flush_all()
         self.env.invalidate_all()
-        Report = self.env["investment.position.report"]
+        Report = self.env["investment.position.report"].with_context(investment_position_currency=currency)
         if days is not None:
             Report = Report.with_context(investment_position_date=fields.Date.to_string(self.day + timedelta(days=days)))
         return Report.search([("company_id", "=", self.company_a.id), *domain]).sorted(
@@ -56,8 +56,11 @@ class TestPosition(InvestmentCommon):
             {"partner_id": self.broker.id, "quantity": 100, "unit_cost": 1000, "cost": 100000},
             {"partner_id": self.bank.id, "quantity": 100, "unit_cost": 1200, "cost": 120000},
         ])
-        self.assertEqual([round(line.portfolio_percent, 2) for line in self._position()], [45.45, 54.55])
-        [(instrument, quantity, unit_cost, cost, percent)] = self._totals("instrument_id")
+        self._set_price(1100)
+        lines = self._position(0)
+        self.assertEqual(lines.mapped("portfolio_percent"), [50, 50])
+        self.assertEqual(lines.mapped("gain"), [10000, -10000])
+        [(instrument, quantity, unit_cost, cost, percent)] = self._totals("instrument_id", 0)
         self.assertEqual((instrument, quantity, unit_cost, cost), (self.instrument, 200, 1100, 220000))
         self.assertAlmostEqual(percent, 100)
         self.assertEqual({partner: cost for partner, _q, _u, cost, _p in self._totals("partner_id")},
@@ -84,10 +87,11 @@ class TestPosition(InvestmentCommon):
         self._operation("buy", 3, 33.333333, **self._foreign(1.0))
         for account in (self.bank_account, third):
             self._operation("transfer", 1, days=1, dest_account_id=account.id)
+        self._set_price(10)
         lines = self._position()
         self.assertEqual(sorted(round(cost, 2) for cost in lines.mapped("cost")), [33.33, 33.33, 33.34])
         self.assertAlmostEqual(sum(lines.mapped("amount_currency")), 100)
-        self.assertAlmostEqual(sum(lines.mapped("portfolio_percent")), 100)
+        self.assertAlmostEqual(sum(self._position(0).mapped("portfolio_percent")), 100)
         self._assert_position()
 
     def test_past_dates(self):
@@ -133,11 +137,15 @@ class TestPosition(InvestmentCommon):
         other = self.instrument.copy()
         self._operation("buy", 10, 100)
         self._operation("buy", 30, 100, instrument_id=other.id)
-        [(_partner, quantity, unit_cost, cost, percent)] = self._totals("partner_id")
+        self._set_price(100)
+        [(_partner, _quantity, _unit_cost, _cost, percent)] = self._totals("partner_id", 0)
+        self.assertFalse(percent, "one of the prices is missing")
+        self._set_price(100, instrument=other)
+        [(_partner, quantity, unit_cost, cost, percent)] = self._totals("partner_id", 0)
         self.assertFalse(quantity or unit_cost)
         self.assertEqual((cost, round(percent, 2)), (4000, 100))
         # The percentage is over the whole portfolio, also with filters.
-        self.assertAlmostEqual(self._position(domain=[("instrument_id", "=", other.id)]).portfolio_percent, 75)
+        self.assertAlmostEqual(self._position(0, [("instrument_id", "=", other.id)]).portfolio_percent, 75)
 
     def test_two_companies(self):
         self._operation("buy", 10, 100)
@@ -146,6 +154,8 @@ class TestPosition(InvestmentCommon):
         Report = self.env["investment.position.report"]
         domain = [("company_id", "in", (self.company_a | self.company_b).ids)]
         self.env.flush_all()
+        self._set_price(100)
+        Report = Report.with_context(investment_position_date=fields.Date.to_string(self.day))
         self.assertEqual(Report.search(domain).mapped("portfolio_percent"), [100, 100])
         [(percent,)] = Report._read_group(domain, aggregates=["portfolio_percent:sum"])
         self.assertFalse(percent)
@@ -167,7 +177,7 @@ class TestPosition(InvestmentCommon):
         self._operation("sell", 1, 100, days=2, account_id=self.bank_account.id)
         Wizard = self.env["investment.position.date"].with_user(self.users["reader"]).with_context(
             allowed_company_ids=self.company_a.ids)
-        action = Wizard.create({"date": self.day + timedelta(days=1)}).action_open_position()
+        action = Wizard.create({"date": self.day + timedelta(days=1)}).action_open_position()["params"]["next"]
         self.env.flush_all()
         lines = self.env[action["res_model"]].with_context(**action["context"]).search(
             [("account_id", "=", self.bank_account.id)])

@@ -38,11 +38,12 @@ class InvestmentFxRate(models.Model):
         return self.env.ref("base.USD")
 
     @api.model
-    def _get_rates(self, company, rate_type, days):
-        """Company currency per dollar on each date, with the maximum age of
+    def _get_rates(self, company, rate_type, days, currency=None):
+        """Company currency per dollar, or per unit of ``currency``, on each date, with the maximum age of
         the company. The dates without a valid rate are not in the result.
 
         :param rate_type: "official", "mep" or "ccl"
+        :param currency: only for the official rate, the dollar by default
         :return: dict {date: rate}
         """
         days = set(days)
@@ -50,17 +51,14 @@ class InvestmentFxRate(models.Model):
             return {}
         # sudo: called with the holdings already allowed to the user.
         age = timedelta(days=company.sudo().investment_price_max_age)
-        dollar = self._get_dollar()
+        currency = currency or self._get_dollar()
         if rate_type == "official":
-            if company.currency_id == dollar:
+            if company.currency_id == currency:
                 return dict.fromkeys(days, 1.0)
-            known = {}
-            for rate in self.env["res.currency.rate"].sudo().search([
-                ("currency_id", "=", dollar.id), ("company_id", "in", (False, company.root_id.id)),
+            known = dict.fromkeys(self.env["res.currency.rate"].sudo().search([
+                ("currency_id", "=", currency.id), ("company_id", "in", (False, company.root_id.id)),
                 ("name", "<=", max(days)), ("name", ">=", min(days) - age),
-            ]):
-                known.setdefault(rate.name, self.env["res.currency"]._get_conversion_rate(
-                    dollar, company.currency_id, company, rate.name))
+            ]).mapped("name"))
         else:
             known = {}
             for quote in self.sudo().search([
@@ -72,6 +70,9 @@ class InvestmentFxRate(models.Model):
         for day in days:
             found = next((item for item in dates if item <= day), None)
             if found and found >= day - age:
+                if known[found] is None:
+                    known[found] = self.env["res.currency"]._get_conversion_rate(
+                        currency, company.currency_id, company, found)
                 result[day] = known[found]
         return result
 

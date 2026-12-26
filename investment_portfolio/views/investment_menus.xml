@@ -5,7 +5,7 @@
 
     <menuitem id="menu_investment_position" name="Position" parent="menu_investment_root" sequence="10"/>
     <menuitem id="menu_investment_position_today" name="Current position" parent="menu_investment_position" sequence="10"
-              action="action_investment_position"/>
+              action="action_investment_position_open"/>
     <menuitem id="menu_investment_position_date" name="Position at a date" parent="menu_investment_position" sequence="20"
               action="action_investment_position_date"/>
 

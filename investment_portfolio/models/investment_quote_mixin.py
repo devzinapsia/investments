@@ -2,6 +2,9 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
+QUOTE_SOURCES = [("manual", "Manual"), ("excel", "Spreadsheet")]
+
+
 class InvestmentQuoteMixin(models.AbstractModel):
     """A value published on a date by a source: prices and exchange rates."""
 
@@ -14,9 +17,7 @@ class InvestmentQuoteMixin(models.AbstractModel):
     _source_priority = ("manual", "excel")
 
     date = fields.Date(required=True, default=fields.Date.context_today, index=True)
-    source = fields.Selection(
-        [("manual", "Manual"), ("excel", "Spreadsheet")], required=True, default="manual",
-    )
+    source = fields.Selection(QUOTE_SOURCES, required=True, default="manual")
 
     @api.constrains("date")
     def _check_date(self):
