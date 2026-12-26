@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_position_report_view_list" model="ir.ui.view">
+        <field name="name">investment.position.report.list.term.deposit</field>
+        <field name="model">investment.position.report</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_position_report_view_list"/>
+        <field name="arch" type="xml">
+            <field name="instrument_id" position="after">
+                <field name="maturity_date" optional="show"/>
+            </field>
+            <field name="book_value" position="after">
+                <field name="accrued_interest" optional="hide" invisible="not maturity_date"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="investment_position_report_view_search" model="ir.ui.view">
+        <field name="name">investment.position.report.search.term.deposit</field>
+        <field name="model">investment.position.report</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_position_report_view_search"/>
+        <field name="arch" type="xml">
+            <field name="instrument_currency_id" position="after">
+                <filter string="Term deposits" name="term_deposits" domain="[('maturity_date', '!=', False)]"/>
+                <filter string="Maturity" name="maturity_date" date="maturity_date"/>
+            </field>
+            <filter name="group_currency" position="after">
+                <filter string="Maturity month" name="group_maturity" context="{'group_by': 'maturity_date:month'}"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

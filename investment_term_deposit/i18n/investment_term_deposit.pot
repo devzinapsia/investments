@@ -1,0 +1,960 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* investment_term_deposit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:08+0000\n"
+"PO-Revision-Date: 2026-12-26 12:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"%(account)s has no bank journal in %(currency)s. Create the journal in "
+"Accounting and select it in the account at the institution."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "%(deposit)s has nothing to pay or collect."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/account_payment_register.py:0
+msgid ""
+"%(deposit)s is in %(currency)s: choose a bank journal in that currency."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "%(deposit)s is not in the right state for this action."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "%(deposit)s matures on %(date)s: it cannot be collected before."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid "%(instrument)s has no term deposit."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"%(instrument)s is only used by its term deposit: constitute it or collect it"
+" from there."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid "%(instrument)s: capital"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid "%(instrument)s: capital and interest"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_valuation.py:0
+msgid "%(name)s: accrued interest"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "%(user)s has no access to the company of the term deposit."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__account_id
+msgid "Account"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__accrued_interest
+msgid "Accrued interest"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__active
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Active"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__amount
+msgid "Amount"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_amount
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_amount
+msgid "Amount at maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect_line__amount
+msgid "Amount without VAT."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__analytic_precision
+msgid "Analytic Precision"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__analytic_distribution
+msgid "Analytic distribution"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Another user is working on this term deposit. Try again in a moment."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__currency_id
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__currency_id
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect_line__currency_id
+msgid ""
+"Any currency with a bank journal in the account. Its official rate is always"
+" used."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__analytic_distribution
+msgid ""
+"Applied to the charges and to the interest booked when it is collected."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__charge_product_ids
+msgid "Available charge products"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__journal_id
+msgid "Bank journal"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__partner_id
+msgid ""
+"Bank or broker that holds the investments. It is the vendor of the bills."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__behavior
+msgid "Behavior"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__interest
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__interest
+msgid ""
+"Calculated with the rate and the term. It can be changed to match the "
+"certificate to the cent."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__can_register_payment
+msgid "Can register payment"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Cancel the collection"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Cancel the term deposit"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__capital
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__capital
+msgid "Capital"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__certificate
+msgid "Certificate"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__collect_id
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Collect"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit_collect
+msgid "Collect the term deposit"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__collected
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Collected"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Collected and cancelled term deposits cannot be changed."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__collection_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__date
+msgid "Collection date"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__sale_operation_id
+msgid "Collection operation"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__company_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__company_id
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Company"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__company_currency_id
+msgid "Company currency"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Constitute"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__start_date
+msgid "Constitution date"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__purchase_operation_id
+msgid "Constitution operation"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__create_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__create_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__create_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__create_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__currency_id
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Currency"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_settings_view_form
+msgid ""
+"Days before the maturity to create an activity for the responsible of the "
+"term deposit."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_settings__deposit_notice_days
+msgid "Days of notice before the maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__day_base
+msgid "Days of the year"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_account_payment_register__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_operation__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_price__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_settings__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_res_company__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__distribution_analytic_account_ids
+msgid "Distribution Analytic Account"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__draft
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Draft"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Draft term deposit"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_instrument_uniq
+msgid "Each term deposit has its own instrument."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_account_payment_register__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_operation__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_price__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_settings__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_res_company__id
+msgid "ID"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__message_has_error
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.actions.act_window,help:investment_term_deposit.action_investment_term_deposit
+msgid ""
+"In the local currency or a foreign one, with the bank journal of that "
+"currency."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__partner_id
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Institution"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__instrument_id
+msgid "Instrument"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid "Interest"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__accrued_interest
+msgid "Interest accrued to date"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__interest
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__interest
+msgid "Interest at maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_position_report__accrued_interest
+msgid ""
+"Interest of the term deposit up to the date of the position, in its "
+"currency."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_instrument
+msgid "Investment instrument"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_instrument_type
+msgid "Investment instrument type"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_operation
+msgid "Investment operation"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_position_report
+msgid "Investment position"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_price
+msgid "Investment price"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_settings
+msgid "Investment settings"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_term_deposit
+msgid "Investment term deposit"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_term_deposit_collect
+msgid "Investment term deposit collection"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_term_deposit_collect_line
+msgid "Investment term deposit collection line"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_valuation
+msgid "Investment valuation"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_valuation_line
+msgid "Investment valuation line"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.actions.server,name:investment_term_deposit.ir_cron_check_maturity_ir_actions_server
+msgid "Investments: maturity of the term deposits"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__write_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__write_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__write_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__write_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_instrument_type__behavior
+msgid ""
+"Logic that applies to the instruments of this type. Other modules add their "
+"own."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Mature in 7 days"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__matured
+msgid "Matured"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Matured, not collected"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_calendar
+msgid "Maturities"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__maturity_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_date
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_position_report_view_search
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_position_report_view_search
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Maturity month"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__is_notified
+msgid "Maturity notified"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Maturity of the term deposit %(deposit)s"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__nominal_rate
+msgid "Nominal annual rate (%)"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_settings_view_form
+msgid "Notice before the maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_res_company__investment_deposit_notice_days
+msgid "Notice before the maturity of the term deposits"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__name
+msgid "Number"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__certificate
+msgid ""
+"Number the institution gives to the deposit. It cannot be repeated in the "
+"account."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Only accountants can collect or cancel term deposits."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"Only draft term deposits can be changed. Cancel it and register it again."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Only draft term deposits can be deleted."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Operations"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Operations of %(deposit)s"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__accrued_interest
+msgid ""
+"Part of the interest for the days elapsed. It is booked by the valuations."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_account_payment_register
+msgid "Pay"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation__price_result
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__price_result
+msgid "Price or interest result"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__product_id
+msgid "Product"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__user_id
+msgid "Receives the notice before the maturity."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Register payment"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.actions.act_window,help:investment_term_deposit.action_investment_term_deposit
+msgid "Register the first term deposit"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_instrument.py:0
+msgid ""
+"Register the term deposits in Operations > Term deposits: they create their "
+"own instrument."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__user_id
+msgid "Responsible"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__state
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "State"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:investment.instrument.type,name:investment_term_deposit.instrument_type_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_operation__term_deposit_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__deposit_id
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_instrument_type__behavior__deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_operation_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Term deposit"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Term deposit %(number)s"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:mail.activity.type,name:investment_term_deposit.mail_activity_type_maturity
+msgid "Term deposit maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit
+#: model:ir.ui.menu,name:investment_term_deposit.menu_investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_position_report_view_search
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_settings_view_form
+msgid "Term deposits"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_instrument.py:0
+msgid ""
+"Term deposits always use the official rate: they do not allow MEP nor CCL."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__term_days
+msgid "Term in days"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid ""
+"The account has no bank journal in this currency. Create the journal in "
+"Accounting and select it in the account at the institution."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_instrument.py:0
+msgid ""
+"The behavior of a type with instruments cannot be changed to or from term "
+"deposit."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_values_positive
+msgid ""
+"The capital, the term and the days of the year must be greater than zero."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.constraint,message:investment_term_deposit.constraint_res_company_investment_deposit_notice_days_not_negative
+msgid "The days of notice cannot be negative."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid ""
+"The documents of the collection will be reversed. Do you want to continue?"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid ""
+"The documents of the constitution will be reversed. Do you want to continue?"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"The instrument type of the term deposits does not exist. Update the module."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__date
+msgid ""
+"The maturity, or the date of the credit in the bank. It must be after the "
+"last valuation."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__journal_id
+msgid ""
+"The one of this currency in the account at the institution. The deposit is "
+"paid and collected with it."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_interest_not_negative
+msgid "The rate and the interest cannot be negative."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "The state and the operations are set by the term deposit itself."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_collect.py:0
+msgid "The withholdings and charges must be greater than zero."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_certificate_uniq
+msgid "There is already a term deposit with this certificate in the account."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"There is no official rate for %(currency)s on %(date)s. Load it in "
+"Accounting."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid "Total"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__line_ids
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid "Withholdings and charges"
+msgstr ""

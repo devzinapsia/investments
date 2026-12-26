@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_settings_view_form" model="ir.ui.view">
+        <field name="name">investment.settings.form.term.deposit</field>
+        <field name="model">investment.settings</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="prices" position="after">
+                <block title="Term deposits" name="term_deposits">
+                    <setting id="investment_deposit_notice_days" string="Notice before the maturity"
+                             help="Days before the maturity to create an activity for the responsible of the term deposit.">
+                        <field name="deposit_notice_days"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

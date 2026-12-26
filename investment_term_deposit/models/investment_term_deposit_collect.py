@@ -1,0 +1,62 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+
+class InvestmentTermDepositCollect(models.TransientModel):
+    """Collection of a term deposit, with its withholdings.
+
+    The deposit comes from the browser: its values are read with the rights of
+    the user, so the ones of another company are never shown.
+    """
+
+    _name = "investment.term.deposit.collect"
+    _description = "Investment term deposit collection"
+
+    deposit_id = fields.Many2one("investment.term.deposit", string="Term deposit", required=True, ondelete="cascade")
+    company_id = fields.Many2one(related="deposit_id.company_id", related_sudo=False)
+    currency_id = fields.Many2one(related="deposit_id.currency_id", related_sudo=False)
+    maturity_date = fields.Date(related="deposit_id.maturity_date", related_sudo=False)
+    date = fields.Date(
+        string="Collection date", required=True, compute="_compute_date", compute_sudo=False, store=True, readonly=False,
+        precompute=True,
+        help="The maturity, or the date of the credit in the bank. It must be after the last valuation.",
+    )
+    capital = fields.Monetary(related="deposit_id.capital", related_sudo=False)
+    interest = fields.Monetary(related="deposit_id.interest", related_sudo=False)
+    maturity_amount = fields.Monetary(related="deposit_id.maturity_amount", related_sudo=False)
+    line_ids = fields.One2many("investment.term.deposit.collect.line", "collect_id", string="Withholdings and charges")
+    charge_product_ids = fields.Many2many(
+        "product.product", string="Available charge products", compute="_compute_charge_product_ids")
+
+    @api.depends("deposit_id")
+    def _compute_date(self):
+        for wizard in self:
+            wizard.date = wizard.deposit_id._get_default_collection_date() if wizard.deposit_id else False
+
+    @api.depends("deposit_id")
+    def _compute_charge_product_ids(self):
+        for wizard in self:
+            profile = wizard.deposit_id.instrument_id and wizard.deposit_id.instrument_id._get_effective_parameter(
+                "profile_id", wizard.company_id)[0]
+            wizard.charge_product_ids = profile.charge_product_ids if profile else False
+
+    def action_collect(self):
+        self.ensure_one()
+        # The deposit comes from the browser: its rights are checked here.
+        deposit = self.deposit_id
+        deposit._check_accountant()
+        if any(line.amount <= 0 for line in self.line_ids):
+            raise UserError(_("The withholdings and charges must be greater than zero."))
+        deposit.with_company(deposit.company_id)._collect(self.date, [
+            {"product_id": line.product_id.id, "amount": line.amount} for line in self.line_ids])
+        return {"type": "ir.actions.act_window_close"}
+
+
+class InvestmentTermDepositCollectLine(models.TransientModel):
+    _name = "investment.term.deposit.collect.line"
+    _description = "Investment term deposit collection line"
+
+    collect_id = fields.Many2one("investment.term.deposit.collect", required=True, ondelete="cascade")
+    currency_id = fields.Many2one(related="collect_id.currency_id")
+    product_id = fields.Many2one("product.product", string="Product", required=True, ondelete="cascade")
+    amount = fields.Monetary(required=True, help="Amount without VAT.")

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_operation_view_form" model="ir.ui.view">
+        <field name="name">investment.operation.form.term.deposit</field>
+        <field name="model">investment.operation</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_operation_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <field name="term_deposit_id" invisible="1"/>
+                <button name="action_open_term_deposit" type="object" class="oe_stat_button" icon="fa-university"
+                        string="Term deposit" invisible="not term_deposit_id"/>
+            </div>
+        </field>
+    </record>
+</odoo>

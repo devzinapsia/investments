@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="instrument_type_term_deposit" model="investment.instrument.type">
+        <field name="name">Term deposit</field>
+        <field name="code">PF</field>
+        <field name="sequence">40</field>
+        <field name="behavior">deposit</field>
+    </record>
+</odoo>
