@@ -11,9 +11,9 @@
 
 **Etapa 2** (`19.0.1.10.0`), pasos 1 a 7 desarrollados: precios; MEP y CCL; posición a valor de mercado y en cuatro monedas; valuación contable y venta sobre valor contable; FCI; dividendos y splits; cambio de método o alcance del costo.
 
-**Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`). Paso 2, esperar el cierre y resultado en dólares, desarrollado (`19.0.1.12.0`).
+**Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`). Paso 2, esperar el cierre y resultado en dólares, desarrollado (`19.0.1.12.0`). Paso 3, índices UVA y CER, desarrollado (`19.0.1.13.0`).
 
-**Siguiente:** paso 3, índices UVA y CER, manual y por Excel. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+**Siguiente:** paso 4, plazo fijo tradicional (módulo nuevo `investment_term_deposit`). La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
 
 **Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, y completar la hoja de plazos fijos en la etapa 3.
 
