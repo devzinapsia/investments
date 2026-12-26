@@ -1,6 +1,6 @@
 # Progreso — investments
 
-**Última actualización:** 25/12/2026
+**Última actualización:** 26/12/2026
 
 **Hecho:** análisis funcional (FRD), diseño de la etapa 1, política de seguridad y, de la etapa 1:
 - **Paso 1** (aprobado): estructura, permisos, maestros y herencia de parámetros.
@@ -11,7 +11,9 @@
 
 **Etapa 2** (`19.0.1.10.0`), pasos 1 a 7 desarrollados: precios; MEP y CCL; posición a valor de mercado y en cuatro monedas; valuación contable y venta sobre valor contable; FCI; dividendos y splits; cambio de método o alcance del costo.
 
-**Siguiente:** prueba de las etapas 1 y 2 en staging (cliente zinapsia, rama `staging`), a cargo del usuario. Después, diseño de la etapa 3. Presentar el plan y esperar el OK.
+**Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`).
+
+**Siguiente:** paso 2, esperar el cierre y resultado en dólares. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
 
 **Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, y completar la hoja de plazos fijos en la etapa 3.
 

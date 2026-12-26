@@ -4,7 +4,7 @@
 |---|---|---|
 | 1. Base | Maestros, parámetros, lotes, carga inicial, compra, venta y transferencia de acciones y CEDEARs, facturas de proveedor, conciliación, vista única | Desarrollada. Falta la prueba en staging |
 | 2. Valuación | Precios manuales y por Excel, FCI, resultado por tenencia, dividendos, splits. **Prioridad:** ver toda la posición en pesos, dólar oficial, MEP o CCL | Desarrollada. Falta la prueba en staging y la validación del contador (D-02, D-08, D-09) |
-| 3. Renta fija | `investment_term_deposit` (con UVA) y después `investment_bond` | Pendiente |
+| 3. Renta fija | Dólar por instrumento y espera del cierre en la base; `investment_term_deposit` (con UVA) y después `investment_bond` | En desarrollo: diseño aprobado |
 | 4. Conectores | IOL o PPI primero; después CAFCI y BYMA. Conciliación con la entidad | Pendiente |
 | 5. Argentina | Costo fiscal, retenciones e inflación | Pendiente |
 

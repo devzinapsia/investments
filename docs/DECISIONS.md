@@ -8,6 +8,7 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 |---|---|---|---|
 | D-01 | Comprobante que respalda los cargos en cada entidad y su tipo de documento | Contador | No. Queda en borrador |
 | D-02 | Si se acepta valuar con MEP o CCL en el balance, y cómo exponer la brecha inicial | Contador | Etapa 2 |
+| D-10 | Asientos de plazos fijos: devengamiento, ajuste UVA, renovación y retenciones (`etapa-3-diseno.md`) | Contador | Uso en producción |
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
@@ -128,3 +129,12 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Cambio de método o alcance | Es una operación más, solo Administrador, con fecha y motivo. Costo total, valor contable y costo en dólares no cambian y no hay asiento. De PPP a FIFO, cada lote toma el costo promedio |
 | Cancelar un split o un cambio de regla | Solo si no hay ningún movimiento posterior del instrumento en la compañía, en ninguna cuenta |
 | Pantallas | En los formularios con grilla, el chatter va abajo y la hoja usa todo el ancho. Las valuaciones llevan chatter |
+
+### Etapa 3 (26/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Dólar por instrumento | Cada CEDEAR o bono define si usa MEP o CCL. Acciones, fondos y plazos fijos, siempre el oficial. Su uso en los asientos sigue sujeto a D-02 |
+| Cierre de la rueda | Una venta puede tener que esperar el cierre para conocer la cotización. Forma aprobada en `etapa-3-diseno.md` |
+| Staging | La prueba se hace más adelante, con todas las etapas juntas |
+| Plazos fijos en moneda extranjera | En cualquier moneda, por ejemplo pesos, dólares y euros, contra el diario de banco de esa moneda. Siempre con la cotización oficial: MEP y CCL no se aplican a plazos fijos |
