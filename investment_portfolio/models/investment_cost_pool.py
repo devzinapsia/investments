@@ -5,6 +5,8 @@ from odoo.tools import float_compare, float_is_zero, float_round
 from .res_company import COST_METHODS, COST_SCOPES
 
 QUANTITY_PRECISION = "Investment quantity"
+# What a movement carries besides the quantity, and what a pool accumulates.
+AMOUNT_FIELDS = ("cost", "amount_currency", "adjustment", "adjustment_currency")
 
 
 class InvestmentCostPool(models.Model):
@@ -37,6 +39,21 @@ class InvestmentCostPool(models.Model):
         help="Currency the holding was bought in. Empty if it mixes several, until the holding is sold out.",
     )
     amount_currency = fields.Monetary(string="Cost in original currency")
+    adjustment = fields.Monetary(
+        string="Holding adjustment", currency_field="company_currency_id",
+        help="Holding results already booked by the valuations. The book value is the cost plus this amount.",
+    )
+    adjustment_currency = fields.Monetary(string="Adjustment in original currency")
+    is_adjustment_mixed = fields.Boolean(
+        string="Mixed adjustment",
+        help="It was valued with a price in other currency than its cost: price and exchange results are not "
+             "separated until the holding is sold out.",
+    )
+    book_value = fields.Monetary(
+        string="Book value", currency_field="company_currency_id", compute="_compute_book_value")
+    last_valuation_id = fields.Many2one(
+        "investment.valuation", string="Last valuation", index="btree_not_null", ondelete="restrict",
+    )
     last_operation_id = fields.Many2one(
         "investment.operation", string="Last operation", index="btree_not_null", ondelete="restrict",
     )
@@ -47,6 +64,11 @@ class InvestmentCostPool(models.Model):
         "Another operation is creating the same holding. Try again.",
     )
     _quantity_not_negative = models.Constraint("CHECK (quantity >= 0)", "The holding cannot be negative.")
+
+    @api.depends("cost", "adjustment")
+    def _compute_book_value(self):
+        for pool in self:
+            pool.book_value = pool.cost + pool.adjustment
 
     @api.depends("instrument_id", "account_id")
     def _compute_display_name(self):
@@ -141,7 +163,7 @@ class InvestmentCostPool(models.Model):
     def _select_lots(self, quantity):
         """Lots that a disposal consumes, oldest first, without writing them.
 
-        :return: list of dicts with lot, quantity, cost and amount_currency
+        :return: list of dicts with lot, quantity and the AMOUNT_FIELDS
         """
         self.ensure_one()
         selected = []
@@ -153,88 +175,121 @@ class InvestmentCostPool(models.Model):
                 break
             if self._compare_quantity(pending, lot.remaining_quantity) >= 0:
                 # The whole lot, so no cents are left behind.
-                taken, cost, amount = lot.remaining_quantity, lot.remaining_cost, lot.remaining_amount_currency
+                taken, ratio = lot.remaining_quantity, 1.0
             else:
-                taken = pending
-                ratio = taken / lot.remaining_quantity
-                cost = lot.company_currency_id.round(lot.remaining_cost * ratio)
-                amount = lot.currency_id.round(lot.remaining_amount_currency * ratio)
-            selected.append({"lot": lot, "quantity": taken, "cost": cost, "amount_currency": amount})
+                taken, ratio = pending, pending / lot.remaining_quantity
+            selected.append({
+                "lot": lot, "quantity": taken,
+                "cost": lot.company_currency_id.round(lot.remaining_cost * ratio),
+                "amount_currency": lot.currency_id.round(lot.remaining_amount_currency * ratio),
+                "adjustment": lot.company_currency_id.round(lot.remaining_adjustment * ratio),
+                "adjustment_currency": lot.currency_id.round(lot.remaining_adjustment_currency * ratio),
+            })
             pending = self._round_quantity(pending - taken)
         if self._compare_quantity(pending, 0) > 0:
             raise UserError(_("There is not enough holding of %(name)s.", name=self.display_name))
         return selected
 
     def _get_disposal_cost(self, quantity, selected):
-        """Book cost of a disposal.
+        """Cost and accumulated adjustment of a disposal.
 
         :param selected: result of ``_select_lots``
-        :return: tuple (cost, original currency, cost in that currency). The
-            currency is empty when the cost mixes several.
+        :return: dict with the AMOUNT_FIELDS, currency_id and is_adjustment_mixed.
+            The currency is empty when the cost mixes several.
         """
         self.ensure_one()
-        no_currency = self.env["res.currency"]
+        currency = self.currency_id
         if self.cost_method == "fifo":
-            currencies = no_currency.union(*(item["lot"].currency_id for item in selected))
-            cost = self.company_currency_id.round(sum(item["cost"] for item in selected))
-            if len(currencies) != 1:
-                return cost, no_currency, 0.0
-            return cost, currencies, currencies.round(sum(item["amount_currency"] for item in selected))
-        if self._compare_quantity(quantity, self.quantity) >= 0:
-            return self.cost, self.currency_id, self.amount_currency
-        ratio = quantity / self.quantity
-        amount = self.currency_id.round(self.amount_currency * ratio) if self.currency_id else 0.0
-        return self.company_currency_id.round(self.cost * ratio), self.currency_id, amount
+            currency = currency.union(*(item["lot"].currency_id for item in selected))
+            if len(currency) != 1:
+                currency = currency.browse()
+            amounts = {name: sum(item[name] for item in selected) for name in AMOUNT_FIELDS}
+        else:
+            is_all = self._compare_quantity(quantity, self.quantity) >= 0
+            ratio = 1.0 if is_all else quantity / self.quantity
+            amounts = {name: self[name] * ratio for name in AMOUNT_FIELDS}
+        is_mixed = self.is_adjustment_mixed
+        return {
+            "cost": self.company_currency_id.round(amounts["cost"]),
+            "adjustment": self.company_currency_id.round(amounts["adjustment"]),
+            "currency_id": currency.id,
+            "amount_currency": currency.round(amounts["amount_currency"]) if currency else 0.0,
+            "adjustment_currency": currency.round(amounts["adjustment_currency"]) if currency and not is_mixed else 0.0,
+            "is_adjustment_mixed": is_mixed,
+        }
 
-    def _get_next_state(self, state, quantity, cost, currency, amount_currency):
+    @api.model
+    def _get_empty_state(self):
+        return {
+            "quantity": 0.0, **dict.fromkeys(AMOUNT_FIELDS, 0.0), "currency_id": False, "is_adjustment_mixed": False}
+
+    def _get_next_state(self, state, movement, kind):
         """Values of the pool after one movement.
 
         The original currency is kept while every purchase uses the same one.
         Once mixed, it stays empty until the holding is sold out.
+
+        :param movement: dict with the quantity, the AMOUNT_FIELDS and the
+            currency. The missing ones are zero.
+        :param kind: "in" or "out" for what enters or leaves the holding,
+            "adjust" for what changes its value or its units
         """
-        result = {
-            "quantity": self._round_quantity(state["quantity"] + quantity),
-            "cost": self.company_currency_id.round(state["cost"] + cost),
-        }
+        movement = {**self._get_empty_state(), **movement}
+        result = {"quantity": self._round_quantity(state["quantity"] + movement["quantity"])}
+        for name in ("cost", "adjustment"):
+            result[name] = self.company_currency_id.round(state[name] + movement[name])
+        is_empty = self._compare_quantity(state["quantity"], 0) == 0
+        currency_id = state["currency_id"]
+        is_mixed = state["is_adjustment_mixed"] or movement["is_adjustment_mixed"]
         if self._compare_quantity(result["quantity"], 0) == 0:
-            result_currency, amount = self.env["res.currency"], 0.0
-        elif self._compare_quantity(state["quantity"], 0) == 0:
-            result_currency, amount = currency, amount_currency
-        elif state["currency_id"] and (quantity < 0 or currency.id == state["currency_id"]):
-            result_currency = self.env["res.currency"].browse(state["currency_id"])
-            amount = state["amount_currency"] + amount_currency
-        else:
-            result_currency, amount = self.env["res.currency"], 0.0
-        result["currency_id"] = result_currency.id
-        result["amount_currency"] = result_currency.round(amount) if result_currency else 0.0
+            currency_id = False
+        elif kind == "in" and is_empty:
+            currency_id = movement["currency_id"]
+        elif kind == "in" and movement["currency_id"] != currency_id:
+            currency_id = False
+        currency = self.env["res.currency"].browse(currency_id or [])
+        result["currency_id"] = currency.id
+        result["is_adjustment_mixed"] = bool(result["quantity"]) and is_mixed
+        result["amount_currency"] = (
+            currency.round(state["amount_currency"] + movement["amount_currency"]) if currency else 0.0)
+        result["adjustment_currency"] = (
+            currency.round(state["adjustment_currency"] + movement["adjustment_currency"])
+            if currency and not is_mixed else 0.0)
         return result
 
-    def _apply_movement(self, operation, quantity, cost, currency, amount_currency):
+    def _apply_movement(self, movement, kind, operation=None):
+        """:param movement: see ``_get_next_state``, or None if only the
+        operation has to be recorded"""
         self.ensure_one()
-        state = {
-            "quantity": self.quantity, "cost": self.cost,
-            "currency_id": self.currency_id.id, "amount_currency": self.amount_currency,
-        }
-        if quantity:
-            state = self._get_next_state(state, quantity, cost, currency, amount_currency)
-        self.write({**state, "last_operation_id": operation.id})
+        vals = {}
+        if movement is not None:
+            state = {name: self[name] for name in self._get_empty_state()}
+            vals = self._get_next_state({**state, "currency_id": self.currency_id.id}, movement, kind)
+        if operation:
+            vals["last_operation_id"] = operation.id
+        self.write(vals)
 
     def _rebuild_from_ledger(self):
         """Recompute the pool from the movements that were not reversed."""
         for pool in self:
-            state = {"quantity": 0.0, "cost": 0.0, "currency_id": False, "amount_currency": 0.0}
-            last_operation = self.env["investment.operation"]
+            state = self._get_empty_state()
+            last_operation, last_valuation = self.env["investment.operation"], self.env["investment.valuation"]
             lines = self.env["investment.ledger"].search([
                 ("pool_id", "=", pool.id), ("reversal_of_id", "=", False), ("reversal_ids", "=", False),
             ], order="id")
-            for operation, op_lines in lines.grouped("operation_id").items():
-                last_operation = operation
-                quantity = pool._round_quantity(sum(op_lines.mapped("quantity")))
-                if float_is_zero(quantity, precision_digits=12):
-                    continue  # a transfer inside a unified pool
-                currency = op_lines.currency_id if len(op_lines.currency_id) == 1 else self.env["res.currency"]
-                state = pool._get_next_state(
-                    state, quantity, sum(op_lines.mapped("cost")), currency,
-                    sum(op_lines.mapped("amount_currency")) if currency else 0.0,
-                )
-            pool.write({**state, "last_operation_id": last_operation.id})
+            for (operation, valuation), group in lines.grouped(lambda line: (line.operation_id, line.valuation_id)).items():
+                last_operation, last_valuation = operation or last_operation, valuation or last_valuation
+                quantity = pool._round_quantity(sum(group.mapped("quantity")))
+                kind = group._get_kind()
+                if kind != "adjust" and float_is_zero(quantity, precision_digits=12):
+                    # A transfer inside a unified pool, or a change of the cost method.
+                    if state["quantity"] and any(group.mapped("is_adjustment_mixed")):
+                        state.update(is_adjustment_mixed=True, adjustment_currency=0.0)
+                    continue
+                state = pool._get_next_state(state, {
+                    "quantity": quantity,
+                    **{name: sum(group.mapped(name)) for name in AMOUNT_FIELDS},
+                    "currency_id": group.currency_id.id if len(group.currency_id) == 1 else False,
+                    "is_adjustment_mixed": any(group.mapped("is_adjustment_mixed")),
+                }, kind)
+            pool.write({**state, "last_operation_id": last_operation.id, "last_valuation_id": last_valuation.id})

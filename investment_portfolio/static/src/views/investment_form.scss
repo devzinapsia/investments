@@ -1,0 +1,7 @@
+// Forms with grids: the sheet uses the whole width, with the chatter below.
+.o_form_view.o_investment_wide_form,
+.o_form_view .o_investment_wide_form {
+    &, .o_form_renderer, .o_form_sheet_bg, .o_form_sheet {
+        max-width: none;
+    }
+}

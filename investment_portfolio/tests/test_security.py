@@ -20,6 +20,8 @@ EDITORS = {
     "investment.lot": set(),
     "investment.lot.consumption": set(),
     "investment.ledger": set(),
+    "investment.lot.adjustment": set(),
+    "investment.valuation": {"accountant", "admin"},
     "investment.position.report": set(),
     "investment.position.date": {"reader", "operator", "accountant", "admin"},
 }

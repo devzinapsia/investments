@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 PRICE_COLUMNS = [("listing", 18), ("currency", 12), ("date", 14), ("price", 18)]
 
@@ -25,6 +26,23 @@ class InvestmentPrice(models.Model):
     _listing_date_source_uniq = models.Constraint(
         "UNIQUE (listing_id, date, source)", "There is already a price of this listing for the date and the source.")
     _price_positive = models.Constraint("CHECK (price > 0)", "The price must be greater than zero.")
+
+    def write(self, vals):
+        if {"listing_id", "date", "price", "source"} & set(vals):
+            self._check_not_used()
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _check_not_used(self):
+        """A confirmed valuation keeps the price it was made with."""
+        # sudo: a shared price may be used by a company the user cannot read.
+        line = self.env["investment.valuation.line"].sudo().search([
+            ("price_id", "in", self.ids), ("valuation_id.state", "=", "confirmed")], limit=1)
+        if line:
+            raise UserError(_(
+                "The price of %(listing)s of %(date)s was used in a confirmed valuation: reverse it to change the price.",
+                listing=line.price_id.listing_id.code, date=format_date(self.env, line.price_id.date),
+            ))
 
     @api.model
     def _get_prices(self, company, instruments, day):

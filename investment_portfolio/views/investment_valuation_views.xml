@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_valuation_view_list" model="ir.ui.view">
+        <field name="name">investment.valuation.list</field>
+        <field name="model">investment.valuation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'reversed'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="price_result" optional="show"/>
+                <field name="fx_result" optional="show"/>
+                <field name="result"/>
+                <field name="missing_count" optional="hide"/>
+                <field name="confirmed_by_id" optional="hide"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="investment_valuation_view_form" model="ir.ui.view">
+        <field name="name">investment.valuation.form</field>
+        <field name="model">investment.valuation</field>
+        <field name="arch" type="xml">
+            <form class="o_investment_wide_form">
+                <header>
+                    <button name="action_calculate" type="object" string="Calculate" class="btn-primary"
+                            invisible="state != 'draft' or is_calculated" groups="investment_portfolio.group_investment_accountant"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            invisible="state != 'draft' or not is_calculated or missing_count or not line_ids"
+                            groups="investment_portfolio.group_investment_accountant"/>
+                    <button name="action_calculate" type="object" string="Calculate again"
+                            invisible="state != 'draft' or not is_calculated" groups="investment_portfolio.group_investment_accountant"/>
+                    <button name="action_reverse" type="object" string="Reverse"
+                            invisible="state != 'confirmed'" groups="investment_portfolio.group_investment_accountant"
+                            confirm="The holdings go back to their previous book value and the entry is reversed. Do you want to continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not missing_count">
+                    There are holdings without a valid price or rate. Load it and calculate again, or leave them out with a reason.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="state != 'draft' or not is_calculated or line_ids">
+                    There are no holdings at fair value on this date.
+                </div>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_open_documents" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not move_count" groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="move_count" widget="statinfo" string="Entries"/>
+                        </button>
+                    </div>
+                    <field name="is_calculated" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="missing_count" invisible="1"/>
+                    <field name="issue_count" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'" options="{'max_date': 'today'}"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                        </group>
+                        <group invisible="not line_ids">
+                            <field name="price_result"/>
+                            <field name="fx_result"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+                    <notebook invisible="not line_ids">
+                        <page string="Holdings" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list create="0" delete="0" editable="bottom" decoration-warning="issue and not is_excluded"
+                                      decoration-muted="is_excluded">
+                                    <field name="account_id" readonly="1" optional="show"/>
+                                    <field name="instrument_id" readonly="1"/>
+                                    <field name="issue" readonly="1" column_invisible="not parent.issue_count"/>
+                                    <field name="is_excluded" readonly="not issue" column_invisible="not parent.issue_count"/>
+                                    <field name="exclusion_reason" readonly="not issue" required="is_excluded"
+                                           column_invisible="not parent.issue_count"/>
+                                    <field name="quantity" readonly="1"/>
+                                    <field name="price" readonly="1" invisible="issue == 'price'"/>
+                                    <field name="price_currency_id" readonly="1" optional="hide"/>
+                                    <field name="price_date" readonly="1" optional="show"/>
+                                    <field name="price_source" readonly="1" optional="hide"/>
+                                    <field name="rate" readonly="1" optional="hide" invisible="issue"/>
+                                    <field name="previous_value" readonly="1" sum="Total"/>
+                                    <field name="new_value" readonly="1" invisible="issue"/>
+                                    <field name="price_result" readonly="1" optional="hide" invisible="issue"/>
+                                    <field name="fx_result" readonly="1" optional="hide" invisible="issue"/>
+                                    <field name="result" readonly="1" sum="Total" invisible="issue"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Audit" name="audit" invisible="state == 'draft'">
+                            <group>
+                                <group>
+                                    <field name="confirmed_by_id"/>
+                                    <field name="confirmed_date"/>
+                                </group>
+                                <group invisible="state != 'reversed'">
+                                    <field name="reversed_by_id"/>
+                                    <field name="reversed_date"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    <chatter/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="investment_valuation_view_search" model="ir.ui.view">
+        <field name="name">investment.valuation.search</field>
+        <field name="model">investment.valuation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="line_ids" string="Instrument" filter_domain="[('line_ids.instrument_id', 'ilike', self)]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Reversed" name="reversed" domain="[('state', '=', 'reversed')]"/>
+                <separator/>
+                <filter string="Date" name="date" date="date"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_investment_valuation" model="ir.actions.act_window">
+        <field name="name">Valuations</field>
+        <field name="res_model">investment.valuation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Value the investments for the first time</p>
+            <p>Books the holding result of the investments at fair value. Do it before registering the operations of the next period.</p>
+        </field>
+    </record>
+</odoo>

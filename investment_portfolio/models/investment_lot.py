@@ -31,7 +31,13 @@ class InvestmentLot(models.Model):
     currency_id = fields.Many2one("res.currency", string="Original currency", required=True)
     amount_currency = fields.Monetary(string="Initial cost in original currency")
     remaining_amount_currency = fields.Monetary(string="Remaining cost in original currency")
+    remaining_adjustment = fields.Monetary(
+        string="Remaining adjustment", currency_field="company_currency_id",
+        help="Holding results booked by the valuations. Only with FIFO: with weighted average they are in the pool.",
+    )
+    remaining_adjustment_currency = fields.Monetary(string="Remaining adjustment in original currency")
     rate = fields.Float(digits=(16, 6), string="Exchange rate")
+    adjustment_ids = fields.One2many("investment.lot.adjustment", "lot_id", string="Valuations")
     consumption_ids = fields.One2many("investment.lot.consumption", "lot_id", string="Consumptions")
 
     _remaining_not_negative = models.Constraint(
@@ -60,4 +66,23 @@ class InvestmentLotConsumption(models.Model):
     quantity = fields.Float(digits=QUANTITY_PRECISION)
     cost = fields.Monetary(string="Original cost", currency_field="company_currency_id")
     amount_currency = fields.Monetary(string="Cost in original currency")
+    adjustment = fields.Monetary(string="Holding adjustment", currency_field="company_currency_id")
+    adjustment_currency = fields.Monetary(string="Adjustment in original currency")
     reversed = fields.Boolean(help="The operation was cancelled and the lot got the quantity back.")
+
+
+class InvestmentLotAdjustment(models.Model):
+    """What a valuation added to each lot, with FIFO. Written only by the valuation flow."""
+
+    _name = "investment.lot.adjustment"
+    _description = "Investment lot adjustment"
+    _order = "id"
+    _rec_name = "lot_id"
+
+    line_id = fields.Many2one("investment.valuation.line", required=True, index=True, ondelete="cascade")
+    lot_id = fields.Many2one("investment.lot", required=True, index=True, ondelete="restrict")
+    company_id = fields.Many2one(related="lot_id.company_id", store=True, index=True, precompute=True)
+    company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
+    currency_id = fields.Many2one(related="lot_id.currency_id", string="Original currency")
+    adjustment = fields.Monetary(string="Holding adjustment", currency_field="company_currency_id")
+    adjustment_currency = fields.Monetary(string="Adjustment in original currency")

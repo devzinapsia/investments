@@ -6,7 +6,7 @@ Before starting, in *Accounting*, create or identify:
 * the fiscal purchase journal for the charges, and a miscellaneous journal;
 * a payable account for the investments, other than the trade payables;
 * the interest income and interest expense accounts and, optionally, the ones
-  for sale, holding and exchange results.
+  for sale, holding and exchange results and for dividends.
 
 Then:
 
@@ -16,7 +16,9 @@ Then:
 #. In *Investments > Configuration > Accounting profiles*, create a profile and
    select those journals and accounts.
 #. In *Investments > Configuration > Settings*, choose the cost method, the cost
-   scope, the default accounting profile and how operations are posted.
+   scope, the default accounting profile, how operations are posted, the maximum
+   age of the prices, how valuations are confirmed and the reference listings of
+   the MEP and CCL dollars.
 #. Optionally, set other values in *Instrument types*. They apply to the active
    company only.
 #. Create in Accounting a **service** for each kind of asset, whose expense

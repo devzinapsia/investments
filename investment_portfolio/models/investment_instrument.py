@@ -32,7 +32,7 @@ class InvestmentInstrument(models.Model):
     )
     price_base = fields.Float(
         string="Price base", required=True, default=1.0, digits=(16, 6), tracking=True,
-        help="Quantity the price refers to: 1 for stocks and CEDEARs.",
+        help="Quantity the price refers to: 1 for stocks and CEDEARs, usually 1,000 for mutual funds.",
     )
     company_id = fields.Many2one(
         "res.company", index=True, tracking=True,
@@ -147,8 +147,13 @@ class InvestmentInstrument(models.Model):
         )
 
     def _get_first_price_date(self, company, day):
-        """First date whose prices are valid on ``day``, if there is a limit."""
-        return False
+        """First date whose prices are valid on ``day``: the ones before a
+        split are for the old units."""
+        # sudo: called with the holdings already allowed to the user.
+        return self.env["investment.operation"].sudo().search([
+            ("company_id", "=", company.id), ("instrument_id", "=", self.id), ("operation_type", "=", "split"),
+            ("state", "=", "confirmed"), ("trade_date", "<=", day),
+        ], order="trade_date desc", limit=1).trade_date
 
     def _is_fixed_change_allowed(self, new_id):
         # An instrument can be shared later. The opposite would take it away
@@ -200,6 +205,11 @@ class InvestmentInstrument(models.Model):
                 instrument.effective_cost_scope = used.cost_scope
                 instrument.cost_method_source = instrument.cost_scope_source = "operations"
 
+    @api.onchange("type_id")
+    def _onchange_type_id(self):
+        if self.type_id and not self._origin:
+            self.price_base = self.type_id.price_base
+
     @api.model
     def _normalize_vals(self, vals):
         for name in ("ticker", "isin"):
@@ -210,12 +220,19 @@ class InvestmentInstrument(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._normalize_vals(vals)
+            if "price_base" not in vals and vals.get("type_id"):
+                vals["price_base"] = self.env["investment.instrument.type"].browse(vals["type_id"]).price_base
         instruments = super().create(vals_list)
-        # Prices belong to a listing: at least the one of the ticker.
-        self.env["investment.instrument.listing"].create([{
-            "instrument_id": instrument.id, "code": instrument.ticker, "currency_id": instrument.currency_id.id,
-        } for instrument in instruments if instrument.ticker and not instrument.listing_ids])
+        instruments._create_missing_listings()
         return instruments
+
+    def _create_missing_listings(self):
+        """Prices belong to a listing: at least the one of the ticker. Mutual
+        funds seldom have one, so their name is used."""
+        self.env["investment.instrument.listing"].create([{
+            "instrument_id": instrument.id, "code": instrument.ticker or instrument.isin or instrument.name,
+            "currency_id": instrument.currency_id.id,
+        } for instrument in self if not instrument.listing_ids])
 
     def write(self, vals):
         vals = dict(vals)

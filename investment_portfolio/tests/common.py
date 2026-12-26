@@ -166,8 +166,7 @@ class InvestmentCommon(AccountTestInvoicingCommon):
 
     def _set_price(self, price, days=0, instrument=None):
         instrument = instrument or self.instrument
-        listing = instrument._get_valuation_listing(self.company_a) or instrument.listing_ids.create({
-            "instrument_id": instrument.id, "code": "L%s" % instrument.id, "currency_id": self.company_a.currency_id.id})
+        listing = instrument._get_valuation_listing(self.company_a)
         return self.env["investment.price"].create({
             "listing_id": listing.id,
             "date": self.day + timedelta(days=days), "price": price,
@@ -187,9 +186,14 @@ class InvestmentCommon(AccountTestInvoicingCommon):
             lines = self.env["investment.ledger"].search([("pool_id", "=", pool.id)])
             self.assertAlmostEqual(sum(lines.mapped("quantity")), pool.quantity, 6)
             self.assertAlmostEqual(sum(lines.mapped("cost")), pool.cost, 2)
+            self.assertAlmostEqual(sum(lines.mapped("adjustment")), pool.adjustment, 2)
             self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_quantity")), pool.quantity, 6)
             if pool.cost_method == "fifo" or not pool.quantity:
                 self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_cost")), pool.cost, 2)
+                self.assertAlmostEqual(sum(pool.lot_ids.mapped("remaining_adjustment")), pool.adjustment, 2)
+                if not pool.is_adjustment_mixed:
+                    self.assertAlmostEqual(
+                        sum(pool.lot_ids.mapped("remaining_adjustment_currency")), pool.adjustment_currency, 2)
         for company, account in self.asset_accounts.items():
             [(balance,)] = self.env["account.move.line"]._read_group(
                 [("account_id", "=", account.id), ("parent_state", "!=", "cancel")], aggregates=["balance:sum"])
@@ -197,5 +201,5 @@ class InvestmentCommon(AccountTestInvoicingCommon):
                 ("company_id", "=", company.id), ("opening_without_entry", "=", True),
                 ("state", "in", ("confirmed", "settled")),
             ])
-            cost = sum(self.env["investment.cost.pool"].search([("asset_account_id", "=", account.id)]).mapped("cost"))
+            cost = sum(self.env["investment.cost.pool"].search([("asset_account_id", "=", account.id)]).mapped("book_value"))
             self.assertAlmostEqual(balance or 0.0, cost - sum(without_entry.mapped("cost_amount")), 2)

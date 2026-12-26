@@ -8,6 +8,8 @@
             <xpath expr="//group[@id='header_right_group']" position="inside">
                 <field name="investment_operation_id" invisible="not investment_operation_id"
                        groups="investment_portfolio.group_investment_reader"/>
+                <field name="investment_valuation_id" invisible="not investment_valuation_id"
+                       groups="investment_portfolio.group_investment_reader"/>
             </xpath>
         </field>
     </record>

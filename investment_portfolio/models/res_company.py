@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import format_date
 
 COST_METHODS = [("average", "Weighted average"), ("fifo", "FIFO")]
 COST_SCOPES = [("account", "Per account"), ("company", "Unified per company")]
@@ -21,6 +22,10 @@ class ResCompany(models.Model):
     investment_posting_mode = fields.Selection(
         [("auto", "Automatic"), ("draft", "Draft")],
         string="Investment operations posting", required=True, default="auto", tracking=True,
+    )
+    investment_valuation_mode = fields.Selection(
+        [("manual", "Manual"), ("auto", "Automatic")],
+        string="Investment valuations confirmation", required=True, default="manual", tracking=True,
     )
     investment_price_max_age = fields.Integer(
         string="Investment price maximum age", required=True, default=5, tracking=True)
@@ -58,3 +63,16 @@ class ResCompany(models.Model):
             profile = company.investment_profile_id.sudo()
             if profile and profile.company_id != company:
                 raise ValidationError(_("The default investment profile belongs to another company."))
+
+    def _check_investment_lock_dates(self, date, journals):
+        self.ensure_one()
+        # sudo: operators cannot read every setting of the company. The
+        # exceptions to the lock dates are still the ones of the user.
+        company = self.sudo()
+        for journal in journals:
+            violated = company._get_violated_lock_dates(date, False, journal)
+            if violated:
+                raise UserError(_(
+                    "The date %(date)s is in a locked period: %(locks)s.",
+                    date=format_date(self.env, date), locks=company._format_lock_dates(violated),
+                ))

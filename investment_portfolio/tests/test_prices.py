@@ -60,7 +60,7 @@ class TestPrices(InvestmentCommon):
     def test_listing_of_the_ticker(self):
         self.assertRecordValues(self.listing, [{"code": "SHRD", "currency_id": self.instrument.currency_id.id}])
         instrument = self.env["investment.instrument"].create({"name": "No ticker", "type_id": self.type_test.id})
-        self.assertFalse(instrument.listing_ids)
+        self.assertEqual(instrument.listing_ids.code, "NO TICKER")
 
     def test_e2_06_maximum_age(self):
         self.assertIsNone(self._valid())

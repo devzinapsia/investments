@@ -14,8 +14,14 @@
               action="action_investment_operation_buy"/>
     <menuitem id="menu_investment_operations_sell" name="Sales" parent="menu_investment_operations" sequence="20"
               action="action_investment_operation_sell"/>
+    <menuitem id="menu_investment_operations_fund" name="Subscriptions and redemptions" parent="menu_investment_operations"
+              sequence="25" action="action_investment_operation_fund"/>
     <menuitem id="menu_investment_operations_transfer" name="Transfers of securities"
               parent="menu_investment_operations" sequence="30" action="action_investment_operation_transfer"/>
+    <menuitem id="menu_investment_operations_dividend" name="Dividends" parent="menu_investment_operations" sequence="32"
+              action="action_investment_operation_dividend"/>
+    <menuitem id="menu_investment_operations_split" name="Splits and stock dividends" parent="menu_investment_operations"
+              sequence="34" action="action_investment_operation_split" groups="group_investment_accountant"/>
     <menuitem id="menu_investment_operations_all" name="All operations" parent="menu_investment_operations"
               sequence="40" action="action_investment_operation"/>
     <menuitem id="menu_investment_opening_import" name="Import opening balances" parent="menu_investment_operations"
@@ -33,6 +39,9 @@
     <menuitem id="menu_investment_fx_rate_calculate" name="Calculate dollars" parent="menu_investment_prices" sequence="50"
               action="action_investment_fx_rate_calculate" groups="group_investment_operator"/>
 
+    <menuitem id="menu_investment_valuation" name="Valuations" parent="menu_investment_root" sequence="40"
+              action="action_investment_valuation"/>
+
     <menuitem id="menu_investment_masters" name="Master data" parent="menu_investment_root" sequence="50"/>
     <menuitem id="menu_investment_instruments" name="Instruments" parent="menu_investment_masters" sequence="10"
               action="action_investment_instrument"/>
@@ -43,6 +52,8 @@
               groups="group_investment_accountant"/>
     <menuitem id="menu_investment_settings" name="Settings" parent="menu_investment_config" sequence="1"
               action="action_investment_settings" groups="group_investment_admin"/>
+    <menuitem id="menu_investment_cost_change" name="Change the cost method or scope" parent="menu_investment_config"
+              sequence="5" action="action_investment_cost_change" groups="group_investment_admin"/>
     <menuitem id="menu_investment_types" name="Instrument types" parent="menu_investment_config" sequence="10"
               action="action_investment_instrument_type"/>
     <menuitem id="menu_investment_profiles" name="Accounting profiles" parent="menu_investment_config" sequence="20"

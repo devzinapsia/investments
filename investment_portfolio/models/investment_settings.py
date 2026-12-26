@@ -9,6 +9,7 @@ COMPANY_FIELDS = {
     "cost_scope": "investment_cost_scope",
     "profile_id": "investment_profile_id",
     "posting_mode": "investment_posting_mode",
+    "valuation_mode": "investment_valuation_mode",
     "price_max_age": "investment_price_max_age",
     "local_listing_id": "investment_local_listing_id",
     "mep_listing_id": "investment_mep_listing_id",
@@ -38,6 +39,8 @@ class InvestmentSettings(models.TransientModel):
         [("auto", "Automatic"), ("draft", "Draft")], string="Operations posting", required=True,
     )
 
+    valuation_mode = fields.Selection(
+        [("manual", "Manual"), ("auto", "Automatic")], string="Valuations confirmation", required=True)
     price_max_age = fields.Integer(string="Maximum age of the prices", required=True)
     local_listing_id = fields.Many2one(
         "investment.instrument.listing", string="Listing in company currency", ondelete="cascade")

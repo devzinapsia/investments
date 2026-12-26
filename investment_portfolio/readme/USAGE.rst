@@ -18,7 +18,8 @@
    last to the first (accountants), and register them again.
 #. The cost method and the cost scope of an instrument are fixed by its first
    operation in the company. Later changes of the parameters apply to the
-   instruments without operations.
+   instruments without operations. To change them for an instrument in use, go to
+   *Configuration > Change the cost method or scope* (administrators).
 #. The charges are entered without VAT. They are part of the cost of a purchase
    only if the profile does not measure at fair value and the institution does
    not bill them apart.
@@ -33,8 +34,10 @@
    document, register before the credit note of the institution.
 #. *Investments > Position* shows the holdings, by trade date, and *Position at a
    date* the ones of a past day. Click a line to see its operations. Cancelled
-   operations never appear, and the percentage is over the total cost of the
-   company, whatever the filters are.
+   operations never appear, and the percentage is over the total market value of
+   the company, whatever the filters are. The buttons of the list switch between
+   local currency and official, MEP and CCL dollars. In dollars, each purchase
+   uses the rate of its own date. What has no valid price or rate stays empty.
 #. In the vendor bills, use the *Investments* filter, the group by *Investment
    operation* or its optional column to find the documents of the operations.
 #. To load the initial holdings, go to *Investments > Operations > Import opening
@@ -43,3 +46,17 @@
    row has errors, click **Import**. The accounts and the instruments must exist,
    and each file accepts up to 500 rows. A reference already used in the account
    is refused, so the same file is never imported twice.
+#. Load the prices in *Investments > Prices*, by hand or with *Import prices*, and
+   the MEP and CCL dollars with *Import dollars* or *Calculate dollars*.
+#. At the end of the period, create a valuation in *Investments > Valuations*
+   (accountants), click **Calculate**, review it and confirm it. Do it **before**
+   registering the operations of the next period: a holding with later
+   operations cannot be valued. Reversing the last valuation undoes it.
+#. For a mutual fund, use *Operations > Subscriptions and redemptions* and enter the
+   units and the exact amount. The unit value usually refers to 1,000 units.
+#. Register the cash dividends in *Operations > Dividends*, with the amount per unit
+   and the withholdings as charges. If the record date is not the trade date,
+   enter it.
+#. Register a split or a stock dividend in *Operations > Splits and stock dividends*
+   (accountants), once per instrument. The prices before that date are no longer
+   used. Register as a sale the fractions the institution pays.

@@ -1,6 +1,6 @@
 Financial investments of the company: master data, operations and their cost.
 
-* **Instruments:** stocks and CEDEARs, with ticker, ISIN, currency, price base
+* **Instruments:** stocks, CEDEARs and mutual funds, with ticker, ISIN, currency, price base
   and listings. They can belong to one company or be shared.
 * **Accounts at institutions:** the accounts of the company at banks and
   brokers, with one bank journal per currency.
@@ -24,9 +24,24 @@ Financial investments of the company: master data, operations and their cost.
   left to pay.
 * **Analytic distribution:** optional in purchases and sales. It applies to the
   charges and the results, never to the account of the investment.
-* **Position:** holdings by institution, account and instrument, with their cost
-  and share of the portfolio, today or at a past date. An instrument held at two
-  institutions is one total when grouped by instrument.
+* **Mutual funds:** subscriptions and redemptions with the exact amount informed
+  by the institution, checked against the units and the unit value.
+* **Dividends and splits:** a cash dividend creates a vendor credit note, checked
+  against the holding at the record date. A split changes the units of every
+  account of the company, without any entry nor change of the cost.
+* **Prices and dollars:** prices by listing and date, and MEP and CCL dollars,
+  entered by hand, imported from a spreadsheet or, the dollars, calculated from
+  the prices of a security. A price older than the maximum age is not used.
+* **Position:** holdings by institution, account and instrument, with their cost,
+  market value and gain, today or at a past date, in local currency or in
+  official, MEP or CCL dollars. An instrument held at two institutions is one
+  total when grouped by instrument.
+* **Valuation:** books the holding result of the investments measured at fair
+  value, with the price result apart from the exchange difference. A holding
+  without a valid price is never valued at zero: load it or leave it out with a
+  reason.
+* **Change of the cost method or scope:** from a date on, with its reason. The
+  previous operations keep their results.
 * **Import of opening balances:** from a spreadsheet, with a template and a check
   of every row. Either all the rows are imported or none.
 * **Access rights:** reader, operator, accountant and administrator.
@@ -35,4 +50,5 @@ Financial investments of the company: master data, operations and their cost.
 is already configured: it only selects existing journals, accounts and
 currencies, and never creates them.
 
-The prices, the market value and the holding gains are not available yet.
+The entries of the valuations and the dividends have to be validated by the
+accountant of each company before using them.

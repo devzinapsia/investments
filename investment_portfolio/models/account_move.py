@@ -1,8 +1,9 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-DOCUMENT_ROLES = [("asset", "Asset"), ("charges", "Charges"), ("result", "Result"), ("opening", "Opening balance")]
-LINK_FIELDS = {"investment_operation_id", "investment_role"}
+DOCUMENT_ROLES = [("asset", "Asset"), ("charges", "Charges"), ("result", "Result"), ("opening", "Opening balance"),
+                  ("valuation", "Valuation"), ("dividend", "Dividend")]
+LINK_FIELDS = {"investment_operation_id", "investment_valuation_id", "investment_role"}
 # What sets the amounts, the accounts and the period of a document. The number,
 # the document type and the due date can still be completed.
 PROTECTED_MOVE_FIELDS = {
@@ -21,6 +22,10 @@ class AccountMove(models.Model):
 
     investment_operation_id = fields.Many2one(
         "investment.operation", string="Investment operation", index="btree_not_null", ondelete="restrict",
+        readonly=True, copy=False,
+    )
+    investment_valuation_id = fields.Many2one(
+        "investment.valuation", string="Investment valuation", index="btree_not_null", ondelete="restrict",
         readonly=True, copy=False,
     )
     investment_role = fields.Selection(
@@ -50,10 +55,13 @@ class AccountMove(models.Model):
     # Protection. The flow of the operations works with sudo; the context
     # is never used to skip it, since it comes from the browser.
     # ------------------------------------------------------------------
+    def _filter_investment_documents(self):
+        return self.filtered(lambda move: move.investment_operation_id or move.investment_valuation_id)
+
     def _raise_investment_document(self):
         raise UserError(_(
-            "%(document)s belongs to an investment operation. Its amounts and its status can only be changed "
-            "from the operation.",
+            "%(document)s belongs to an investment operation or valuation. Its amounts and its status can only be "
+            "changed from there.",
             document=self[:1].display_name,
         ))
 
@@ -68,7 +76,7 @@ class AccountMove(models.Model):
         if not self.env.su:
             if LINK_FIELDS & set(vals):
                 raise AccessError(_("The documents of an investment operation are created by the operation."))
-            for move in self.filtered("investment_operation_id"):
+            for move in self._filter_investment_documents():
                 protected = set(PROTECTED_MOVE_FIELDS)
                 if move.investment_role != "charges":
                     protected |= {"date", "invoice_date"}
@@ -81,13 +89,13 @@ class AccountMove(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_investment_document(self):
-        linked = self.filtered("investment_operation_id")
+        linked = self._filter_investment_documents()
         if linked:
             linked._raise_investment_document()
 
     def _reverse_moves(self, default_values_list=None, cancel=False):
         if not self.env.su:
-            linked = self.filtered("investment_operation_id")
+            linked = self._filter_investment_documents()
             # The institution can credit its charges. Any other document
             # reversed on its own would leave the holding without its entry.
             forbidden = linked.filtered(lambda move: move.investment_role != "charges")
@@ -104,7 +112,7 @@ class AccountMove(models.Model):
     # Posting
     # ------------------------------------------------------------------
     def _post(self, soft=True):
-        for move in self.filtered(lambda move: move.investment_operation_id and move.investment_role != "charges"):
+        for move in self._filter_investment_documents().filtered(lambda move: move.investment_role != "charges"):
             # Odoo would move the date to the next open period.
             locks = move._get_violated_lock_dates(move.date, False)
             if locks:
@@ -130,7 +138,7 @@ class AccountMoveLine(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             moves = self.env["account.move"].browse({vals["move_id"] for vals in vals_list if vals.get("move_id")})
-            linked = moves.filtered("investment_operation_id")
+            linked = moves._filter_investment_documents()
             if linked:
                 linked._raise_investment_document()
         return super().create(vals_list)
@@ -139,17 +147,17 @@ class AccountMoveLine(models.Model):
         protected = PROTECTED_LINE_FIELDS & set(vals)
         if protected and not self.env.su:
             Move = self.env["account.move"]
-            for line in self.filtered("move_id.investment_operation_id"):
+            for line in self.filtered(lambda line: line.move_id._filter_investment_documents()):
                 if any(Move._field_will_change(line, vals, name) for name in protected):
                     line.move_id._raise_investment_document()
             target = Move.browse(vals.get("move_id") or [])
-            if target.investment_operation_id and any(line.move_id != target for line in self):
+            if target._filter_investment_documents() and any(line.move_id != target for line in self):
                 target._raise_investment_document()
         return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_investment_document(self):
-        moves = self.move_id.filtered("investment_operation_id")
+        moves = self.move_id._filter_investment_documents()
         if moves and not self.env.su:
             moves._raise_investment_document()
 

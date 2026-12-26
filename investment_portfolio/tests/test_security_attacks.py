@@ -20,7 +20,7 @@ MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel",
                   "action_register_payment", "action_open_documents", "action_open_operations",
                   "action_open_position", "action_download_template", "action_check", "action_import",
-                  "action_calculate"}
+                  "action_calculate", "action_reverse", "action_change"}
 
 
 @tagged("post_install", "-at_install")

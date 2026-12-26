@@ -21,7 +21,7 @@
         <field name="name">investment.instrument.form</field>
         <field name="model">investment.instrument</field>
         <field name="arch" type="xml">
-            <form>
+            <form class="o_investment_wide_form">
                 <sheet>
                     <div name="button_box" class="oe_button_box">
                         <button name="%(action_investment_price)d" type="action" string="Prices"
@@ -119,8 +119,8 @@
                             </div>
                         </page>
                     </notebook>
+                    <chatter/>
                 </sheet>
-                <chatter/>
             </form>
         </field>
     </record>

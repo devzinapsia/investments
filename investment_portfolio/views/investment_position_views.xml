@@ -45,6 +45,7 @@
                 <field name="return_percent" optional="show" invisible="not has_gain"/>
                 <field name="portfolio_percent" string="% of portfolio" optional="show" invisible="not has_portfolio_percent"/>
                 <field name="cost" optional="hide"/>
+                <field name="book_value" optional="hide" sum="Total book value"/>
                 <field name="amount_currency" optional="hide"/>
                 <field name="currency_id" optional="hide"/>
                 <field name="cost_method" optional="hide"/>

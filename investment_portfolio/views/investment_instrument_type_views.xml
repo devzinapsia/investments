@@ -34,6 +34,7 @@
                         <group>
                             <field name="code"/>
                             <field name="behavior"/>
+                            <field name="price_base"/>
                         </group>
                         <group string="Default parameters" name="parameters">
                             <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>

@@ -11,7 +11,9 @@ from . import investment_cost_pool
 from . import investment_lot
 from . import investment_ledger
 from . import investment_operation
+from . import investment_valuation
 from . import investment_operation_document
+from . import investment_cost_change
 from . import investment_import_mixin
 from . import investment_quote_mixin
 from . import investment_price

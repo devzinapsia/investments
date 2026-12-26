@@ -6,6 +6,7 @@ RESULT_ACCOUNT_FIELDS = (
     "sale_gain_account_id", "sale_loss_account_id",
     "holding_gain_account_id", "holding_loss_account_id",
     "exchange_gain_account_id", "exchange_loss_account_id",
+    "dividend_income_account_id",
 )
 
 
@@ -102,6 +103,12 @@ class InvestmentAccountingProfile(models.Model):
         "account.account", string="Exchange loss account", check_company=True, tracking=True,
         ondelete="restrict", domain="[('internal_group', 'in', ('income', 'expense'))]",
         help="If empty, the interest expense account is used.",
+    )
+
+    dividend_income_account_id = fields.Many2one(
+        "account.account", string="Dividend income account", check_company=True, tracking=True,
+        ondelete="restrict", domain="[('internal_group', 'in', ('income', 'expense'))]",
+        help="If empty, the interest income account is used.",
     )
 
     _name_company_uniq = models.Constraint(

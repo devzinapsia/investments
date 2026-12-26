@@ -29,6 +29,10 @@
                                  help="Post the documents when an operation is confirmed, or leave them in draft for accounting to review.">
                             <field name="posting_mode"/>
                         </setting>
+                        <setting id="investment_valuation_mode" string="Valuations confirmation"
+                                 help="Review each valuation before confirming it, or confirm it when it is calculated without missing prices.">
+                            <field name="valuation_mode"/>
+                        </setting>
                         <setting id="investment_transfers" string="Internal transfers"
                                  help="Funds are moved between the bank and the broker with the standard internal transfers of Odoo.">
                             <field name="is_transfer_account_missing" invisible="1"/>

@@ -3,6 +3,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tools import float_compare
 
+from .investment_operation import CHARGE_TYPES, INCOME_TYPES
+
 
 class InvestmentOperation(models.Model):
     """Accounting documents of the operations (design, section 5).
@@ -71,7 +73,7 @@ class InvestmentOperation(models.Model):
     def _get_billed_charges(self):
         """Charges that get a bill with the operation."""
         self.ensure_one()
-        if self.operation_type not in ("buy", "sell") or self.account_id.charges_mode != "per_operation":
+        if self.operation_type not in CHARGE_TYPES or self.account_id.charges_mode != "per_operation":
             return self.charge_ids.browse()
         return self.charge_ids.filtered(lambda charge: not self.currency_id.is_zero(charge.amount))
 
@@ -79,7 +81,7 @@ class InvestmentOperation(models.Model):
         super()._validate_operation(profile)
         # sudo: operators cannot read the journals. Only to validate them.
         profile = profile.sudo()
-        if self.operation_type in ("buy", "sell") and self._uses_fiscal_documents(profile.asset_journal_id):
+        if self.operation_type in CHARGE_TYPES and self._uses_fiscal_documents(profile.asset_journal_id):
             raise UserError(_(
                 "The journal %(journal)s uses fiscal documents. The assets need a purchase journal without them.",
                 journal=profile.asset_journal_id.display_name,
@@ -120,6 +122,8 @@ class InvestmentOperation(models.Model):
                     company_id=self.company_id.id, product=charge.product_id.id, business_domain="bill")
         if self.operation_type == "sell":
             operation._validate_distribution(company_id=self.company_id.id, business_domain="general")
+        elif self.operation_type == "dividend":
+            operation._validate_distribution(company_id=self.company_id.id, business_domain="bill")
 
     # ------------------------------------------------------------------
     # Values of the documents. Extension points.
@@ -127,8 +131,12 @@ class InvestmentOperation(models.Model):
     def _get_document_env(self):
         """Clean environment for account.move: with sudo, the context keys of
         the browser would switch its checks off or set its values."""
+        return self._get_clean_env(self.company_id)
+
+    @api.model
+    def _get_clean_env(self, company):
         context = {key: self.env.context[key] for key in ("lang", "tz") if key in self.env.context}
-        return self.env(context={**context, "allowed_company_ids": self.company_id.ids}, su=True)
+        return self.env(context={**context, "allowed_company_ids": company.ids}, su=True)
 
     def _prepare_move_vals(self, role, move_type, journal):
         self.ensure_one()
@@ -179,6 +187,23 @@ class InvestmentOperation(models.Model):
                 # Explicit: the product, the account or an analytic model could add them.
                 "tax_ids": [Command.clear()],
                 "analytic_distribution": False,
+            })],
+        }
+
+    def _prepare_dividend_move_vals(self, profile):
+        """Vendor credit note, so it is reconciled with the collection. Not
+        validated by an accountant yet: it is only decided here."""
+        return {
+            **self._prepare_move_vals("dividend", "in_refund", profile.asset_journal_id),
+            "invoice_line_ids": [Command.create({
+                "name": _(
+                    "Dividend of %(instrument)s: %(quantity)s at %(price)s",
+                    instrument=self.instrument_id.display_name,
+                    quantity="%.12g" % self.quantity, price="%.12g" % self.price,
+                ),
+                "account_id": (profile.dividend_income_account_id or profile.interest_income_account_id).id,
+                "quantity": 1.0, "price_unit": self.gross_amount,
+                "tax_ids": [Command.clear()], "analytic_distribution": self.analytic_distribution,
             })],
         }
 
@@ -259,6 +284,8 @@ class InvestmentOperation(models.Model):
         charges = operation._get_billed_charges()
         if operation.operation_type in ("buy", "sell"):
             asset = Move.create(operation._prepare_asset_move_vals(profile))
+        elif operation.operation_type == "dividend":
+            asset = Move.create(operation._prepare_dividend_move_vals(profile))
         if charges:
             charge = Move.create(operation._prepare_charge_move_vals(profile, charges))
         if operation.operation_type == "sell":
@@ -269,7 +296,7 @@ class InvestmentOperation(models.Model):
         vals = {"asset_move_id": asset.id, "charge_move_id": charge.id, "result_move_id": entry.id}
         if charge:
             # From the bill: Odoo may round the taxes per line or per document.
-            sign = -1 if operation.operation_type == "sell" else 1
+            sign = -1 if operation.operation_type in INCOME_TYPES else 1
             vals.update(
                 tax_amount=charge.amount_tax, total_amount=operation.net_amount + sign * charge.amount_tax)
         operation.write(vals)
@@ -297,7 +324,8 @@ class InvestmentOperation(models.Model):
         if moves:
             balance = sum(moves.line_ids.filtered(
                 lambda line: line.account_id == self.asset_account_id).mapped("balance"))
-            ok = ok and not company_currency.compare_amounts(balance, sum(self.ledger_ids.mapped("cost")))
+            ok = ok and not company_currency.compare_amounts(balance, sum(
+                self.ledger_ids.mapped(lambda line: line.cost + line.adjustment)))
         if not ok:
             raise UserError(_(
                 "The documents of %(operation)s do not match its cost. Nothing was saved.",

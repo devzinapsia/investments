@@ -37,9 +37,11 @@ class InvestmentPositionReport(models.Model):
     _depends = {
         "investment.ledger": [
             "date", "operation_id", "pool_id", "company_id", "account_id", "instrument_id", "quantity", "cost",
-            "currency_id", "amount_currency", "reversal_of_id",
+            "currency_id", "amount_currency", "adjustment", "reversal_of_id",
         ],
         "investment.cost.pool": ["cost_method", "cost_scope"],
+        "investment.operation": [
+            "company_id", "instrument_id", "operation_type", "state", "trade_date", "old_cost_method", "old_cost_scope"],
         "investment.account": ["partner_id"],
         "investment.instrument": ["type_id", "currency_id"],
         "res.company": ["currency_id"],
@@ -75,6 +77,10 @@ class InvestmentPositionReport(models.Model):
     return_percent = fields.Float(string="% return", digits=(16, 2), readonly=True, aggregator="sum")
     has_portfolio_percent = fields.Boolean(string="Has % of portfolio", readonly=True)
     cost = fields.Monetary(string="Cost in company currency", currency_field="company_currency_id", readonly=True)
+    book_value = fields.Monetary(
+        string="Book value", currency_field="company_currency_id", readonly=True,
+        help="Cost plus the holding results booked by the valuations, in company currency.",
+    )
     portfolio_percent = fields.Float(
         string="% of portfolio", digits=(16, 2), readonly=True, aggregator="sum",
         help="Over the market value of the company at that date, whatever the filters are. Empty if any price is missing.",
@@ -151,69 +157,95 @@ class InvestmentPositionReport(models.Model):
     def _get_dollar_costs(self, company, instruments, day, display):
         """Cost of each pool with every purchase at the rate of its own date.
 
+        The operations are followed one by one, so the result for a date does
+        not depend on what came later, changes of the cost rule included.
+
         :return: dict {pool id: cost}, empty if the rate of a purchase that is
             still in the holding is missing
         """
         lines = self.env["investment.ledger"].sudo().search([
             ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids), ("date", "<=", day),
-            ("reversal_of_id", "=", False), ("reversal_ids", "=", False),
+            ("reversal_of_id", "=", False), ("reversal_ids", "=", False), ("operation_id", "!=", False),
         ], order="id")
         purchases = lines.operation_id.filtered(lambda op: op.operation_type in ("buy", "opening"))
-        dates = {operation.id: operation.acquisition_date or operation.trade_date for operation in purchases}
-        rates = self.env["investment.fx.rate"]._get_rates(company, display, dates.values())
-        costs = {}
-        fifo = lines.pool_id.filtered(lambda pool: pool.cost_method == "fifo")
-        if fifo:
-            costs.update(self._get_dollar_costs_fifo(company, fifo, lines.operation_id, display))
-        quantities = defaultdict(float)
-        for operation, op_lines in lines.filtered(lambda line: line.pool_id not in fifo).grouped("operation_id").items():
-            moved = None  # dollars that a transfer takes to other pool
-            # The pool that gives goes first.
-            for pool, pool_lines in sorted(
-                    op_lines.grouped("pool_id").items(), key=lambda item: sum(item[1].mapped("quantity"))):
-                quantity = pool._round_quantity(sum(pool_lines.mapped("quantity")))
-                before, cost = quantities[pool.id], costs.get(pool.id, 0.0)
-                if not quantity:
-                    continue  # a transfer inside a unified pool
-                quantities[pool.id] = pool._round_quantity(before + quantity)
-                if not quantities[pool.id]:
-                    moved, costs[pool.id] = cost, 0.0
-                elif quantity < 0:
-                    moved = cost and cost * -quantity / before
-                    costs[pool.id] = cost if cost is None else cost - moved
-                else:
-                    if operation.id in dates:
-                        rate = rates.get(dates[operation.id])
-                        added = sum(pool_lines.mapped("cost")) / rate if rate else None
-                    else:
-                        added = moved
-                    # An unknown cost stays so until the holding is sold out.
-                    costs[pool.id] = None if added is None or cost is None else cost + added
-        return costs
+        rates = self.env["investment.fx.rate"]._get_rates(
+            company, display, [operation.acquisition_date or operation.trade_date for operation in purchases])
+        methods = self._get_first_methods(company, instruments)
+        # {pool id: {lot id, or None with the average: [cost, cost in dollars]}}
+        state = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
+        is_zero = company.currency_id.is_zero
+
+        def _take(pool_id, key, cost):
+            """Dollars of a part of the cost."""
+            entry = state[pool_id][key]
+            dollars = entry[1]
+            if is_zero(entry[0] - cost):
+                # Sold out: an unknown cost does not reach the next purchase.
+                state[pool_id].pop(key)
+            elif dollars is not None:
+                dollars *= cost / entry[0]
+                entry[1] -= dollars
+            entry[0] -= cost
+            return dollars
+
+        def _put(pool_id, key, cost, dollars):
+            entry = state[pool_id][key]
+            entry[0] += cost
+            entry[1] = None if dollars is None or entry[1] is None else entry[1] + dollars
+
+        for operation, op_lines in lines.grouped("operation_id").items():
+            instrument, kind = operation.instrument_id, operation.operation_type
+            is_fifo = methods[instrument] == "fifo"
+            if kind in ("buy", "opening"):
+                rate = rates.get(operation.acquisition_date or operation.trade_date)
+                cost = sum(op_lines.mapped("cost"))
+                _put(op_lines.pool_id.id, operation.lot_ids.id if is_fifo else None, cost, cost / rate if rate else None)
+                continue
+            if kind == "split" or (kind == "transfer" and len(op_lines.pool_id) == 1):
+                continue
+            moved = {}  # dollars taken from each lot
+            consumptions = operation.consumption_ids.filtered(lambda item: not item.reversed)
+            for pool, items in consumptions.grouped(lambda item: item.lot_id.pool_id).items():
+                if is_fifo:
+                    moved.update({item.lot_id: _take(pool.id, item.lot_id.id, item.cost) for item in items})
+                    continue
+                cost = -sum(op_lines.filtered(lambda line, pool=pool: line.pool_id == pool and line.quantity < 0).mapped("cost"))
+                dollars, quantity = _take(pool.id, None, cost), sum(items.mapped("quantity"))
+                moved.update({item.lot_id: dollars and dollars * item.quantity / quantity for item in items})
+            if kind == "cost_change":
+                methods[instrument] = operation.new_cost_method
+                is_fifo = operation.new_cost_method == "fifo"
+            # Transfers and changes of the cost rule create lots from others.
+            quantities = defaultdict(float)
+            for lot in operation.lot_ids:
+                quantities[lot.origin_lot_id] += lot.initial_quantity
+            for pool, lots in operation.lot_ids.grouped("pool_id").items():
+                cost = sum(op_lines.filtered(lambda line, pool=pool: line.pool_id == pool and line.quantity > 0).mapped("cost"))
+                for lot in lots:
+                    dollars = moved[lot.origin_lot_id]
+                    _put(
+                        pool.id, lot.id if is_fifo else None, lot.cost if is_fifo else cost / len(lots),
+                        dollars and dollars * lot.initial_quantity / quantities[lot.origin_lot_id])
+        return {
+            pool.id: None if any(entry[1] is None for entry in state[pool.id].values())
+            else sum(entry[1] for entry in state[pool.id].values())
+            for pool in lines.pool_id
+        }
 
     @api.model
-    def _get_dollar_costs_fifo(self, company, pools, operations, display):
-        """With FIFO, each lot knows its date and what was taken from it. The
-        lots of a transfer keep the date of their purchase."""
-        lots = self.env["investment.lot"].sudo().search([
-            ("pool_id", "in", pools.ids), ("operation_id", "in", operations.ids)])
-        rates = self.env["investment.fx.rate"]._get_rates(company, display, lots.mapped("date"))
-        taken = defaultdict(lambda: [0.0, 0.0])
-        for lot, quantity, cost in self.env["investment.lot.consumption"].sudo()._read_group([
-            ("lot_id", "in", lots.ids), ("operation_id", "in", operations.ids), ("reversed", "=", False),
-        ], ["lot_id"], ["quantity:sum", "cost:sum"]):
-            taken[lot.id] = [quantity, cost]
-        costs = dict.fromkeys(pools.ids, 0.0)
-        for lot in lots:
-            quantity, cost = taken[lot.id]
-            if lot.pool_id._compare_quantity(lot.initial_quantity, quantity) <= 0:
-                continue
-            rate = rates.get(lot.date)
-            if not rate or costs[lot.pool_id.id] is None:
-                costs[lot.pool_id.id] = None
-            else:
-                costs[lot.pool_id.id] += (lot.cost - cost) / rate
-        return costs
+    def _get_first_methods(self, company, instruments):
+        """Cost method of each instrument with its first operation."""
+        pools = self.env["investment.cost.pool"].sudo().search([
+            ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids),
+            # The unused ones may keep the rule of a cancelled change.
+            ("last_operation_id", "!=", False)])
+        methods = {pool.instrument_id: pool.cost_method for pool in pools}
+        changes = self.env["investment.operation"].sudo().search([
+            ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids),
+            ("operation_type", "=", "cost_change"), ("state", "=", "confirmed"),
+        ], order="trade_date desc, id desc")
+        methods.update({change.instrument_id: change.old_cost_method for change in changes})
+        return methods
 
     @staticmethod
     def _values_table(rows, columns):
@@ -275,7 +307,7 @@ class InvestmentPositionReport(models.Model):
                 HAVING COUNT(*) = COUNT(movement.currency_id)
                    AND MIN(movement.currency_id) = MAX(movement.currency_id)
             ), pool AS (
-                SELECT pool_id, SUM(quantity) AS quantity, SUM(cost) AS cost
+                SELECT pool_id, SUM(quantity) AS quantity, SUM(cost) AS cost, SUM(COALESCE(adjustment, 0)) AS adjustment
                   FROM movement
               GROUP BY pool_id
             ), holding AS (
@@ -288,6 +320,8 @@ class InvestmentPositionReport(models.Model):
                        company.currency_id AS company_currency_id,
                        origin.currency_id,
                        pool.cost AS pool_cost,
+                       pool.adjustment AS pool_adjustment,
+                       ROUND(pool.adjustment * holding.quantity / pool.quantity, company_currency.decimal_places) AS adjustment,
                        origin.amount_currency AS pool_amount,
                        display_currency.id AS display_currency_id,
                        ROUND(%(display_cost)s, display_currency.decimal_places) AS pool_display,
@@ -315,6 +349,8 @@ class InvestmentPositionReport(models.Model):
             ), line AS (
                 SELECT share.*,
                        cost + CASE WHEN position = 1 THEN pool_cost - SUM(cost) OVER same_pool ELSE 0 END AS line_cost,
+                       adjustment + CASE WHEN position = 1 THEN pool_adjustment - SUM(adjustment) OVER same_pool ELSE 0 END
+                           AS line_adjustment,
                        amount + CASE WHEN position = 1 THEN pool_amount - SUM(amount) OVER same_pool ELSE 0 END
                            AS line_amount,
                        display + CASE WHEN position = 1 THEN pool_display - SUM(display) OVER same_pool ELSE 0 END
@@ -332,10 +368,11 @@ class InvestmentPositionReport(models.Model):
                    instrument.type_id,
                    instrument.currency_id AS instrument_currency_id,
                    line.pool_id,
-                   cost_pool.cost_method,
-                   cost_pool.cost_scope,
+                   COALESCE(next_rule.old_cost_method, cost_pool.cost_method) AS cost_method,
+                   COALESCE(next_rule.old_cost_scope, cost_pool.cost_scope) AS cost_scope,
                    line.quantity,
                    line.line_cost AS cost,
+                   line.line_cost + line.line_adjustment AS book_value,
                    line.display_currency_id,
                    line.line_display AS cost_display,
                    line.line_display IS NOT NULL AS has_cost,
@@ -360,6 +397,18 @@ class InvestmentPositionReport(models.Model):
               JOIN investment_account account ON account.id = line.account_id
               JOIN investment_instrument instrument ON instrument.id = line.instrument_id
               JOIN investment_cost_pool cost_pool ON cost_pool.id = line.pool_id
+         -- The rule of the date: the one before the first change after it.
+         LEFT JOIN LATERAL (
+                       SELECT change.old_cost_method, change.old_cost_scope
+                         FROM investment_operation change
+                        WHERE change.company_id = line.company_id
+                          AND change.instrument_id = line.instrument_id
+                          AND change.operation_type = 'cost_change'
+                          AND change.state = 'confirmed'
+                          AND change.trade_date > %(date)s
+                     ORDER BY change.trade_date, change.id
+                        LIMIT 1
+                   ) next_rule ON TRUE
          LEFT JOIN investment_price price ON price.id = line.price_id
             WINDOW same_company AS (PARTITION BY line.company_id)
         """,
@@ -472,7 +521,7 @@ class InvestmentPositionReport(models.Model):
             "domain": [
                 ("instrument_id", "=", self.instrument_id.id), ("state", "in", ("confirmed", "settled")),
                 ("trade_date", "<=", self._get_position_date()),
-                "|", ("account_id", "=", self.account_id.id), ("dest_account_id", "=", self.account_id.id),
+                "|", "|", ("account_id", "=", self.account_id.id), ("operation_type", "in", ("split", "cost_change")), ("dest_account_id", "=", self.account_id.id),
             ],
             "context": {"create": False},
         }

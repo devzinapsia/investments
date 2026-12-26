@@ -173,5 +173,26 @@
         <field name="model_id" ref="model_investment_fx_rate_calculate"/>
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
+    <record id="investment_valuation_company_rule" model="ir.rule">
+        <field name="name">Investment valuation: multi-company</field>
+        <field name="model_id" ref="model_investment_valuation"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
 
+    <record id="investment_valuation_line_company_rule" model="ir.rule">
+        <field name="name">Investment valuation line: multi-company</field>
+        <field name="model_id" ref="model_investment_valuation_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_lot_adjustment_company_rule" model="ir.rule">
+        <field name="name">Investment lot adjustment: multi-company</field>
+        <field name="model_id" ref="model_investment_lot_adjustment"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="investment_cost_change_own_rule" model="ir.rule">
+        <field name="name">Investment cost rule change: own records</field>
+        <field name="model_id" ref="model_investment_cost_change"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 </odoo>

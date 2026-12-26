@@ -4,7 +4,7 @@ Inversiones financieras
 
 Financial investments of the company: master data, operations and their cost.
 
-* **Instruments:** stocks and CEDEARs, with ticker, ISIN, currency, price base
+* **Instruments:** stocks, CEDEARs and mutual funds, with ticker, ISIN, currency, price base
   and listings. They can belong to one company or be shared.
 * **Accounts at institutions:** the accounts of the company at banks and
   brokers, with one bank journal per currency.
@@ -28,9 +28,24 @@ Financial investments of the company: master data, operations and their cost.
   left to pay.
 * **Analytic distribution:** optional in purchases and sales. It applies to the
   charges and the results, never to the account of the investment.
-* **Position:** holdings by institution, account and instrument, with their cost
-  and share of the portfolio, today or at a past date. An instrument held at two
-  institutions is one total when grouped by instrument.
+* **Mutual funds:** subscriptions and redemptions with the exact amount informed
+  by the institution, checked against the units and the unit value.
+* **Dividends and splits:** a cash dividend creates a vendor credit note, checked
+  against the holding at the record date. A split changes the units of every
+  account of the company, without any entry nor change of the cost.
+* **Prices and dollars:** prices by listing and date, and MEP and CCL dollars,
+  entered by hand, imported from a spreadsheet or, the dollars, calculated from
+  the prices of a security. A price older than the maximum age is not used.
+* **Position:** holdings by institution, account and instrument, with their cost,
+  market value and gain, today or at a past date, in local currency or in
+  official, MEP or CCL dollars. An instrument held at two institutions is one
+  total when grouped by instrument.
+* **Valuation:** books the holding result of the investments measured at fair
+  value, with the price result apart from the exchange difference. A holding
+  without a valid price is never valued at zero: load it or leave it out with a
+  reason.
+* **Change of the cost method or scope:** from a date on, with its reason. The
+  previous operations keep their results.
 * **Import of opening balances:** from a spreadsheet, with a template and a check
   of every row. Either all the rows are imported or none.
 * **Access rights:** reader, operator, accountant and administrator.
@@ -39,7 +54,8 @@ Financial investments of the company: master data, operations and their cost.
 is already configured: it only selects existing journals, accounts and
 currencies, and never creates them.
 
-The prices, the market value and the holding gains are not available yet.
+The entries of the valuations and the dividends have to be validated by the
+accountant of each company before using them.
 
 **Table of contents**
 
@@ -57,7 +73,7 @@ Before starting, in *Accounting*, create or identify:
 * the fiscal purchase journal for the charges, and a miscellaneous journal;
 * a payable account for the investments, other than the trade payables;
 * the interest income and interest expense accounts and, optionally, the ones
-  for sale, holding and exchange results.
+  for sale, holding and exchange results and for dividends.
 
 Then:
 
@@ -67,7 +83,9 @@ Then:
 #. In *Investments > Configuration > Accounting profiles*, create a profile and
    select those journals and accounts.
 #. In *Investments > Configuration > Settings*, choose the cost method, the cost
-   scope, the default accounting profile and how operations are posted.
+   scope, the default accounting profile, how operations are posted, the maximum
+   age of the prices, how valuations are confirmed and the reference listings of
+   the MEP and CCL dollars.
 #. Optionally, set other values in *Instrument types*. They apply to the active
    company only.
 #. Create in Accounting a **service** for each kind of asset, whose expense
@@ -102,7 +120,8 @@ Usage
    last to the first (accountants), and register them again.
 #. The cost method and the cost scope of an instrument are fixed by its first
    operation in the company. Later changes of the parameters apply to the
-   instruments without operations.
+   instruments without operations. To change them for an instrument in use, go to
+   *Configuration > Change the cost method or scope* (administrators).
 #. The charges are entered without VAT. They are part of the cost of a purchase
    only if the profile does not measure at fair value and the institution does
    not bill them apart.
@@ -117,8 +136,10 @@ Usage
    document, register before the credit note of the institution.
 #. *Investments > Position* shows the holdings, by trade date, and *Position at a
    date* the ones of a past day. Click a line to see its operations. Cancelled
-   operations never appear, and the percentage is over the total cost of the
-   company, whatever the filters are.
+   operations never appear, and the percentage is over the total market value of
+   the company, whatever the filters are. The buttons of the list switch between
+   local currency and official, MEP and CCL dollars. In dollars, each purchase
+   uses the rate of its own date. What has no valid price or rate stays empty.
 #. In the vendor bills, use the *Investments* filter, the group by *Investment
    operation* or its optional column to find the documents of the operations.
 #. To load the initial holdings, go to *Investments > Operations > Import opening
@@ -127,6 +148,20 @@ Usage
    row has errors, click **Import**. The accounts and the instruments must exist,
    and each file accepts up to 500 rows. A reference already used in the account
    is refused, so the same file is never imported twice.
+#. Load the prices in *Investments > Prices*, by hand or with *Import prices*, and
+   the MEP and CCL dollars with *Import dollars* or *Calculate dollars*.
+#. At the end of the period, create a valuation in *Investments > Valuations*
+   (accountants), click **Calculate**, review it and confirm it. Do it **before**
+   registering the operations of the next period: a holding with later
+   operations cannot be valued. Reversing the last valuation undoes it.
+#. For a mutual fund, use *Operations > Subscriptions and redemptions* and enter the
+   units and the exact amount. The unit value usually refers to 1,000 units.
+#. Register the cash dividends in *Operations > Dividends*, with the amount per unit
+   and the withholdings as charges. If the record date is not the trade date,
+   enter it.
+#. Register a split or a stock dividend in *Operations > Splits and stock dividends*
+   (accountants), once per instrument. The prices before that date are no longer
+   used. Register as a sale the fractions the institution pays.
 
 Bug Tracker
 ===========
