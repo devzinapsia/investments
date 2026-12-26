@@ -42,7 +42,9 @@ class InvestmentOperation(models.Model):
     can_register_payment = fields.Boolean(
         string="Can register payment", compute="_compute_documents", compute_sudo=True)
 
-    @api.depends("state", "move_ids.state", "move_ids.amount_residual", "charge_move_id.state")
+    @api.depends(
+        "state", "move_ids.state", "move_ids.amount_residual", "charge_move_id.state",
+        "move_ids.matched_payment_ids.state", "move_ids.matched_payment_ids.move_id")
     def _compute_documents(self):
         for operation in self:
             moves = operation._get_current_moves()
@@ -52,7 +54,8 @@ class InvestmentOperation(models.Model):
             operation.is_charge_number_pending = bool(pending) and self._uses_fiscal_documents(pending.journal_id)
             operation.has_draft_documents = bool(
                 drafts - pending if operation.is_charge_number_pending else drafts)
-            operation.can_register_payment = operation.state == "confirmed" and bool(operation._get_payable_moves())
+            operation.can_register_payment = operation.state == "confirmed" and bool(
+                operation._get_payable_moves()) and not operation._get_unreconciled_payments()
 
     def _get_current_moves(self):
         """The documents in force, without the reversals."""
@@ -61,6 +64,15 @@ class InvestmentOperation(models.Model):
     def _get_payable_moves(self):
         return (self.asset_move_id | self.charge_move_id).filtered(
             lambda move: move.state == "posted" and not move.currency_id.is_zero(move.amount_residual))
+
+    def _get_unreconciled_payments(self):
+        """Payments that wait for the bank statement. Without an outstanding
+        account in the bank journal they have no entry, so the residual of the
+        documents does not know about them."""
+        # sudo: whoever sees the operation may have no access to the payments.
+        moves = self.sudo()._get_payable_moves()
+        return moves.matched_payment_ids.filtered(
+            lambda payment: not payment.move_id and payment.state in ("in_process", "paid"))
 
     @api.model
     def _uses_fiscal_documents(self, journal):
@@ -162,6 +174,13 @@ class InvestmentOperation(models.Model):
             })
         return vals
 
+    def _get_asset_line_name(self):
+        return _(
+            "%(instrument)s: %(quantity)s at %(price)s",
+            instrument=self.instrument_id.display_name,
+            quantity="%.12g" % self.quantity, price="%.12g" % self.price,
+        )
+
     def _prepare_asset_move_vals(self, profile):
         """Vendor bill of a purchase, or vendor credit note of a sale."""
         product = self.instrument_id._get_effective_parameter("product_id", self.company_id)[0]
@@ -176,11 +195,7 @@ class InvestmentOperation(models.Model):
                 "asset", "in_invoice" if self.operation_type == "buy" else "in_refund", profile.asset_journal_id),
             "invoice_line_ids": [Command.create({
                 "product_id": product.id,
-                "name": _(
-                    "%(instrument)s: %(quantity)s at %(price)s",
-                    instrument=self.instrument_id.display_name,
-                    quantity="%.12g" % self.quantity, price="%.12g" % self.price,
-                ),
+                "name": self._get_asset_line_name(),
                 "account_id": self.asset_account_id.id,
                 "quantity": quantity,
                 "price_unit": price,
@@ -232,12 +247,17 @@ class InvestmentOperation(models.Model):
             "balance": balance, "tax_ids": [Command.clear()], "analytic_distribution": analytic,
         })
 
+    def _get_sale_result_accounts(self, profile):
+        """Gain account, loss account and label of the result of a sale.
+        Without an account, the ones of the interests are used."""
+        return profile.sale_gain_account_id, profile.sale_loss_account_id, _("Sale result")
+
     def _prepare_result_move_vals(self, profile):
         """Difference between the gross amount and the cost, or None."""
         currency = self.company_currency_id
         lines = []
         for amount, gain, loss, name in (
-            (self.sale_result, profile.sale_gain_account_id, profile.sale_loss_account_id, _("Sale result")),
+            (self.sale_result, *self._get_sale_result_accounts(profile)),
             (self.fx_result, profile.exchange_gain_account_id, profile.exchange_loss_account_id,
              _("Exchange difference")),
             (self.dollar_gap_result, profile.dollar_gap_account_id or profile.exchange_gain_account_id,
@@ -358,6 +378,12 @@ class InvestmentOperation(models.Model):
     def _check_documents_cancellable(self):
         self.ensure_one()
         operation = self.with_env(self._get_document_env())
+        payments = operation._get_unreconciled_payments()
+        if payments:
+            raise UserError(_(
+                "%(operation)s has a registered payment: %(payments)s. Cancel the payment before cancelling the operation.",
+                operation=self.display_name, payments=", ".join(payments.mapped("display_name")),
+            ))
         credited = operation._get_charge_credits()
         for move in operation._get_current_moves().filtered(lambda move: move.state == "posted"):
             is_charge = move == operation.charge_move_id
@@ -433,6 +459,12 @@ class InvestmentOperation(models.Model):
         moves = self._get_payable_moves()
         if self.state != "confirmed" or not moves:
             raise UserError(_("%(operation)s has nothing to pay.", operation=self.display_name))
+        payments = self._get_unreconciled_payments()
+        if payments:
+            raise UserError(_(
+                "%(operation)s already has a registered payment: %(payments)s. Reconcile it with the bank statement.",
+                operation=self.display_name, payments=", ".join(payments.mapped("display_name")),
+            ))
         action = moves.action_register_payment()
         journal = self.account_id.journal_line_ids.filtered(
             lambda line: line.currency_id == self.currency_id).journal_id[:1]

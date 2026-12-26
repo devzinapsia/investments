@@ -89,6 +89,13 @@ class InvestmentCommon(AccountTestInvoicingCommon):
             company_id=cls.company_a.id, company_ids=[Command.set(cls.company_a.ids)],
         )
 
+    def _patch_enterprise_payments(self):
+        """As with the accounting app of Enterprise: a payment has no entry if
+        its journal has no outstanding account."""
+        self.patch(self.env.registry["account.move"], "_get_invoice_in_payment_state", lambda move: "in_payment")
+        journals = self.env["account.journal"].search([("type", "=", "bank"), ("company_id", "=", self.company_a.id)])
+        (journals.inbound_payment_method_line_ids | journals.outbound_payment_method_line_ids).payment_account_id = False
+
     @classmethod
     def _profile_vals(cls, data, name):
         journal = cls.env["account.journal"].create({

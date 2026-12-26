@@ -4,7 +4,7 @@ Inversiones financieras
 
 Financial investments of the company: master data, operations and their cost.
 
-* **Instruments:** stocks, CEDEARs and mutual funds, with ticker, ISIN, currency, price base
+* **Instruments:** Argentine and foreign stocks, CEDEARs and mutual funds, with ticker, ISIN, currency, price base
   and listings. They can belong to one company or be shared.
 * **Accounts at institutions:** the accounts of the company at banks and
   brokers, with one bank journal per currency.
@@ -87,7 +87,11 @@ Then:
    age of the prices, how valuations are confirmed and the reference listings of
    the MEP and CCL dollars.
 #. Optionally, set other values in *Instrument types*. They apply to the active
-   company only.
+   company only. Each type shows the cost method, cost scope and accounting
+   profile in use, also when they are inherited.
+#. Argentine and foreign stocks are separate types. Foreign stocks are in
+   dollars and start with the CCL dollar; CEDEARs also allow MEP and CCL, to be
+   chosen in the type or in the instrument. The other types use the official rate.
 #. Create in Accounting a **service** for each kind of asset, whose expense
    account is the Investments account (a current or non-current asset account),
    and set it in *Configuration > Instrument types*. An instrument can have its

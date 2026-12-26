@@ -1,6 +1,6 @@
 Financial investments of the company: master data, operations and their cost.
 
-* **Instruments:** stocks, CEDEARs and mutual funds, with ticker, ISIN, currency, price base
+* **Instruments:** Argentine and foreign stocks, CEDEARs and mutual funds, with ticker, ISIN, currency, price base
   and listings. They can belong to one company or be shared.
 * **Accounts at institutions:** the accounts of the company at banks and
   brokers, with one bank journal per currency.

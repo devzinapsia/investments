@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:34+0000\n"
-"PO-Revision-Date: 2026-12-26 11:34+0000\n"
+"POT-Creation-Date: 2026-12-26 12:22+0000\n"
+"PO-Revision-Date: 2026-12-26 12:22+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -292,6 +292,22 @@ msgstr "%(name)s: precio"
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"%(operation)s already has a registered payment: %(payments)s. Reconcile it "
+"with the bank statement."
+msgstr "%(operation)s ya tiene un pago registrado: %(payments)s. Concílielo con el extracto bancario."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"%(operation)s has a registered payment: %(payments)s. Cancel the payment "
+"before cancelling the operation."
+msgstr "%(operation)s tiene un pago registrado: %(payments)s. Cancele el pago antes de cancelar la operación."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid "%(operation)s has nothing to pay."
 msgstr "%(operation)s no tiene nada para pagar."
 
@@ -350,6 +366,11 @@ msgstr "%(valuation)s no está en el estado correcto para esta acción."
 #: code:addons/investment_portfolio/models/investment_instrument_type.py:0
 msgid "%s (copy)"
 msgstr "%s (copia)"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_form
+msgid "(company settings)"
+msgstr "(ajustes de la compañía)"
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
@@ -455,6 +476,7 @@ msgstr "Contabilidad"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__profile_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__profile_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__profile_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_list
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Accounting profile"
 msgstr "Perfil contable"
@@ -704,6 +726,11 @@ msgstr "Se aplica a los cargos y los resultados. Comprar o vender el activo en s
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
 msgid "Archived"
 msgstr "Archivado"
+
+#. module: investment_portfolio
+#: model:investment.instrument.type,name:investment_portfolio.instrument_type_stock
+msgid "Argentine stock"
+msgstr "Acción argentina"
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__account_move__investment_role__asset
@@ -1239,6 +1266,7 @@ msgstr "Costo en moneda original"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__cost_method
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__cost_method
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__cost_method
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_list
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Cost method"
@@ -1262,6 +1290,7 @@ msgstr "Costo más los resultados por tenencia registrados por las valuaciones, 
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__cost_scope
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__cost_scope
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__cost_scope
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_list
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Cost scope"
@@ -1325,6 +1354,13 @@ msgstr "Cree el primer instrumento"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__create_uid
 msgid "Created by"
 msgstr "Creado por"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument__is_managed
+msgid ""
+"Created by another module for its own records, e.g. one for each term "
+"deposit. It is not used directly."
+msgstr "Lo crea otro módulo para sus propios registros, p. ej. uno por cada plazo fijo. No se usa directamente."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__create_date
@@ -1474,6 +1510,11 @@ msgstr "Días en que se puede usar un precio o una cotización del dólar despu�
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Default accounting profile"
 msgstr "Perfil contable por defecto"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__currency_id
+msgid "Default currency"
+msgstr "Moneda por defecto"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_profile_id
@@ -1710,6 +1751,7 @@ msgstr "Por ejemplo, 2 unidades nuevas por cada 1, u 11 por cada 10."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__effective_profile_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__effective_profile_id
 msgid "Effective accounting profile"
 msgstr "Perfil contable vigente"
 
@@ -1720,11 +1762,13 @@ msgstr "Producto del activo vigente"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__effective_cost_method
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__effective_cost_method
 msgid "Effective cost method"
 msgstr "Método de costo vigente"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__effective_cost_scope
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__effective_cost_scope
 msgid "Effective cost scope"
 msgstr "Alcance del costo vigente"
 
@@ -1905,6 +1949,7 @@ msgstr "Tipo de cambio: solo para monedas distintas de la moneda de la compañí
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_method__fifo
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__effective_cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_cost_method__fifo
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_method__fifo
@@ -1993,6 +2038,11 @@ msgstr "Seguidores (contactos)"
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icono de Font Awesome, por ejemplo, fa-tasks"
+
+#. module: investment_portfolio
+#: model:investment.instrument.type,name:investment_portfolio.instrument_type_stock_foreign
+msgid "Foreign stock"
+msgstr "Acción del exterior"
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
@@ -2396,6 +2446,11 @@ msgstr "En dólares"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__is_foreign
 msgid "In foreign currency"
 msgstr "En moneda extranjera"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_form
+msgid "In use:"
+msgstr "En uso:"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -3144,6 +3199,11 @@ msgid "Main currency"
 msgstr "Moneda principal"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__is_managed
+msgid "Managed by other record"
+msgstr "Administrado por otro registro"
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__source__manual
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index__source__manual
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__price_source__manual
@@ -3735,6 +3795,7 @@ msgstr "Cuenta a pagar de los documentos de inversión. Use una distinta de la d
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_scope__account
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__effective_cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_cost_scope__account
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_scope__account
@@ -3926,6 +3987,13 @@ msgstr "Producto"
 #: model:ir.model,name:investment_portfolio.model_product_product
 msgid "Product Variant"
 msgstr "Variante de producto"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_type__currency_id
+msgid ""
+"Proposed for the new instruments, e.g. dollars for foreign stocks. If empty,"
+" the one of the company."
+msgstr "Se propone en los instrumentos nuevos, p. ej. dólares en las acciones del exterior. Si está vacía, la de la compañía."
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__operation_type__buy
@@ -4385,11 +4453,6 @@ msgid ""
 msgstr "Estado según las actividades\nVencida: ya pasó la fecha límite\nHoy: hoy es la fecha de la actividad\nPlaneada: futuras actividades."
 
 #. module: investment_portfolio
-#: model:investment.instrument.type,name:investment_portfolio.instrument_type_stock
-msgid "Stock"
-msgstr "Acción"
-
-#. module: investment_portfolio
 #: model:ir.actions.act_window,name:investment_portfolio.action_investment_operation_fund
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_operations_fund
 msgid "Subscriptions and redemptions"
@@ -4743,6 +4806,11 @@ msgstr "Se revertirán los movimientos de esta operación. ¿Desea continuar?"
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_accounting_profile_name_company_uniq
 msgid "The name of the accounting profile must be unique per company."
 msgstr "El nombre del perfil contable debe ser único por compañía."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_form
+msgid "The one of the company"
+msgstr "La de la compañía"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__dollar
@@ -5104,6 +5172,11 @@ msgid ""
 msgstr "No hay %(dollar)s para el %(date)s. Cárguelo primero: no se reemplaza por el oficial."
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_form
+msgid "There is no accounting profile. Choose one here or in the settings."
+msgstr "No hay un perfil contable. Elija uno aquí o en los ajustes."
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "There is no exchange rate for %(currency)s on that date. Enter it."
@@ -5157,6 +5230,12 @@ msgid ""
 "They are only used to show the investments: the invoices keep the official "
 "rate of Odoo."
 msgstr "Solo se usan para mostrar las inversiones: las facturas siguen con la cotización oficial de Odoo."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_instrument.py:0
+msgid "This instrument is managed by other record. Change it from there."
+msgstr "Este instrumento lo administra otro registro. Cámbielo desde allí."
 
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_ledger_reversal_uniq
@@ -5289,6 +5368,7 @@ msgstr "Índices UVA y CER"
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_scope__company
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__effective_cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_scope__company
@@ -5422,6 +5502,7 @@ msgstr "Historial de comunicación del sitio web"
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__cost_method__average
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__effective_cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_cost_method__average
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__cost_method__average

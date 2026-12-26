@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import InvestmentCommon
 
@@ -192,3 +192,34 @@ class TestDollar(InvestmentCommon):
         line = self.env["investment.position.report"].with_context(
             investment_position_date=fields.Date.to_string(self.day)).search([("company_id", "=", self.company_a.id)])
         self.assertEqual(line.market_value, 1320000)
+
+    def test_argentine_and_foreign_stocks(self):
+        local = self.env.ref("investment_portfolio.instrument_type_stock")
+        foreign = self.env.ref("investment_portfolio.instrument_type_stock_foreign")
+        dollar = self.env.ref("base.USD")
+        dollar.active = True
+        self.assertEqual((local.allows_dollar, foreign.allows_dollar), (False, True))
+        company = self.env["res.company"].create({"name": "New company"})
+        self.assertEqual(foreign.with_company(company).dollar, "ccl")
+        foreign.with_company(company).dollar = "mep"
+        foreign._set_foreign_stock_dollar()
+        self.assertEqual(foreign.with_company(company).dollar, "mep")
+        foreign._set_foreign_stock_dollar(self.company_a)
+        Instrument = self.env["investment.instrument"]
+        stock = Instrument.create({"name": "Foreign", "ticker": "FRGN", "type_id": foreign.id})
+        self.assertEqual((stock.currency_id, stock.listing_ids.currency_id, stock.effective_dollar), (dollar, dollar, "ccl"))
+        stock = Instrument.create({"name": "Local", "ticker": "LOCL", "type_id": local.id})
+        self.assertEqual((stock.currency_id, stock.effective_dollar), (self.company_a.currency_id, "official"))
+        with Form(Instrument) as form:
+            form.name = "By form"
+            form.type_id = foreign
+            self.assertEqual(form.currency_id, dollar)
+            form.type_id = local
+            self.assertEqual(form.currency_id, self.company_a.currency_id)
+
+    def test_types_show_the_inherited_parameters(self):
+        self.company_a.write({"investment_cost_method": "fifo", "investment_profile_id": self.profile_a.id})
+        self.type_test.cost_scope = "company"
+        self.assertRecordValues(self.type_test, [{
+            "cost_method": False, "effective_cost_method": "fifo", "effective_cost_scope": "company",
+            "effective_profile_id": self.profile_a.id}])

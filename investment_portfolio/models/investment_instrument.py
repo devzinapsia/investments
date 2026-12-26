@@ -1,7 +1,7 @@
 import re
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .investment_parameter_mixin import PARAMETER_FIELDS
 from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
@@ -83,6 +83,10 @@ class InvestmentInstrument(models.Model):
         domain="[('instrument_id', '=', id)]",
         help="Listing whose price values the holdings. If empty: the one in the currency of the company or, without "
              "it, the one in the main currency.",
+    )
+    is_managed = fields.Boolean(
+        string="Managed by other record", readonly=True, copy=False,
+        help="Created by another module for its own records, e.g. one for each term deposit. It is not used directly.",
     )
     current_price_id = fields.Many2one("investment.price", string="Current price", compute="_compute_current_price")
 
@@ -249,6 +253,7 @@ class InvestmentInstrument(models.Model):
     def _onchange_type_id(self):
         if self.type_id and not self._origin:
             self.price_base = self.type_id.price_base
+            self.currency_id = self.type_id._get_default_currency()
 
     @api.model
     def _normalize_vals(self, vals):
@@ -256,10 +261,28 @@ class InvestmentInstrument(models.Model):
             if vals.get(name):
                 vals[name] = vals[name].strip().upper() or False
 
+    def _check_managed(self):
+        """The instruments of other records are only changed by their flow,
+        which works with sudo."""
+        if not self.env.su and any(instrument.is_managed for instrument in self):
+            raise AccessError(_("This instrument is managed by other record. Change it from there."))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_managed(self):
+        self._check_managed()
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if not self.env.su:
+                if vals.get("is_managed"):
+                    raise AccessError(_("This instrument is managed by other record. Change it from there."))
+                # Explicit, so default_* context keys and user defaults do not reach it.
+                vals["is_managed"] = False
             self._normalize_vals(vals)
+            if "currency_id" not in vals and vals.get("type_id") and "default_currency_id" not in self.env.context:
+                vals["currency_id"] = self.env["investment.instrument.type"].browse(
+                    vals["type_id"])._get_default_currency().id
             if "price_base" not in vals and vals.get("type_id"):
                 vals["price_base"] = self.env["investment.instrument.type"].browse(vals["type_id"]).price_base
         instruments = super().create(vals_list)
@@ -275,6 +298,9 @@ class InvestmentInstrument(models.Model):
         } for instrument in self if not instrument.listing_ids])
 
     def write(self, vals):
+        if not self.env.su and "is_managed" in vals:
+            raise AccessError(_("This instrument is managed by other record. Change it from there."))
+        self._check_managed()
         vals = dict(vals)
         self._normalize_vals(vals)
         if "price_base" in vals:

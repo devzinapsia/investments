@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="instrument_type_stock" model="investment.instrument.type">
-        <field name="name">Stock</field>
+        <field name="name">Argentine stock</field>
         <field name="code">STOCK</field>
         <field name="sequence">10</field>
         <field name="behavior">quantity</field>
@@ -13,6 +13,14 @@
         <field name="sequence">20</field>
         <field name="behavior">quantity</field>
     </record>
+    <record id="instrument_type_stock_foreign" model="investment.instrument.type">
+        <field name="name">Foreign stock</field>
+        <field name="code">STOCK_EXT</field>
+        <field name="allows_dollar" eval="True"/>
+        <field name="currency_id" ref="base.USD"/>
+        <field name="sequence">15</field>
+        <field name="behavior">quantity</field>
+    </record>
     <record id="instrument_type_fund" model="investment.instrument.type">
         <field name="name">Mutual fund</field>
         <field name="code">FCI</field>
@@ -20,4 +28,6 @@
         <field name="behavior">fund</field>
         <field name="price_base">1000</field>
     </record>
+    <!-- Only when the module is installed; the companies created later get it on creation. -->
+    <function model="investment.instrument.type" name="_set_foreign_stock_dollar"/>
 </odoo>

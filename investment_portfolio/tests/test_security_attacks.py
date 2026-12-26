@@ -506,3 +506,30 @@ class TestSecurityAttacks(InvestmentCommon):
             self.assertIn("&lt;script&gt;", bodies)
             self.assertNotIn("<script", bodies)
             self.assertNotIn("<img", bodies)
+
+    def test_managed_instruments_are_not_changed_directly(self):
+        """They belong to records of other modules, which work with sudo."""
+        managed = self.env["investment.instrument"].sudo().create({
+            "name": "Managed", "type_id": self.type_test.id, "is_managed": True})
+        for role in ("accountant", "admin"):
+            Instrument = self.env["investment.instrument"].with_user(self.users[role])
+            vals = {"name": "Attack", "type_id": self.type_test.id}
+            with self.assertRaises(AccessError):
+                Instrument.create({**vals, "is_managed": True})
+            self.assertFalse(Instrument.with_context(default_is_managed=True).create(vals).is_managed)
+            with self.assertRaises(AccessError):
+                self.instrument.with_user(self.users[role]).write({"is_managed": True})
+            record = managed.with_user(self.users[role])
+            for vals in ({"name": "x"}, {"is_managed": False}, {"active": False}):
+                with self.assertRaises(AccessError):
+                    record.write(vals)
+            with self.assertRaises(AccessError):
+                record.unlink()
+            with self.assertRaises(AccessError):
+                record.listing_ids.write({"code": "x"})
+            with self.assertRaises(AccessError):
+                record.listing_ids.unlink()
+            with self.assertRaises(AccessError):
+                record.listing_ids.create({"instrument_id": record.id, "code": "x"})
+        action = self.env["ir.actions.act_window"]._for_xml_id("investment_portfolio.action_investment_instrument")
+        self.assertNotIn(managed, self.env["investment.instrument"].search(ast.literal_eval(action["domain"])))

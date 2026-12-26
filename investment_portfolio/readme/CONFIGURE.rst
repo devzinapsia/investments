@@ -20,7 +20,11 @@ Then:
    age of the prices, how valuations are confirmed and the reference listings of
    the MEP and CCL dollars.
 #. Optionally, set other values in *Instrument types*. They apply to the active
-   company only.
+   company only. Each type shows the cost method, cost scope and accounting
+   profile in use, also when they are inherited.
+#. Argentine and foreign stocks are separate types. Foreign stocks are in
+   dollars and start with the CCL dollar; CEDEARs also allow MEP and CCL, to be
+   chosen in the type or in the instrument. The other types use the official rate.
 #. Create in Accounting a **service** for each kind of asset, whose expense
    account is the Investments account (a current or non-current asset account),
    and set it in *Configuration > Instrument types*. An instrument can have its

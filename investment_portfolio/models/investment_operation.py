@@ -85,6 +85,7 @@ class InvestmentOperation(models.Model):
     company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
     instrument_id = fields.Many2one(
         "investment.instrument", required=True, index=True, ondelete="restrict", check_company=True, tracking=True,
+        domain="[('is_managed', '=', False)]",
     )
     listing_id = fields.Many2one(
         "investment.instrument.listing", ondelete="restrict", tracking=True,

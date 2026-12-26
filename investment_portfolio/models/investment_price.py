@@ -17,7 +17,8 @@ class InvestmentPrice(models.Model):
     _rec_name = "listing_id"
 
     listing_id = fields.Many2one(
-        "investment.instrument.listing", string="Listing", required=True, index=True, ondelete="restrict")
+        "investment.instrument.listing", string="Listing", required=True, index=True, ondelete="restrict",
+        domain="[('instrument_id.is_managed', '=', False)]")
     instrument_id = fields.Many2one(related="listing_id.instrument_id", store=True, index=True, string="Instrument")
     currency_id = fields.Many2one(related="listing_id.currency_id", store=True, string="Currency")
     company_id = fields.Many2one(related="listing_id.company_id", store=True, index=True)
@@ -109,7 +110,8 @@ class InvestmentPriceImport(models.TransientModel):
 
     def _get_listings(self):
         return self.env["investment.instrument.listing"].search([
-            ("company_id", "in", (False, self.env.company.id)), ("instrument_id.active", "=", True)])
+            ("company_id", "in", (False, self.env.company.id)), ("instrument_id.active", "=", True),
+            ("instrument_id.is_managed", "=", False)])
 
     def _get_guide(self):
         return [

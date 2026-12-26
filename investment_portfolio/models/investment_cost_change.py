@@ -248,7 +248,7 @@ class InvestmentCostChange(models.TransientModel):
         pools = self.env["investment.cost.pool"].search([
             ("company_id", "=", self.env.company.id), ("last_operation_id", "!=", False)])
         self.company_id = self.env.company
-        self.available_instrument_ids = pools.instrument_id
+        self.available_instrument_ids = pools.instrument_id.filtered(lambda item: not item.is_managed)
 
     def action_change(self):
         self.ensure_one()

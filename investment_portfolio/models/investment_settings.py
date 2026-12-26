@@ -63,10 +63,16 @@ class InvestmentSettings(models.TransientModel):
             ], limit=1)
 
     @api.model
+    def _get_company_fields(self):
+        """Fields of the form and the ones of the company they save. Extension
+        point: only what is listed here can be written."""
+        return dict(COMPANY_FIELDS)
+
+    @api.model
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
         company = self.env.company
-        for name, company_field in COMPANY_FIELDS.items():
+        for name, company_field in self._get_company_fields().items():
             if name in fields_list:
                 value = company[company_field]
                 values[name] = value.id if isinstance(value, models.BaseModel) else value
@@ -83,7 +89,7 @@ class InvestmentSettings(models.TransientModel):
         if self.company_id != company:
             raise UserError(_("The active company has changed. Open the settings again."))
         vals = {}
-        for name, company_field in COMPANY_FIELDS.items():
+        for name, company_field in self._get_company_fields().items():
             if self[name] != company[company_field]:
                 value = self[name]
                 vals[company_field] = value.id if isinstance(value, models.BaseModel) else value

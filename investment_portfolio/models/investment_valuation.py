@@ -169,8 +169,7 @@ class InvestmentValuation(models.Model):
             self.action_confirm()
 
     def _get_pools(self):
-        """Holdings at fair value on the date. An asset module can take out
-        the ones it values by itself."""
+        """Holdings to value on the date."""
         self.ensure_one()
         # sudo: the user only reads the pools. Same company as the valuation,
         # after checking the access of the user to it.
@@ -179,8 +178,12 @@ class InvestmentValuation(models.Model):
         ], ["pool_id"], ["quantity:sum"])
         pools = self.env["investment.cost.pool"].sudo().union(
             *(pool for pool, quantity in held if pool._compare_quantity(quantity, 0) > 0))
-        return pools.filtered(
-            lambda pool: self._get_profile(pool).measurement_method == "fair_value").sorted("id")
+        return pools.filtered(self._is_pool_valued).sorted("id")
+
+    def _is_pool_valued(self, pool):
+        """Extension point: other modules can value holdings that are not
+        measured at fair value, e.g. with their accrued interest."""
+        return self._get_profile(pool).measurement_method == "fair_value"
 
     def _get_profile(self, pool):
         profile = pool.instrument_id._get_effective_parameter("profile_id", self.company_id)[0]
@@ -603,7 +606,7 @@ class InvestmentValuationLine(models.Model):
         for account, balance, label in (
             (self.pool_id.asset_account_id, self.result, name),
             (self._get_result_account(profile, "holding", self.price_result), -self.price_result,
-             _("%(name)s: price", name=name)),
+             self._get_price_result_label(name)),
             (self._get_result_account(profile, "exchange", self.fx_result), -self.fx_result,
              _("%(name)s: exchange difference", name=name)),
             (profile.dollar_gap_account_id or self._get_result_account(profile, "exchange", self.dollar_gap_result),
@@ -616,7 +619,9 @@ class InvestmentValuationLine(models.Model):
                 })
         return lines
 
-    @api.model
+    def _get_price_result_label(self, name):
+        return _("%(name)s: price", name=name)
+
     def _get_result_account(self, profile, kind, amount):
         if amount > 0:
             return profile["%s_gain_account_id" % kind] or profile.interest_income_account_id

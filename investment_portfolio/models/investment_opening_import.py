@@ -111,7 +111,8 @@ class InvestmentOpeningImport(models.TransientModel):
         """Active records of the company, by the texts that identify them."""
         company = self.env.company
         accounts = self.env["investment.account"].search([("company_id", "=", company.id)])
-        instruments = self.env["investment.instrument"].search([("company_id", "in", (False, company.id))])
+        instruments = self.env["investment.instrument"].search([
+            ("company_id", "in", (False, company.id)), ("is_managed", "=", False)])
         data = {
             "account": self._index_records([(text, item) for item in accounts for text in (item.number, item.name)]),
             "instrument": self._index_records(
@@ -210,7 +211,8 @@ class InvestmentOpeningImport(models.TransientModel):
         ]
         company = self.env.company
         accounts = self.env["investment.account"].search([("company_id", "=", company.id)])
-        instruments = self.env["investment.instrument"].search([("company_id", "in", (False, company.id))])
+        instruments = self.env["investment.instrument"].search([
+            ("company_id", "in", (False, company.id)), ("is_managed", "=", False)])
         currencies = self.env["res.currency"].search([])
         return lines, [
             ((_("Account number"), _("Account"), _("Institution")),

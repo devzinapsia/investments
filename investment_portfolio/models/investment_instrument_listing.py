@@ -31,9 +31,16 @@ class InvestmentInstrumentListing(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._normalize_vals(vals)
-        return super().create(vals_list)
+        listings = super().create(vals_list)
+        listings.instrument_id._check_managed()
+        return listings
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_managed(self):
+        self.instrument_id._check_managed()
 
     def write(self, vals):
+        self.instrument_id._check_managed()
         vals = dict(vals)
         self._normalize_vals(vals)
         if any(listing.currency_id.id != vals.get("currency_id", listing.currency_id.id) for listing in self):

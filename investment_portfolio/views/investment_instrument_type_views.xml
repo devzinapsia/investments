@@ -9,9 +9,12 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="behavior" optional="hide"/>
-                <field name="cost_method" optional="show"/>
-                <field name="cost_scope" optional="show"/>
-                <field name="profile_id" optional="show"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="effective_cost_method" string="Cost method" optional="show"/>
+                <field name="effective_cost_scope" string="Cost scope" optional="show"/>
+                <field name="effective_profile_id" string="Accounting profile" optional="show"/>
+                <field name="allows_dollar" optional="show"/>
+                <field name="dollar" optional="show"/>
                 <field name="product_id" optional="hide"/>
             </list>
         </field>
@@ -35,15 +38,37 @@
                             <field name="code"/>
                             <field name="behavior"/>
                             <field name="price_base"/>
+                            <field name="currency_id" options="{'no_create': True}" placeholder="The one of the company"/>
                             <field name="allows_dollar"/>
                         </group>
                         <group string="Default parameters" name="parameters">
-                            <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>
-                            <field name="cost_scope" placeholder="Inherited" readonly="not can_edit_parameters"/>
+                            <label for="cost_method"/>
+                            <div>
+                                <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>
+                                <div class="text-muted" invisible="cost_method">
+                                    In use: <field name="effective_cost_method" class="oe_inline"/> (company settings)
+                                </div>
+                            </div>
+                            <label for="cost_scope"/>
+                            <div>
+                                <field name="cost_scope" placeholder="Inherited" readonly="not can_edit_parameters"/>
+                                <div class="text-muted" invisible="cost_scope">
+                                    In use: <field name="effective_cost_scope" class="oe_inline"/> (company settings)
+                                </div>
+                            </div>
                             <field name="product_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                    options="{'no_create': True}"/>
-                            <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
-                                   options="{'no_create': True}"/>
+                            <label for="profile_id"/>
+                            <div>
+                                <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
+                                       options="{'no_create': True}"/>
+                                <div class="text-muted" invisible="profile_id or not effective_profile_id">
+                                    In use: <field name="effective_profile_id" class="oe_inline"/> (company settings)
+                                </div>
+                                <div class="text-warning" invisible="effective_profile_id">
+                                    There is no accounting profile. Choose one here or in the settings.
+                                </div>
+                            </div>
                             <field name="price_max_age" readonly="not can_edit_parameters"/>
                             <field name="dollar" placeholder="Official dollar" readonly="not can_edit_parameters"
                                    invisible="not allows_dollar"/>

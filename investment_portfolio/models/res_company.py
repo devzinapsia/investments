@@ -42,6 +42,12 @@ class ResCompany(models.Model):
     _investment_price_max_age_positive = models.Constraint(
         "CHECK (investment_price_max_age > 0)", "The maximum age of the prices must be at least one day.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        companies = super().create(vals_list)
+        self.env["investment.instrument.type"]._set_foreign_stock_dollar(companies)
+        return companies
+
     @api.constrains(
         "currency_id", "investment_local_listing_id", "investment_mep_listing_id", "investment_ccl_listing_id")
     def _check_investment_reference_listings(self):

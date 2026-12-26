@@ -398,6 +398,27 @@ class TestDocuments(InvestmentCommon):
             with self.assertRaises(UserError):
                 operation.action_register_payment()
 
+    def test_payment_that_waits_for_the_statement(self):
+        """It has no entry: it cannot be paid twice, nor cancelled leaving the
+        payment alone."""
+        self._patch_enterprise_payments()
+        operation = self._operation("buy", 100, 1000, **self._charges(500))
+        action = operation.action_register_payment()
+        payment = self.env["account.payment.register"].with_context(**action["context"]).create(
+            {"group_payment": True})._create_payments()
+        self.assertFalse(payment.move_id)
+        self.assertTrue(operation.asset_move_id.amount_residual)
+        self.assertEqual(operation.state, "confirmed")
+        self.assertFalse(operation.can_register_payment)
+        with self.assertRaisesRegex(UserError, "already has a registered payment"):
+            operation.action_register_payment()
+        with self.assertRaisesRegex(UserError, "Cancel the payment"):
+            operation.action_cancel()
+        payment.action_cancel()
+        self.assertTrue(operation.can_register_payment)
+        operation.action_cancel()
+        self.assertEqual(operation.state, "cancelled")
+
     def test_charges_netted_with_a_sale_are_not_credited(self):
         """For Odoo a bill netted with any credit note is reversed."""
         other = {"instrument_id": self.instrument.copy().id}
