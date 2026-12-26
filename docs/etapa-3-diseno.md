@@ -24,7 +24,7 @@ Oficial, MEP o CCL. **Solo para CEDEARs y bonos:** cada tipo de instrumento indi
 |---|---|
 | Operación en dólares | Propone la cotización de ese dólar en la fecha de concertación, en lugar de la oficial |
 | Valuación con precio en dólares | Pasa a pesos con ese dólar |
-| Operación en pesos | No cambia la contabilidad. Guarda la cotización y muestra el importe y el resultado en dólares, como dato de gestión |
+| Operación en pesos | No cambia la contabilidad. Muestra la cotización de la fecha, el importe y el resultado en dólares, como dato de gestión. Se calculan al abrir la operación, así se completan solos al cargar la cotización |
 | Posición | Botón nuevo "Dólar de cada instrumento", además de los cuatro actuales |
 
 - Con precio en pesos se sigue valuando en pesos, sin convertir (FRD 5).
@@ -38,7 +38,7 @@ Estado nuevo **Esperando cierre**, entre Borrador y Confirmada, para compras, ve
 1. Se carga la operación y se hace clic en **Esperar cierre**. Se puede dejar sin precio, sin cotización o sin los dos.
 2. En una venta, la cantidad queda **reservada**: no se puede vender ni transferir dos veces.
 3. No crea movimientos, facturas ni asientos. La posición no cambia y avisa que hay operaciones esperando.
-4. Al cargar la cotización o el precio de cierre, la operación los toma y muestra el resultado. Alguien la revisa y la confirma: no se confirma sola.
+4. Al cargar la cotización o el precio de cierre, la operación los toma y muestra el resultado. Solo valen los de la fecha de concertación; lo que se escribe a mano tiene prioridad. Alguien la revisa y la confirma: no se confirma sola.
 5. Mientras espera, no se valúa esa tenencia a esa fecha ni se confirman operaciones posteriores, porque cambiarían el costo.
 
 Solo hace falta esperar si el dato afecta la contabilidad. **Una venta en pesos se confirma en el momento** y su resultado en dólares se completa al cargarse la cotización.
