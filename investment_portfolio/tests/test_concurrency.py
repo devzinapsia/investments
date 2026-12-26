@@ -59,6 +59,21 @@ class TestConcurrency(BaseCase):
             third["investment.operation"].browse(sales[2].id).action_confirm()
         third.cr.rollback()
 
+        # A sale that waits only reserves: another one with an old snapshot
+        # must still notice it.
+        waiting = Operation.create({**vals, "operation_type": "sell", "quantity": 30, "price": 0})
+        late = Operation.create({**vals, "operation_type": "sell", "quantity": 20})
+        env.cr.commit()
+        third["investment.operation"].browse(late.id).mapped("state")
+        first["investment.operation"].browse(waiting.id).action_wait()
+        first.cr.commit()
+        with self.assertRaises(SerializationFailure), mute_logger("odoo.sql_db"):
+            third["investment.operation"].browse(late.id).action_confirm()
+        third.cr.rollback()
+        with self.assertRaisesRegex(UserError, "reserved by sales"):
+            third["investment.operation"].browse(late.id).action_confirm()
+        third.cr.rollback()
+
         env.cr.rollback()
         env.invalidate_all()
         self.assertEqual(sales.mapped("state"), ["confirmed", "draft", "draft"])

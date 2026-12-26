@@ -19,6 +19,9 @@
                     <button name="action_open_position" type="object" string="CCL dollar" display="always"
                             context="{'investment_position_currency': 'ccl'}"
                             invisible="context.get('investment_position_currency', 'company') == 'ccl'"/>
+                    <button name="action_open_position" type="object" string="Dollar of each instrument" display="always"
+                            context="{'investment_position_currency': 'instrument'}"
+                            invisible="context.get('investment_position_currency', 'company') == 'instrument'"/>
                 </header>
                 <field name="price_id" column_invisible="True"/>
                 <field name="has_cost" column_invisible="True"/>

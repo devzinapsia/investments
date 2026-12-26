@@ -31,10 +31,12 @@ DRAFT_FIELDS = {
     "settlement_date", "quantity", "price", "currency_id", "rate", "charge_ids", "external_ref",
     "analytic_distribution", "opening_without_entry", "opening_cost", "acquisition_date",
 }
+# What can still be completed while the operation waits for the close.
+WAITING_FIELDS = {"price", "rate", "charge_ids", "external_ref", "settlement_date", "analytic_distribution"}
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {
     "name", "state", "profile_id", "cost_amount", "adjustment_amount", "sale_result", "fx_result", "original_result",
-    "dollar_gap_result", "old_dollar",
+    "dollar_gap_result", "old_dollar", "is_price_pending", "is_rate_pending",
     "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
     "lot_ids", "consumption_ids", "ledger_ids", "old_cost_method", "old_cost_scope",
     "asset_account_id", "asset_move_id", "charge_move_id", "result_move_id", "move_ids",
@@ -65,7 +67,7 @@ class InvestmentOperation(models.Model):
         string="Operation type", required=True, default="buy", tracking=True, index=True,
     )
     state = fields.Selection(
-        [("draft", "Draft"), ("confirmed", "Confirmed"), ("settled", "Settled"), ("cancelled", "Cancelled")],
+        [("draft", "Draft"), ("waiting", "Waiting for the close"), ("confirmed", "Confirmed"), ("settled", "Settled"), ("cancelled", "Cancelled")],
         required=True, default="draft", readonly=True, copy=False, tracking=True, index=True,
     )
     account_id = fields.Many2one(
@@ -230,10 +232,12 @@ class InvestmentOperation(models.Model):
         for operation in self:
             operation.company_id = operation.account_id.company_id or operation.company_id or self.env.company
 
-    @api.depends("name")
+    @api.depends("name", "state", "instrument_id")
     def _compute_display_name(self):
         for operation in self:
-            operation.display_name = operation.name or _("Draft operation")
+            operation.display_name = operation.name or (
+                _("Operation of %(instrument)s waiting for the close", instrument=operation.instrument_id.display_name)
+                if operation.state == "waiting" else _("Draft operation"))
 
     @api.depends("instrument_id", "listing_id")
     def _compute_currency_id(self):
@@ -383,7 +387,7 @@ class InvestmentOperation(models.Model):
                  "charge_ids.tax_ids")
     def _compute_amounts(self):
         for operation in self:
-            if operation.state not in (False, "draft"):
+            if operation.state not in (False, "draft", "waiting"):
                 for name in COMPUTED_FIELDS - {"company_id", "partner_id"}:
                     operation[name] = operation[name]
                 continue
@@ -426,11 +430,11 @@ class InvestmentOperation(models.Model):
         for operation in self:
             operation.available_quantity = operation.estimated_cost = operation.estimated_adjustment = 0.0
             operation.estimated_result = 0.0
-            if (operation.state not in (False, "draft") or operation.operation_type not in ("sell", "transfer")
+            if (operation.state not in (False, "draft", "waiting") or operation.operation_type not in ("sell", "transfer")
                     or not operation.account_id or not operation.instrument_id):
                 continue
-            available = Pool._get_available_quantity(
-                operation.company_id, operation.instrument_id, operation.account_id)
+            available = Pool._round_quantity(Pool._get_available_quantity(
+                operation.company_id, operation.instrument_id, operation.account_id) - operation._get_reserved_quantity())
             operation.available_quantity = available
             if (operation.operation_type != "sell" or Pool._compare_quantity(operation.quantity, 0) <= 0
                     or Pool._compare_quantity(operation.quantity, available) > 0):
@@ -483,8 +487,11 @@ class InvestmentOperation(models.Model):
         self._normalize_vals(vals)
         if not self.env.su and PROTECTED_FIELDS & set(vals):
             raise AccessError(_("The state, the cost and the results are set by the operation itself."))
-        if DRAFT_FIELDS & set(vals) and any(operation.state != "draft" for operation in self):
-            raise UserError(_("Only draft operations can be changed. Cancel it and register it again."))
+        if DRAFT_FIELDS & set(vals):
+            if any(operation.state not in ("draft", "waiting") for operation in self):
+                raise UserError(_("Only draft operations can be changed. Cancel it and register it again."))
+            if DRAFT_FIELDS - WAITING_FIELDS & set(vals) and any(operation.state == "waiting" for operation in self):
+                raise UserError(_("While it waits for the close, only the missing values can be completed. Take it back to draft first."))
         self._check_opening_access()
         result = super().write(vals)
         self._check_opening_access()
@@ -494,6 +501,8 @@ class InvestmentOperation(models.Model):
         if "account_id" in vals:
             # The account sets the company, and Odoo only checks the fields written.
             self._check_company()
+        if {"price", "rate"} & set(vals) and "is_price_pending" not in vals:
+            self.filtered(lambda operation: operation.state == "waiting")._update_pending(vals)
         return result
 
     @api.ondelete(at_uninstall=False)
@@ -560,17 +569,12 @@ class InvestmentOperation(models.Model):
 
     def _confirm(self):
         self.ensure_one()
-        self._lock_operation(("draft",))
+        self._lock_operation(("draft", "waiting"))
         self._check_company()
         self._check_opening_access()
         if self._has_opening_cost() or (self._get_fixed_amount() and not self.price):
             self.price = self._get_implied_price()
-        # The parameter may have changed since the draft was created. The rate
-        # depends on the dollar, but the user has already reviewed it.
-        with self.env.protecting([self._fields["rate"]], self):
-            # sudo: a calculated field.
-            self.sudo()._compute_dollar()
-            self.flush_recordset(["dollar"])
+        self._refresh_dollar()
         # Never trust stored amounts: calculate them again.
         self.sudo()._set_amounts()
         profile = self.instrument_id._get_effective_parameter("profile_id", self.company_id)[0]
@@ -584,13 +588,21 @@ class InvestmentOperation(models.Model):
         self.sudo().write({
             **vals,
             "name": self._next_name(),
-            "state": "confirmed",
+            "state": "confirmed", "is_price_pending": False, "is_rate_pending": False,
             "profile_id": profile.id,
             "asset_account_id": asset_account.id,
             "confirmed_by_id": self.env.uid,
             "confirmed_date": fields.Datetime.now(),
         })
         self._create_documents()
+
+    def _refresh_dollar(self):
+        """The parameter may have changed since the draft was created. The rate
+        depends on the dollar, but the user has already reviewed it."""
+        with self.env.protecting([self._fields["rate"]], self):
+            # sudo: a calculated field.
+            self.sudo()._compute_dollar()
+            self.flush_recordset(["dollar"])
 
     def _process_holding(self, profile):
         """Ledger, lots and pools. Returns the results and the account of the
@@ -603,6 +615,7 @@ class InvestmentOperation(models.Model):
         pools = pool | dest_pool
         pools._lock()
         self._check_chronology(pools)
+        self._check_waiting(pools)
         asset_account = pool._get_asset_account(self.company_id, self.instrument_id)
         pools.asset_account_id = asset_account
         if self.operation_type in ("opening", "buy"):
@@ -624,8 +637,11 @@ class InvestmentOperation(models.Model):
             })
         return Sequence.next_by_code(SEQUENCE_CODE, sequence_date=self.trade_date)
 
-    def _validate_operation(self, profile):
-        """Checks before confirming. Asset modules extend it with their own."""
+    def _validate_operation(self, profile, is_waiting=False):
+        """Checks before confirming. Asset modules extend it with their own.
+
+        :param is_waiting: the price or the rate are not known yet
+        """
         self.ensure_one()
         compare = self.env["investment.cost.pool"]._compare_quantity
         is_transfer = self.operation_type == "transfer"
@@ -649,7 +665,7 @@ class InvestmentOperation(models.Model):
                 raise UserError(_("Choose a destination account other than the origin."))
         elif self.dest_account_id:
             raise UserError(_("Only transfers have a destination account."))
-        elif self.operation_type not in QUANTITY_TYPES:
+        elif self.operation_type not in QUANTITY_TYPES and not is_waiting:
             if self.rate <= 0:
                 raise UserError(_("There is no exchange rate for %(currency)s on that date. Enter it.",
                                   currency=self.currency_id.name))
@@ -744,8 +760,17 @@ class InvestmentOperation(models.Model):
 
     def _check_available(self, pool):
         """The quantity is controlled per account, with any cost scope."""
-        available = pool._get_available_quantity(self.company_id, self.instrument_id, self.account_id)
+        reserved = self._get_reserved_quantity()
+        available = pool._round_quantity(
+            pool._get_available_quantity(self.company_id, self.instrument_id, self.account_id) - reserved)
         if pool._compare_quantity(self.quantity, available) > 0:
+            if reserved:
+                raise UserError(_(
+                    "%(account)s has %(available)s of %(instrument)s, besides %(reserved)s reserved by sales waiting for "
+                    "the close: %(quantity)s cannot be taken from it.",
+                    account=self.account_id.display_name, available=available, reserved=reserved,
+                    instrument=self.instrument_id.display_name, quantity=self.quantity,
+                ))
             raise UserError(_(
                 "%(account)s has %(available)s of %(instrument)s: %(quantity)s cannot be taken from it.",
                 account=self.account_id.display_name, available=available,
@@ -919,6 +944,7 @@ class InvestmentOperation(models.Model):
         pools._lock()
         if self.state == "draft":
             self._check_chronology(pools)
+            self._check_waiting(pools)
         return pools
 
     def _process_split(self):
@@ -987,6 +1013,7 @@ class InvestmentOperation(models.Model):
         lines = self.ledger_ids
         if self.operation_type in COMPANY_TYPES:
             self._check_no_later_movements()
+            self._check_waiting(lines.pool_id)
         # sudo: pools, lots and consumptions are only written by this flow.
         pools = lines.pool_id.sudo()
         pools._lock()
@@ -1025,6 +1052,7 @@ class InvestmentOperation(models.Model):
         })
         lines.sudo()._create_reversals()
         pools._rebuild_from_ledger()
+        self._check_reserved(lines.account_id)
         if self.operation_type == "cost_change":
             self._undo_cost_change()
         # sudo: protected fields, after every check above.
@@ -1087,7 +1115,7 @@ class InvestmentOperationCharge(models.Model):
                 ))
 
     def _check_draft(self):
-        if any(charge.operation_id.state != "draft" for charge in self):
+        if any(charge.operation_id.state not in ("draft", "waiting") for charge in self):
             raise UserError(_("Only the charges of draft operations can be changed."))
 
     @api.model_create_multi

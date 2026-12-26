@@ -20,7 +20,8 @@ MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "execute", "action_confirm", "action_cancel",
                   "action_register_payment", "action_open_documents", "action_open_operations",
                   "action_open_position", "action_download_template", "action_check", "action_import",
-                  "action_calculate", "action_reverse", "action_change"}
+                  "action_calculate", "action_reverse", "action_change",
+                  "action_wait", "action_stop_waiting"}
 
 
 @tagged("post_install", "-at_install")
@@ -237,6 +238,10 @@ class TestSecurityAttacks(InvestmentCommon):
             with self.assertRaises(AccessError):
                 self._as(draft, role).action_confirm()
             with self.assertRaises(AccessError):
+                self._as(draft, role).action_wait()
+            with self.assertRaises(AccessError):
+                self._as(draft, role).action_stop_waiting()
+            with self.assertRaises(AccessError):
                 self._as(done, role).action_cancel()
         with self.assertRaises(AccessError):
             self._as(done, "operator").action_cancel()
@@ -253,6 +258,7 @@ class TestSecurityAttacks(InvestmentCommon):
             "tax_amount": 1, "total_amount": 1, "asset_account_id": self.asset_account.id,
             "asset_move_id": done.asset_move_id.id, "charge_move_id": done.asset_move_id.id,
             "result_move_id": done.asset_move_id.id, "move_ids": [(5, 0, 0)],
+            "is_price_pending": True, "is_rate_pending": True,
             "lot_ids": [(5, 0, 0)], "consumption_ids": [(5, 0, 0)], "ledger_ids": [(5, 0, 0)],
         }
         for role in ("operator", "accountant", "admin"):

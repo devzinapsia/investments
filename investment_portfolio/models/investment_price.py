@@ -27,6 +27,12 @@ class InvestmentPrice(models.Model):
         "UNIQUE (listing_id, date, source)", "There is already a price of this listing for the date and the source.")
     _price_positive = models.Constraint("CHECK (price > 0)", "The price must be greater than zero.")
 
+    def _get_waiting_operations(self):
+        return self.env["investment.operation"]._get_waiting_for([
+            ("is_price_pending", "=", True), ("instrument_id", "in", self.instrument_id.ids),
+            ("trade_date", "in", list(set(self.mapped("date")))),
+        ])
+
     def write(self, vals):
         if {"listing_id", "date", "price", "source"} & set(vals):
             self._check_not_used()

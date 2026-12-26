@@ -45,6 +45,7 @@ class InvestmentValuation(models.Model):
     line_ids = fields.One2many("investment.valuation.line", "valuation_id", string="Lines", copy=False)
     price_result = fields.Monetary(
         string="Price result", currency_field="company_currency_id", compute="_compute_totals", store=True)
+    has_waiting = fields.Boolean(string="Has operations waiting for the close", compute="_compute_has_waiting")
     dollar_gap_result = fields.Monetary(
         string="Gap between dollars", currency_field="company_currency_id", compute="_compute_totals", store=True)
     fx_result = fields.Monetary(
@@ -164,7 +165,7 @@ class InvestmentValuation(models.Model):
                 vals.update(is_excluded=True, exclusion_reason=reason)
         # sudo: protected fields, after the checks above.
         self.sudo().write({"line_ids": [Command.create(vals) for vals in vals_list], "is_calculated": True})
-        if self.company_id.sudo().investment_valuation_mode == "auto" and vals_list and not self.missing_count:
+        if self.company_id.sudo().investment_valuation_mode == "auto" and vals_list and not self.missing_count and not self.has_waiting:
             self.action_confirm()
 
     def _get_pools(self):
@@ -213,15 +214,36 @@ class InvestmentValuation(models.Model):
                     holding=pool.display_name, operation=last.display_name, date=format_date(self.env, last.trade_date),
                 ))
 
+    def _get_waiting_operations(self):
+        return self.env["investment.operation"]._get_waiting_for([
+            ("company_id", "=", self.company_id.id), ("trade_date", "<=", self.date)])
+
+    def _get_waiting_pools(self, pools):
+        """Holdings with operations up to the date that wait for the close."""
+        operations = self._get_waiting_operations()
+        return pools.filtered(lambda pool: any(
+            operation.instrument_id == pool.instrument_id and pool.account_id in (operation.account_id, pool.account_id.browse())
+            for operation in operations))
+
+    @api.depends("state", "date", "company_id")
+    def _compute_has_waiting(self):
+        for valuation in self:
+            valuation.has_waiting = bool(
+                valuation.state == "draft" and valuation.date and valuation._get_waiting_operations())
+
     def _prepare_lines(self):
         """Values of the lines, in the order of the pools."""
         self.ensure_one()
         pools = self._get_pools()
         self._check_later_operations(pools)
+        waiting = self._get_waiting_pools(pools)
         prices = self.env["investment.price"]._get_prices(self.company_id, pools.instrument_id, self.date)
         rates = {}
         vals_list = []
         for pool in pools:
+            if pool in waiting:
+                vals_list.append({**self._prepare_line_vals(pool, None, None), "issue": "waiting"})
+                continue
             price = prices.get(pool.instrument_id)
             key = price and (price.currency_id, pool.dollar)
             if price and key not in rates:
@@ -293,7 +315,8 @@ class InvestmentValuation(models.Model):
         missing = lines.filtered(lambda line: line.issue and not line.is_excluded)
         if missing:
             raise UserError(_(
-                "There is no valid price or rate for: %(names)s. Load them, or exclude the holding with a reason.",
+                "There is no valid price or rate, or an operation waits for the close, in: %(names)s. Complete them, or exclude the "
+                "holding with a reason.",
                 names=", ".join(missing.pool_id.mapped("display_name")),
             ))
         valued = lines.filtered(lambda line: not line.is_excluded)
@@ -480,7 +503,8 @@ class InvestmentValuationLine(models.Model):
         string="Price and exchange separated", help="Only if the cost and the price are in the same currency.")
     adjustment_currency = fields.Monetary(string="Adjustment in original currency", currency_field="price_currency_id")
     issue = fields.Selection(
-        [("price", "Without a valid price"), ("rate", "Without a valid exchange rate")], string="Problem")
+        [("price", "Without a valid price"), ("rate", "Without a valid exchange rate"),
+         ("waiting", "Waiting for the close")], string="Problem")
     is_excluded = fields.Boolean(string="Leave out")
     exclusion_reason = fields.Char(string="Reason")
     lot_adjustment_ids = fields.One2many("investment.lot.adjustment", "line_id", string="Lots")

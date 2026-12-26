@@ -40,6 +40,10 @@
                 <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not missing_count">
                     There are holdings without a valid price or rate. Load it and calculate again, or leave them out with a reason.
                 </div>
+                <field name="has_waiting" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not has_waiting">
+                    There are operations up to this date waiting for the close. Their holdings are not valued until they are confirmed.
+                </div>
                 <div class="alert alert-info" role="alert" invisible="state != 'draft' or not is_calculated or line_ids">
                     There are no holdings at fair value on this date.
                 </div>
@@ -81,7 +85,7 @@
                                     <field name="exclusion_reason" readonly="not issue" required="is_excluded"
                                            column_invisible="not parent.issue_count"/>
                                     <field name="quantity" readonly="1"/>
-                                    <field name="price" readonly="1" invisible="issue == 'price'"/>
+                                    <field name="price" readonly="1" invisible="issue in ('price', 'waiting')"/>
                                     <field name="price_currency_id" readonly="1" optional="hide"/>
                                     <field name="price_date" readonly="1" optional="show"/>
                                     <field name="price_source" readonly="1" optional="hide"/>

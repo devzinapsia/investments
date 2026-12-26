@@ -77,8 +77,8 @@ class InvestmentOperation(models.Model):
             return self.charge_ids.browse()
         return self.charge_ids.filtered(lambda charge: not self.currency_id.is_zero(charge.amount))
 
-    def _validate_operation(self, profile):
-        super()._validate_operation(profile)
+    def _validate_operation(self, profile, is_waiting=False):
+        super()._validate_operation(profile, is_waiting)
         # sudo: operators cannot read the journals. Only to validate them.
         profile = profile.sudo()
         if self.operation_type in CHARGE_TYPES and self._uses_fiscal_documents(profile.asset_journal_id):

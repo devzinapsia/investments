@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:28+0000\n"
-"PO-Revision-Date: 2026-12-26 10:28+0000\n"
+"POT-Creation-Date: 2026-12-26 11:17+0000\n"
+"PO-Revision-Date: 2026-12-26 11:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -45,9 +45,26 @@ msgstr "%(account)s tenía %(held)s de %(instrument)s a la fecha de registro: no
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid ""
+"%(account)s has %(available)s of %(instrument)s, besides %(reserved)s "
+"reserved by sales waiting for the close: %(quantity)s cannot be taken from "
+"it."
+msgstr "%(account)s tiene %(available)s de %(instrument)s, además de %(reserved)s reservados por ventas que esperan el cierre: no se pueden sacar %(quantity)s."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
 "%(account)s has %(available)s of %(instrument)s: %(quantity)s cannot be "
 "taken from it."
 msgstr "%(account)s tiene %(available)s de %(instrument)s: no se pueden retirar %(quantity)s."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_waiting.py:0
+msgid ""
+"%(account)s has %(reserved)s of %(instrument)s reserved by sales waiting for"
+" the close. Take them back to draft first."
+msgstr "%(account)s tiene %(reserved)s de %(instrument)s reservados por ventas que esperan el cierre. Primero vuélvalas a borrador."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -291,6 +308,12 @@ msgid ""
 "%(operation)s is not the last operation of %(holding)s. Cancel first "
 "%(last)s."
 msgstr "%(operation)s no es la última operación de %(holding)s. Cancele primero %(last)s."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_waiting.py:0
+msgid "%(operation)s, of %(date)s. Confirm it or take it back to draft first."
+msgstr "%(operation)s, del %(date)s. Primero confírmela o vuélvala a borrador."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -588,6 +611,11 @@ msgid "Amount"
 msgstr "Importe"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar_amount
+msgid "Amount in dollars"
+msgstr "Importe en dólares"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__exact_amount
 msgid ""
 "Amount of the subscription or redemption, as the institution informs it. The"
@@ -741,6 +769,11 @@ msgid "Available instruments"
 msgstr "Instrumentos disponibles"
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "Back to draft"
+msgstr "Volver a borrador"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__journal_id
 msgid "Bank journal"
 msgstr "Diario bancario"
@@ -800,6 +833,7 @@ msgstr "Boleto"
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__dollar__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_dollar__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__result_dollar__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__dollar__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__ccl
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
@@ -1168,6 +1202,11 @@ msgid "Cost in company currency"
 msgstr "Costo en moneda de la compañía"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar_cost
+msgid "Cost in dollars"
+msgstr "Costo en dólares"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__amount_currency
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__amount_currency
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__amount_currency
@@ -1311,6 +1350,11 @@ msgstr "Creado el"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__currency_id
 msgid "Currency"
 msgstr "Moneda"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_res_currency_rate
+msgid "Currency Rate"
+msgstr "Tipo de cambio"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_cost_pool__currency_id
@@ -1483,6 +1527,7 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_currency_rate__display_name
 msgid "Display Name"
 msgstr "Nombre en pantalla"
 
@@ -1546,6 +1591,17 @@ msgid "Dollar"
 msgstr "Dólar"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar_currency_id
+msgid "Dollar currency"
+msgstr "Moneda dólar"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__instrument
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
+msgid "Dollar of each instrument"
+msgstr "Dólar de cada instrumento"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_lot__dollar_gap
 msgid ""
 "Dollar of the instrument minus the exchange rate of the purchase. It is "
@@ -1557,6 +1613,11 @@ msgstr "Dólar del instrumento menos el tipo de cambio de la compra. Se registra
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__dollar_source
 msgid "Dollar source"
 msgstr "Origen del dólar"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__result_dollar
+msgid "Dollar used"
+msgstr "Dólar usado"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -1973,6 +2034,11 @@ msgid "Has Message"
 msgstr "Tiene un mensaje"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__has_dollar_amount
+msgid "Has amount in dollars"
+msgstr "Tiene importe en dólares"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_cost
 msgid "Has cost"
 msgstr "Tiene costo"
@@ -1991,6 +2057,16 @@ msgstr "Tiene ganancia"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_market_value
 msgid "Has market value"
 msgstr "Tiene valor de mercado"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__has_waiting
+msgid "Has operations waiting for the close"
+msgstr "Tiene operaciones esperando el cierre"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__has_dollar_result
+msgid "Has result in dollars"
+msgstr "Tiene resultado en dólares"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__pool_id
@@ -2116,6 +2192,7 @@ msgstr "Cómo se miden las tenencias. A valor razonable, los cargos de la compra
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_currency_rate__id
 msgid "ID"
 msgstr "ID"
 
@@ -2244,6 +2321,11 @@ msgstr "Cargas iniciales importadas"
 #: code:addons/investment_portfolio/models/investment_price.py:0
 msgid "Imported prices"
 msgstr "Precios importados"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "In dollars"
+msgstr "En dólares"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__is_foreign
@@ -2925,6 +3007,7 @@ msgstr "Dólar MEP y CCL"
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__dollar__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_dollar__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__result_dollar__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__dollar__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__mep
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
@@ -3213,6 +3296,7 @@ msgstr "Número de boleto. No se puede repetir en la cuenta."
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__result_dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__official
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_form
@@ -3317,6 +3401,11 @@ msgid "Only if the cost and the price are in the same currency."
 msgstr "Solo si el costo y el precio están en la misma moneda."
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "Only informative: it is not in the accounting."
+msgstr "Solo informativo: no está en la contabilidad."
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_cost_change.py:0
 #: code:addons/investment_portfolio/models/investment_operation.py:0
@@ -3341,6 +3430,12 @@ msgstr "Solo los administradores de inversiones pueden cambiar estos ajustes."
 msgid ""
 "Only opening balances have an exact cost and an original purchase date."
 msgstr "Solo las cargas iniciales tienen costo exacto y fecha de compra original."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_waiting.py:0
+msgid "Only purchases and sales can wait for the close."
+msgstr "Solo las compras y las ventas pueden esperar el cierre."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -3398,6 +3493,12 @@ msgstr "Carga inicial de %(instrument)s"
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
 msgid "Operation"
 msgstr "Operación"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "Operation of %(instrument)s waiting for the close"
+msgstr "Operación de %(instrument)s esperando el cierre"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__operation_type
@@ -3636,6 +3737,11 @@ msgid "Price date"
 msgstr "Fecha del precio"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__is_price_pending
+msgid "Price from the close"
+msgstr "Precio del cierre"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__local_price
 msgid "Price in company currency"
 msgstr "Precio en moneda de la compañía"
@@ -3758,6 +3864,16 @@ msgid "Rate"
 msgstr "Cotización"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__is_rate_pending
+msgid "Rate from the close"
+msgstr "Cotización del cierre"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar_rate
+msgid "Rate of the dollar"
+msgstr "Cotización del dólar"
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_fx_rate.py:0
 msgid "Rate: company currency per dollar."
@@ -3870,6 +3986,11 @@ msgstr "Usuario responsable"
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid "Result"
 msgstr "Resultado"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar_result
+msgid "Result in dollars"
+msgstr "Resultado en dólares"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__misc_journal_id
@@ -4321,6 +4442,12 @@ msgid "The dollar must be MEP or CCL."
 msgstr "El dólar debe ser MEP o CCL."
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid ""
+"The dollar of the date of a purchase is missing, so there is no result."
+msgstr "Falta el dólar de la fecha de una compra, por eso no hay resultado."
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid ""
@@ -4516,6 +4643,13 @@ msgid "The price and the amount must be greater than zero."
 msgstr "El precio y el importe deben ser mayores que cero."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_waiting.py:0
+msgid ""
+"The price and the exchange rate are complete: there is nothing to wait for."
+msgstr "El precio y el tipo de cambio están completos: no hay nada que esperar."
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_instrument_price_base_positive
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_instrument_type_price_base_positive
 msgid "The price base must be greater than zero."
@@ -4594,6 +4728,12 @@ msgstr "La cotización es demasiado chica."
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_fx_rate_rate_positive
 msgid "The rate must be greater than zero."
 msgstr "La cotización debe ser mayor que cero."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid ""
+"The rate of the trade date is missing. It is completed when it is loaded."
+msgstr "Falta la cotización de la fecha de concertación. Se completa cuando se carga."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -4690,6 +4830,12 @@ msgstr "La especie de valuación pertenece a otro instrumento."
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid ""
+"The values of the close are complete. Review the operation and confirm it."
+msgstr "Los valores del cierre están completos. Revise la operación y confírmela."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid "There are documents in draft, for accounting to review."
 msgstr "Hay documentos en borrador, para que Contabilidad los revise."
 
@@ -4718,6 +4864,19 @@ msgstr "No hay tenencias"
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_valuation_view_form
 msgid "There are no holdings at fair value on this date."
 msgstr "No hay tenencias a valor razonable en esta fecha."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_valuation_view_form
+msgid ""
+"There are operations up to this date waiting for the close. Their holdings "
+"are not valued until they are confirmed."
+msgstr "Hay operaciones hasta esta fecha esperando el cierre. Sus tenencias no se valúan hasta que se confirmen."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_position_report.py:0
+msgid "There are operations waiting for the close, not included: %(names)s."
+msgstr "Hay operaciones esperando el cierre, no incluidas: %(names)s."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -4798,16 +4957,16 @@ msgstr "No hay precio en esa fecha para: %(listings)s."
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
-msgid "There is no rate for this date. Enter it."
-msgstr "No hay cotización para esta fecha. Ingrésela."
+msgid "There is no rate for this date. Enter it, or wait for the close."
+msgstr "No hay cotización para esta fecha. Ingrésela o espere el cierre."
 
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid ""
-"There is no valid price or rate for: %(names)s. Load them, or exclude the "
-"holding with a reason."
-msgstr "No hay precio o cotización válidos para: %(names)s. Cárguelos, o excluya la tenencia con un motivo."
+"There is no valid price or rate, or an operation waits for the close, in: "
+"%(names)s. Complete them, or exclude the holding with a reason."
+msgstr "No hay precio o cotización válidos, o hay una operación esperando el cierre, en: %(names)s. Complételos o excluya la tenencia con un motivo."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -5027,6 +5186,25 @@ msgid "View position"
 msgstr "Ver posición"
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "Wait for the close"
+msgstr "Esperar cierre"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__state__waiting
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_valuation_line__issue__waiting
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
+msgid "Waiting for the close"
+msgstr "Esperando cierre"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid ""
+"Waiting for the close: the missing price or rate is completed when the one "
+"of the trade date is loaded. You can also enter it."
+msgstr "Esperando el cierre: el precio o la cotización que falta se completa al cargar el de la fecha de concertación. También puede ingresarlo."
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__website_message_ids
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__website_message_ids
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__website_message_ids
@@ -5064,6 +5242,21 @@ msgid "Weighted average"
 msgstr "Promedio ponderado (PPP)"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__dollar_cost
+msgid ""
+"What was paid for the purchases in dollars, and the others at the dollar of "
+"their own date."
+msgstr "Lo pagado en las compras en dólares, y las demás al dólar de su fecha."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"While it waits for the close, only the missing values can be completed. Take"
+" it back to draft first."
+msgstr "Mientras espera el cierre solo se pueden completar los valores que faltan. Primero vuélvala a borrador."
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__reason
 msgid "Why the cost rule changes."
 msgstr "Por qué cambia la regla de costo."
@@ -5093,8 +5286,8 @@ msgstr "Sin cotización válida"
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
-msgid "Without a valid official rate: %(names)s."
-msgstr "Sin cotización oficial válida: %(names)s."
+msgid "Without a valid exchange rate: %(names)s."
+msgstr "Sin cotización válida: %(names)s."
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_valuation_line__issue__price

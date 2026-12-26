@@ -12,7 +12,8 @@ from .res_company import COST_METHODS, COST_SCOPES
 
 DATE_KEY = "investment_position_date"
 CURRENCY_KEY = "investment_position_currency"
-DISPLAY_CURRENCIES = [("company", "Local currency"), ("official", "Official dollar"), *RATE_TYPES]
+DISPLAY_CURRENCIES = [("company", "Local currency"), ("official", "Official dollar"), *RATE_TYPES,
+                      ("instrument", "Dollar of each instrument")]
 # Totals left empty when a line does not have the value.
 OPTIONAL_AMOUNTS = ("market_value", "cost_display", "gain")
 
@@ -143,7 +144,14 @@ class InvestmentPositionReport(models.Model):
         data = {"values": [], "costs": {}}
         for company, instruments in held.items():
             prices = self.env["investment.price"]._get_prices(company, instruments, day)
-            display_rate = 1.0 if display == "company" else Rate._get_rates(company, display, [day]).get(day)
+            # {dollar: instruments shown in it}; one for all, unless each uses its own.
+            groups = {display: instruments}
+            if display == "instrument":
+                groups = instruments.grouped(lambda item, company=company: item._get_dollar_type(company, day))
+            display_rates = {}
+            for dollar, group in groups.items():
+                rate = 1.0 if dollar == "company" else Rate._get_rates(company, dollar, [day]).get(day)
+                display_rates.update(dict.fromkeys(group, rate))
             price_rates = {}
             for instrument in instruments:
                 price = prices.get(instrument)
@@ -152,21 +160,29 @@ class InvestmentPositionReport(models.Model):
                     price_rates[key] = self._get_price_rate(price, company, day)
                 data["values"].append({
                     "company": company, "instrument": instrument, "price": price,
-                    "price_rate": price and price_rates[key], "display_rate": display_rate,
+                    "price_rate": price and price_rates[key], "display_rate": display_rates[instrument],
                 })
             if display != "company":
-                data["costs"].update(self._get_dollar_costs(company, instruments, day, display))
+                for dollar, group in groups.items():
+                    data["costs"].update(self._get_dollar_costs(company, group, day, dollar, display == "instrument"))
         return data
 
     @api.model
-    def _get_dollar_costs(self, company, instruments, day, display):
+    def _get_dollar_costs(self, company, instruments, day, display, is_paid=False):
+        """:return: dict {pool id: cost}, empty if it is unknown"""
+        return self._replay_dollars(company, instruments, day, display, is_paid)[0]
+
+    @api.model
+    def _replay_dollars(self, company, instruments, day, display, is_paid=False):
         """Cost of each pool with every purchase at the rate of its own date.
 
         The operations are followed one by one, so the result for a date does
         not depend on what came later, changes of the cost rule included.
 
-        :return: dict {pool id: cost}, empty if the rate of a purchase that is
-            still in the holding is missing
+        :param is_paid: the purchases in dollars count for what was paid,
+            instead of converting their cost with the rate of ``display``
+        :return: tuple of dicts {pool id: cost} and {sale: cost of what it
+            took}, empty if the rate of a purchase inside is missing
         """
         lines = self.env["investment.ledger"].sudo().search([
             ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids), ("date", "<=", day),
@@ -179,6 +195,7 @@ class InvestmentPositionReport(models.Model):
         # {pool id: {lot id, or None with the average: [cost, cost in dollars]}}
         state = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
         is_zero = company.currency_id.is_zero
+        sold, dollar = {}, self.env["investment.fx.rate"]._get_dollar()
 
         def _take(pool_id, key, cost):
             """Dollars of a part of the cost."""
@@ -204,7 +221,10 @@ class InvestmentPositionReport(models.Model):
             if kind in ("buy", "opening"):
                 rate = rates.get(operation.acquisition_date or operation.trade_date)
                 cost = sum(op_lines.mapped("cost"))
-                _put(op_lines.pool_id.id, operation.lot_ids.id if is_fifo else None, cost, cost / rate if rate else None)
+                dollars = cost / rate if rate else None
+                if is_paid and operation.currency_id == dollar:
+                    dollars = sum(op_lines.mapped("amount_currency"))
+                _put(op_lines.pool_id.id, operation.lot_ids.id if is_fifo else None, cost, dollars)
                 continue
             if kind == "split" or (kind == "transfer" and len(op_lines.pool_id) == 1):
                 continue
@@ -217,6 +237,8 @@ class InvestmentPositionReport(models.Model):
                 cost = -sum(op_lines.filtered(lambda line, pool=pool: line.pool_id == pool and line.quantity < 0).mapped("cost"))
                 dollars, quantity = _take(pool.id, None, cost), sum(items.mapped("quantity"))
                 moved.update({item.lot_id: dollars and dollars * item.quantity / quantity for item in items})
+            if kind == "sell":
+                sold[operation] = None if None in moved.values() else sum(moved.values())
             if kind == "cost_change":
                 methods[instrument] = operation.new_cost_method
                 is_fifo = operation.new_cost_method == "fifo"
@@ -235,7 +257,7 @@ class InvestmentPositionReport(models.Model):
             pool.id: None if any(entry[1] is None for entry in state[pool.id].values())
             else sum(entry[1] for entry in state[pool.id].values())
             for pool in lines.pool_id
-        }
+        }, sold
 
     @api.model
     def _get_first_methods(self, company, instruments):
@@ -506,12 +528,17 @@ class InvestmentPositionReport(models.Model):
             messages.append(_("Without a valid price: %(names)s.", names=_names(no_price)))
         no_rate = {item["price"].currency_id.name for item in data["values"] if item["price"] and not item["price_rate"]}
         if no_rate:
-            messages.append(_("Without a valid official rate: %(names)s.", names=", ".join(sorted(no_rate))))
+            messages.append(_("Without a valid exchange rate: %(names)s.", names=", ".join(sorted(no_rate))))
         if any(not item["display_rate"] for item in data["values"]):
             messages.append(_("There is no valid rate of the dollar for the date."))
         pools = self.env["investment.cost.pool"].sudo().browse([pool for pool, cost in data["costs"].items() if cost is None])
         if pools:
             messages.append(_("Without the dollar of the purchase date: %(names)s.", names=_names(pools.instrument_id)))
+        waiting = self.env["investment.operation"]._get_waiting_for([
+            ("company_id", "in", self.env.companies.ids), ("trade_date", "<=", day)])
+        if waiting:
+            messages.append(_(
+                "There are operations waiting for the close, not included: %(names)s.", names=_names(waiting.instrument_id)))
         return " ".join(messages)
 
     def action_open_operations(self):

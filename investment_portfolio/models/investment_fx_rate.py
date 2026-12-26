@@ -33,6 +33,12 @@ class InvestmentFxRate(models.Model):
         "UNIQUE (company_id, rate_type, date, source)", "There is already a rate of this dollar for the date and the source.")
     _rate_positive = models.Constraint("CHECK (rate > 0)", "The rate must be greater than zero.")
 
+    def _get_waiting_operations(self):
+        return self.env["investment.operation"]._get_waiting_for([
+            ("is_rate_pending", "=", True), ("company_id", "in", self.company_id.ids),
+            ("dollar", "in", list(set(self.mapped("rate_type")))), ("trade_date", "in", list(set(self.mapped("date")))),
+        ])
+
     @api.model
     def _get_dollar(self):
         return self.env.ref("base.USD")

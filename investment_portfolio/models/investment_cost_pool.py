@@ -1,6 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import LockError, UserError
-from odoo.tools import float_compare, float_is_zero, float_round
+from odoo.tools import SQL, float_compare, float_is_zero, float_round
 
 from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
@@ -146,6 +146,12 @@ class InvestmentCostPool(models.Model):
         except LockError as error:
             raise UserError(_("Another operation is using this holding. Try again in a moment.")) from error
         self.invalidate_recordset()
+
+    def _touch(self):
+        """A new version of the row, without changes: a transaction that began
+        before finds it when it locks the pool, and Odoo runs it again."""
+        self.flush_recordset()
+        self.env.cr.execute(SQL("UPDATE investment_cost_pool SET id = id WHERE id IN %s", tuple(self.ids)))
 
     def _round_quantity(self, quantity):
         return float_round(quantity, precision_digits=self.env["decimal.precision"].precision_get(QUANTITY_PRECISION))

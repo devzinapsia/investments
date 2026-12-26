@@ -24,6 +24,28 @@ class InvestmentQuoteMixin(models.AbstractModel):
         if any(quote.date > fields.Date.context_today(quote) for quote in self):
             raise ValidationError(_("The date cannot be in the future."))
 
+    def _get_waiting_operations(self):
+        """Operations that wait for these quotes. Each model has its own."""
+        return self.env["investment.operation"]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        quotes = super().create(vals_list)
+        quotes._get_waiting_operations()._take_close_values()
+        return quotes
+
+    def write(self, vals):
+        operations = self._get_waiting_operations()
+        result = super().write(vals)
+        (operations | self._get_waiting_operations())._take_close_values()
+        return result
+
+    def unlink(self):
+        operations = self._get_waiting_operations()
+        result = super().unlink()
+        operations._take_close_values()
+        return result
+
     def _sort_quotes(self):
         """The most recent first and, on the same date, by source."""
         priority = {source: index for index, source in enumerate(self._source_priority)}

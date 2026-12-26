@@ -162,6 +162,14 @@ class InvestmentInstrument(models.Model):
             ("state", "=", "confirmed"), ("trade_date", "<=", day),
         ], order="trade_date desc", limit=1).trade_date
 
+    def _get_waiting_dollar(self, company):
+        """An operation that waits for its rate also fixes the dollar: it must
+        be confirmed with the one it is waiting for."""
+        return self.env["investment.operation"].sudo().search([
+            ("company_id", "=", company.id), ("instrument_id", "=", self._origin.id), ("state", "=", "waiting"),
+            ("currency_id", "=", self.env["investment.fx.rate"]._get_dollar().id),
+        ], limit=1).dollar
+
     def _get_dollar_type(self, company, day=None):
         """Dollar of the instrument: official, MEP or CCL. Fixed by its first
         operation; ``day`` gives the one it had before a later change."""
@@ -169,6 +177,9 @@ class InvestmentInstrument(models.Model):
         # sudo: called with the instruments already allowed to the user.
         used = self.env["investment.cost.pool"].sudo()._get_used_pool(company, self._origin)
         if not used:
+            waiting = self._get_waiting_dollar(company)
+            if waiting:
+                return waiting
             return self.type_id.allows_dollar and self._get_effective_parameter("dollar", company)[0] or "official"
         change = day and self.env["investment.operation"].sudo().search([
             ("company_id", "=", company.id), ("instrument_id", "=", self._origin.id), ("state", "=", "confirmed"),
@@ -225,6 +236,9 @@ class InvestmentInstrument(models.Model):
             instrument.dollar_source = source if is_own else False
             used = self.env["investment.cost.pool"]._get_used_pool(
                 instrument.company_id or self.env.company, instrument._origin)
+            waiting = not used and instrument._get_waiting_dollar(instrument.company_id or self.env.company)
+            if waiting:
+                instrument.effective_dollar, instrument.dollar_source = waiting, "operations"
             if used:
                 instrument.effective_cost_method = used.cost_method
                 instrument.effective_cost_scope = used.cost_scope
