@@ -21,7 +21,7 @@ PUBLIC_METHODS = {"create", "write", "unlink", "copy_data", "default_get", "exec
                   "action_register_payment", "action_open_documents", "action_open_operations",
                   "action_open_position", "action_download_template", "action_check", "action_import",
                   "action_calculate", "action_reverse", "action_change",
-                  "action_wait", "action_stop_waiting"}
+                  "action_wait", "action_stop_waiting", "action_load"}
 
 
 @tagged("post_install", "-at_install")

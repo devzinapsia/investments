@@ -49,6 +49,8 @@
     <menuitem id="menu_investment_masters" name="Master data" parent="menu_investment_root" sequence="50"/>
     <menuitem id="menu_investment_instruments" name="Instruments" parent="menu_investment_masters" sequence="10"
               action="action_investment_instrument"/>
+    <menuitem id="menu_investment_market_catalog" name="Market catalog" parent="menu_investment_masters" sequence="15"
+              action="action_investment_market_catalog" groups="group_investment_accountant"/>
     <menuitem id="menu_investment_accounts" name="Accounts at institutions" parent="menu_investment_masters" sequence="20"
               action="action_investment_account"/>
 

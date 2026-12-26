@@ -16,11 +16,16 @@ class InvestmentInstrument(models.Model):
     _description = "Investment instrument"
     _inherit = ["investment.record.mixin", "investment.parameter.mixin", "mail.activity.mixin"]
     _order = "ticker, name, id"
-    _rec_names_search = ["name", "ticker", "isin", "listing_ids.code"]
+    _rec_names_search = ["name", "ticker", "isin", "listing_ids.code", "fund_manager"]
 
     name = fields.Char(required=True, tracking=True)
     ticker = fields.Char(copy=False, tracking=True)
     isin = fields.Char(string="ISIN", copy=False, tracking=True)
+    fund_manager = fields.Char(
+        index=True, tracking=True, help="Company that manages the mutual fund, usually of a bank or broker.")
+    fund_depositary = fields.Char(string="Depositary", tracking=True, help="Bank that holds the assets of the mutual fund.")
+    cafci_code = fields.Char(string="CAFCI code", copy=False, tracking=True, help="Code of the class of the mutual fund.")
+    type_behavior = fields.Selection(related="type_id.behavior", string="Type behavior")
     active = fields.Boolean(default=True, tracking=True)
     type_id = fields.Many2one(
         "investment.instrument.type", string="Instrument type", required=True, index=True,
@@ -93,6 +98,10 @@ class InvestmentInstrument(models.Model):
     _ticker_uniq = models.UniqueIndex(
         "(type_id, ticker, COALESCE(company_id, 0)) WHERE ticker IS NOT NULL",
         "There is already an instrument of this type with the same ticker.",
+    )
+    _cafci_code_uniq = models.UniqueIndex(
+        "(cafci_code, COALESCE(company_id, 0)) WHERE cafci_code IS NOT NULL",
+        "There is already an instrument with the same CAFCI code.",
     )
     _price_base_positive = models.Constraint("CHECK (price_base > 0)", "The price base must be greater than zero.")
 

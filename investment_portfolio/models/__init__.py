@@ -5,6 +5,7 @@ from . import investment_parameter_mixin
 from . import investment_instrument_type
 from . import investment_instrument
 from . import investment_instrument_listing
+from . import investment_market_catalog
 from . import investment_account
 from . import investment_settings
 from . import investment_cost_pool
