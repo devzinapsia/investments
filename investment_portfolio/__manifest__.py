@@ -1,6 +1,6 @@
 {
     "name": "Inversiones financieras",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "category": "Accounting/Accounting",
     "summary": "Compras, ventas y transferencias de acciones y CEDEARs, con su costo y resultado, en bancos y ALyCs",
     "author": "Zinapsia",
@@ -15,6 +15,8 @@
         "data/decimal_precision_data.xml",
         "data/investment_instrument_type_data.xml",
         "views/investment_position_views.xml",
+        "views/investment_price_views.xml",
+        "views/investment_fx_rate_views.xml",
         "views/investment_instrument_type_views.xml",
         "views/investment_instrument_views.xml",
         "views/investment_account_views.xml",

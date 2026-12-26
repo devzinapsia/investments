@@ -11,6 +11,7 @@ PARAMETER_FIELDS = {
     "cost_scope": "investment_cost_scope",
     "profile_id": "investment_profile_id",
     "product_id": None,
+    "price_max_age": "investment_price_max_age",
 }
 
 
@@ -47,6 +48,10 @@ class InvestmentParameterMixin(models.AbstractModel):
         help="Service of the asset bills. Its expense account is the account of the investment. "
              "Leave it empty to inherit the value.",
     )
+    price_max_age = fields.Integer(
+        string="Maximum age of the prices", company_dependent=True, copy=False,
+        help="Days a price can be used after its date. Leave it at zero to inherit the value.",
+    )
     can_edit_parameters = fields.Boolean(string="Can edit parameters", compute="_compute_can_edit_parameters")
 
     def _get_parameter_company(self):
@@ -75,6 +80,11 @@ class InvestmentParameterMixin(models.AbstractModel):
             if record.product_id:
                 record.product_id._get_investment_account(self.env.company)
 
+    @api.constrains("price_max_age")
+    def _check_price_max_age(self):
+        if any(record.price_max_age < 0 for record in self):
+            raise ValidationError(_("The maximum age of the prices cannot be negative."))
+
     def _check_parameter_access(self):
         if not self.env.su and not self.env.user.has_group("investment_portfolio.group_investment_admin"):
             raise AccessError(_("Only investment administrators can change the parameters."))
@@ -99,6 +109,8 @@ class InvestmentParameterMixin(models.AbstractModel):
             if field.type == "many2one":
                 # sudo: only the name, for the chatter of this record.
                 labels[name] = value.sudo().display_name if value else _("Inherited")
+            elif field.type == "integer":
+                labels[name] = str(value) if value else _("Inherited")
             else:
                 labels[name] = dict(field._description_selection(self.env))[value] if value else _("Inherited")
         return labels

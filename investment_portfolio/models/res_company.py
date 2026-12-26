@@ -22,6 +22,34 @@ class ResCompany(models.Model):
         [("auto", "Automatic"), ("draft", "Draft")],
         string="Investment operations posting", required=True, default="auto", tracking=True,
     )
+    investment_price_max_age = fields.Integer(
+        string="Investment price maximum age", required=True, default=5, tracking=True)
+    # Listings of one bond: the MEP and CCL dollars are the price in company
+    # currency over the price in dollars.
+    investment_local_listing_id = fields.Many2one(
+        "investment.instrument.listing", string="Reference listing in company currency", ondelete="restrict", tracking=True)
+    investment_mep_listing_id = fields.Many2one(
+        "investment.instrument.listing", string="Reference MEP listing", ondelete="restrict", tracking=True)
+    investment_ccl_listing_id = fields.Many2one(
+        "investment.instrument.listing", string="Reference CCL listing", ondelete="restrict", tracking=True)
+
+    _investment_price_max_age_positive = models.Constraint(
+        "CHECK (investment_price_max_age > 0)", "The maximum age of the prices must be at least one day.")
+
+    @api.constrains(
+        "currency_id", "investment_local_listing_id", "investment_mep_listing_id", "investment_ccl_listing_id")
+    def _check_investment_reference_listings(self):
+        dollar = self.env["investment.fx.rate"]._get_dollar()
+        for company in self.sudo():
+            local = company.investment_local_listing_id
+            others = company.investment_mep_listing_id | company.investment_ccl_listing_id
+            if (local | others).company_id - company:
+                raise ValidationError(_("A reference listing belongs to another company."))
+            if local and local.currency_id != company.currency_id or others.currency_id - dollar:
+                raise ValidationError(_(
+                    "The reference listings must be one in the currency of the company and the others in dollars."))
+            if len((local | others).instrument_id) > 1:
+                raise ValidationError(_("The reference listings must be of the same instrument."))
 
     @api.constrains("investment_profile_id")
     def _check_investment_profile_company(self):

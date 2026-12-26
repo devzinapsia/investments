@@ -42,6 +42,7 @@
                                    options="{'no_create': True}"/>
                             <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                    options="{'no_create': True}"/>
+                            <field name="price_max_age" readonly="not can_edit_parameters"/>
                         </group>
                     </group>
                     <div class="text-muted">

@@ -44,6 +44,29 @@
                             </div>
                         </setting>
                     </block>
+                    <block title="Prices" name="prices">
+                        <setting id="investment_price_max_age" string="Maximum age of the prices"
+                                 help="Days a price or a dollar rate can be used after its date. An older one is never used.">
+                            <field name="price_max_age"/>
+                        </setting>
+                        <setting id="investment_reference" string="Reference bond for MEP and CCL"
+                                 help="Listings of one bond, e.g. AL30, AL30D and AL30C, to calculate the dollars from their prices.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="local_listing_id" class="col-lg-5"/>
+                                    <field name="local_listing_id" options="{'no_create': True}"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="mep_listing_id" class="col-lg-5"/>
+                                    <field name="mep_listing_id" options="{'no_create': True}"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="ccl_listing_id" class="col-lg-5"/>
+                                    <field name="ccl_listing_id" options="{'no_create': True}"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
                 </app>
             </form>
         </field>

@@ -9,7 +9,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from ..models import investment_opening_import as importer
+from ..models import investment_import_mixin as importer
 from .common import InvestmentCommon
 
 
@@ -290,7 +290,7 @@ class TestOpeningImport(InvestmentCommon):
             self._wizard(output.getvalue()).action_check()
         with self.assertRaisesRegex(UserError, "no rows"):
             self._wizard(self._xlsx([])).action_check()
-        self.patch(importer, "MAX_ROWS", 2)
+        self.patch(type(self.env["investment.opening.import"]), "_max_rows", 2)
         self._wizard([self._row("%s" % index) for index in range(2)]).action_check()
         with self.assertRaisesRegex(UserError, "too many"):
             self._wizard([self._row("%s" % index) for index in range(3)]).action_check()

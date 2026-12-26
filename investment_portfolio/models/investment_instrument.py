@@ -65,6 +65,19 @@ class InvestmentInstrument(models.Model):
     product_source = fields.Selection(
         PARAMETER_SOURCES, string="Asset product source", compute="_compute_effective_parameters",
     )
+    effective_price_max_age = fields.Integer(
+        string="Effective maximum age of the prices", compute="_compute_effective_parameters",
+    )
+    price_max_age_source = fields.Selection(
+        PARAMETER_SOURCES, string="Maximum age source", compute="_compute_effective_parameters",
+    )
+    valuation_listing_id = fields.Many2one(
+        "investment.instrument.listing", string="Valuation listing", ondelete="restrict", copy=False, tracking=True,
+        domain="[('instrument_id', '=', id)]",
+        help="Listing whose price values the holdings. If empty: the one in the currency of the company or, without "
+             "it, the one in the main currency.",
+    )
+    current_price_id = fields.Many2one("investment.price", string="Current price", compute="_compute_current_price")
 
     _ticker_uniq = models.UniqueIndex(
         "(type_id, ticker, COALESCE(company_id, 0)) WHERE ticker IS NOT NULL",
@@ -107,6 +120,36 @@ class InvestmentInstrument(models.Model):
             else:
                 instrument.display_name = instrument.name or instrument.ticker
 
+    @api.constrains("valuation_listing_id")
+    def _check_valuation_listing(self):
+        if any(item.valuation_listing_id and item.valuation_listing_id.instrument_id != item for item in self):
+            raise ValidationError(_("The valuation listing belongs to another instrument."))
+
+    @api.depends("valuation_listing_id", "listing_ids", "currency_id", "type_id", "price_max_age")
+    @api.depends_context("company")
+    def _compute_current_price(self):
+        for company, instruments in self._origin.grouped(lambda item: item.company_id or self.env.company).items():
+            prices = self.env["investment.price"]._get_prices(company, instruments, fields.Date.context_today(self))
+            found = {instrument.id: price.id for instrument, price in prices.items()}
+            for instrument in self.filtered(lambda item, ids=instruments.ids: item._origin.id in ids):
+                instrument.current_price_id = found.get(instrument._origin.id, False)
+        self.filtered(lambda item: not item._origin).current_price_id = False
+
+    def _get_valuation_listing(self, company):
+        """Listing whose price values the instrument. It never depends on
+        which prices are loaded: another one is not used silently."""
+        self.ensure_one()
+        listings = self.listing_ids.sorted(lambda item: (item.code, item.id))
+        return (
+            self.valuation_listing_id
+            or listings.filtered(lambda item: item.currency_id == company.currency_id)[:1]
+            or listings.filtered(lambda item: item.currency_id == self.currency_id)[:1]
+        )
+
+    def _get_first_price_date(self, company, day):
+        """First date whose prices are valid on ``day``, if there is a limit."""
+        return False
+
     def _is_fixed_change_allowed(self, new_id):
         # An instrument can be shared later. The opposite would take it away
         # from the other companies.
@@ -148,6 +191,8 @@ class InvestmentInstrument(models.Model):
                 instrument._get_effective_parameter("profile_id"))
             instrument.effective_product_id, instrument.product_source = (
                 instrument._get_effective_parameter("product_id"))
+            instrument.effective_price_max_age, instrument.price_max_age_source = (
+                instrument._get_effective_parameter("price_max_age"))
             used = self.env["investment.cost.pool"]._get_used_pool(
                 instrument.company_id or self.env.company, instrument._origin)
             if used:
@@ -165,9 +210,16 @@ class InvestmentInstrument(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._normalize_vals(vals)
-        return super().create(vals_list)
+        instruments = super().create(vals_list)
+        # Prices belong to a listing: at least the one of the ticker.
+        self.env["investment.instrument.listing"].create([{
+            "instrument_id": instrument.id, "code": instrument.ticker, "currency_id": instrument.currency_id.id,
+        } for instrument in instruments if instrument.ticker and not instrument.listing_ids])
+        return instruments
 
     def write(self, vals):
         vals = dict(vals)
         self._normalize_vals(vals)
+        if "price_base" in vals:
+            self.filtered(lambda item: item.price_base != vals["price_base"]).listing_ids._check_no_prices()
         return super().write(vals)

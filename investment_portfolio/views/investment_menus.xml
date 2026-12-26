@@ -21,6 +21,18 @@
     <menuitem id="menu_investment_opening_import" name="Import opening balances" parent="menu_investment_operations"
               sequence="50" action="action_investment_opening_import" groups="group_investment_accountant"/>
 
+    <menuitem id="menu_investment_prices" name="Prices" parent="menu_investment_root" sequence="30"/>
+    <menuitem id="menu_investment_price_list" name="Prices of the instruments" parent="menu_investment_prices" sequence="10"
+              action="action_investment_price"/>
+    <menuitem id="menu_investment_price_import" name="Import prices" parent="menu_investment_prices" sequence="20"
+              action="action_investment_price_import" groups="group_investment_operator"/>
+    <menuitem id="menu_investment_fx_rate" name="MEP and CCL dollars" parent="menu_investment_prices" sequence="30"
+              action="action_investment_fx_rate"/>
+    <menuitem id="menu_investment_fx_rate_import" name="Import dollars" parent="menu_investment_prices" sequence="40"
+              action="action_investment_fx_rate_import" groups="group_investment_operator"/>
+    <menuitem id="menu_investment_fx_rate_calculate" name="Calculate dollars" parent="menu_investment_prices" sequence="50"
+              action="action_investment_fx_rate_calculate" groups="group_investment_operator"/>
+
     <menuitem id="menu_investment_masters" name="Master data" parent="menu_investment_root" sequence="50"/>
     <menuitem id="menu_investment_instruments" name="Instruments" parent="menu_investment_masters" sequence="10"
               action="action_investment_instrument"/>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_fx_rate_view_list" model="ir.ui.view">
+        <field name="name">investment.fx.rate.list</field>
+        <field name="model">investment.fx.rate</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="date"/>
+                <field name="rate_type"/>
+                <field name="rate"/>
+                <field name="source" readonly="1"/>
+                <field name="local_price" optional="hide"/>
+                <field name="dollar_price" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide" readonly="id"/>
+                <field name="create_uid" string="Loaded by" optional="hide"/>
+                <field name="write_date" string="Last change" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="investment_fx_rate_view_graph" model="ir.ui.view">
+        <field name="name">investment.fx.rate.graph</field>
+        <field name="model">investment.fx.rate</field>
+        <field name="arch" type="xml">
+            <graph type="line" string="MEP and CCL dollars">
+                <field name="date" interval="day"/>
+                <field name="rate_type"/>
+                <field name="rate" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="investment_fx_rate_view_search" model="ir.ui.view">
+        <field name="name">investment.fx.rate.search</field>
+        <field name="model">investment.fx.rate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="rate_type"/>
+                <filter string="MEP dollar" name="mep" domain="[('rate_type', '=', 'mep')]"/>
+                <filter string="CCL dollar" name="ccl" domain="[('rate_type', '=', 'ccl')]"/>
+                <separator/>
+                <filter string="Date" name="date" date="date"/>
+                <group>
+                    <filter string="Dollar" name="group_type" context="{'group_by': 'rate_type'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date'}"/>
+                    <filter string="Source" name="group_source" context="{'group_by': 'source'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_investment_fx_rate" model="ir.actions.act_window">
+        <field name="name">MEP and CCL dollars</field>
+        <field name="res_model">investment.fx.rate</field>
+        <field name="view_mode">list,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Load the first rate</p>
+            <p>They are only used to show the investments: the invoices keep the official rate of Odoo.</p>
+        </field>
+    </record>
+
+    <record id="investment_fx_rate_calculate_view_form" model="ir.ui.view">
+        <field name="name">investment.fx.rate.calculate.form</field>
+        <field name="model">investment.fx.rate.calculate</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    The prices of the reference bond on this date must be loaded. The bond is chosen in the settings.
+                </p>
+                <group>
+                    <field name="date" options="{'max_date': 'today'}"/>
+                </group>
+                <footer>
+                    <button name="action_calculate" type="object" string="Calculate" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_investment_fx_rate_calculate" model="ir.actions.act_window">
+        <field name="name">Calculate dollars</field>
+        <field name="res_model">investment.fx.rate.calculate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="investment_fx_rate_import_view_form" model="ir.ui.view">
+        <field name="name">investment.fx.rate.import.form</field>
+        <field name="model">investment.fx.rate.import</field>
+        <field name="arch" type="xml">
+            <form string="Import dollars">
+                <sheet>
+                    <field name="is_checked" invisible="1"/>
+                    <field name="filename" invisible="1"/>
+                    <p class="text-muted">
+                        Download the template, fill it in and check the file. Either all the rows are imported or none.
+                    </p>
+                    <group>
+                        <field name="file" filename="filename" options="{'accepted_file_extensions': '.xlsx'}"/>
+                    </group>
+                    <div class="alert alert-danger" role="alert" invisible="not is_checked or not error_count">
+                        There are errors in some rows. Correct the file and check it again. Rows with errors:
+                        <field name="error_count" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="not is_checked or error_count">
+                        <div>The file is ready to import.</div>
+                        <div>Rows: <field name="row_count" class="oe_inline"/></div>
+                    </div>
+                    <field name="line_ids" invisible="not is_checked" readonly="1">
+                        <list create="0" edit="0" delete="0" decoration-danger="error" limit="40">
+                            <field name="row"/>
+                            <field name="error" column_invisible="not parent.error_count" width="900px"/>
+                            <field name="date" column_invisible="parent.error_count"/>
+                            <field name="rate_type" column_invisible="parent.error_count"/>
+                            <field name="rate" column_invisible="parent.error_count"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"
+                            invisible="not is_checked or error_count"/>
+                    <button name="action_check" type="object" string="Check file" class="btn-primary"
+                            invisible="is_checked and not error_count"/>
+                    <button name="action_download_template" type="object" string="Download template"
+                            class="btn-secondary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_investment_fx_rate_import" model="ir.actions.act_window">
+        <field name="name">Import dollars</field>
+        <field name="res_model">investment.fx.rate.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+</odoo>

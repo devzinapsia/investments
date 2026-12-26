@@ -83,7 +83,7 @@ class TestMasters(InvestmentCommon):
 
     def test_instrument_listings(self):
         self.instrument.listing_ids = [
-            Command.create({"code": "shrd", "currency_id": self.company_a.currency_id.id}),
+            # The one of the ticker already exists.
             Command.create({"code": "SHRDD", "currency_id": self.foreign.id}),
             Command.create({"code": "SHRDC", "currency_id": self.foreign.id}),
         ]

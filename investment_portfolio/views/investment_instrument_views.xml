@@ -24,6 +24,9 @@
             <form>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
+                        <button name="%(action_investment_price)d" type="action" string="Prices"
+                                class="oe_stat_button" icon="fa-line-chart" invisible="not id"
+                                context="{'search_default_instrument_id': id}"/>
                         <button name="%(action_investment_position)d" type="action" string="Position"
                                 class="oe_stat_button" icon="fa-pie-chart" invisible="not id"
                                 context="{'search_default_instrument_id': id}"/>
@@ -50,6 +53,10 @@
                     </group>
                     <notebook>
                         <page string="Listings" name="listings">
+                            <group>
+                                <field name="valuation_listing_id" options="{'no_create': True}"
+                                       placeholder="Automatic"/>
+                            </group>
                             <field name="listing_ids">
                                 <list editable="bottom">
                                     <field name="code"/>
@@ -66,6 +73,7 @@
                                    options="{'no_create': True}"/>
                             <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                            options="{'no_create': True}"/>
+                                    <field name="price_max_age" readonly="not can_edit_parameters"/>
                                 </group>
                                 <group string="Values in use">
                                     <label for="effective_cost_method" string="Cost method"/>
@@ -87,6 +95,13 @@
                                         <field name="effective_product_id" class="oe_inline"/>
                                         <span class="text-muted" invisible="not product_source">
                                             (<field name="product_source" class="oe_inline"/>)
+                                        </span>
+                                    </div>
+                                    <label for="effective_price_max_age" string="Maximum age of the prices"/>
+                                    <div>
+                                        <field name="effective_price_max_age" class="oe_inline"/>
+                                        <span class="text-muted" invisible="not price_max_age_source">
+                                            (<field name="price_max_age_source" class="oe_inline"/>)
                                         </span>
                                     </div>
                                     <label for="effective_profile_id" string="Accounting profile"/>

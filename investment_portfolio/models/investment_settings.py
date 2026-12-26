@@ -9,6 +9,10 @@ COMPANY_FIELDS = {
     "cost_scope": "investment_cost_scope",
     "profile_id": "investment_profile_id",
     "posting_mode": "investment_posting_mode",
+    "price_max_age": "investment_price_max_age",
+    "local_listing_id": "investment_local_listing_id",
+    "mep_listing_id": "investment_mep_listing_id",
+    "ccl_listing_id": "investment_ccl_listing_id",
 }
 
 
@@ -33,6 +37,12 @@ class InvestmentSettings(models.TransientModel):
     posting_mode = fields.Selection(
         [("auto", "Automatic"), ("draft", "Draft")], string="Operations posting", required=True,
     )
+
+    price_max_age = fields.Integer(string="Maximum age of the prices", required=True)
+    local_listing_id = fields.Many2one(
+        "investment.instrument.listing", string="Listing in company currency", ondelete="cascade")
+    mep_listing_id = fields.Many2one("investment.instrument.listing", string="MEP listing", ondelete="cascade")
+    ccl_listing_id = fields.Many2one("investment.instrument.listing", string="CCL listing", ondelete="cascade")
 
     is_transfer_account_missing = fields.Boolean(
         string="Transfer account missing", compute="_compute_transfer_setup")

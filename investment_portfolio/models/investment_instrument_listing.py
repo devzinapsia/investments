@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class InvestmentInstrumentListing(models.Model):
@@ -35,4 +36,18 @@ class InvestmentInstrumentListing(models.Model):
     def write(self, vals):
         vals = dict(vals)
         self._normalize_vals(vals)
+        if any(listing.currency_id.id != vals.get("currency_id", listing.currency_id.id) for listing in self):
+            self._check_no_prices()
         return super().write(vals)
+
+    def _check_no_prices(self):
+        """The prices are in the currency of the listing and for the price base
+        of the instrument: changing them would rewrite the history."""
+        # sudo: the prices may belong to a company the user cannot read.
+        price = self.env["investment.price"].sudo().search([("listing_id", "in", self.ids)], limit=1)
+        if price:
+            raise UserError(_(
+                "%(listing)s already has prices: its currency and its price base cannot be changed. "
+                "Delete the prices or create another listing.",
+                listing=price.listing_id.code,
+            ))

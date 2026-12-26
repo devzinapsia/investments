@@ -132,5 +132,46 @@
         <field name="model_id" ref="model_investment_opening_import_line"/>
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
+    <record id="investment_price_company_rule" model="ir.rule">
+        <field name="name">Investment price: multi-company</field>
+        <field name="model_id" ref="model_investment_price"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_fx_rate_company_rule" model="ir.rule">
+        <field name="name">Investment dollar rate: multi-company</field>
+        <field name="model_id" ref="model_investment_fx_rate"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_price_import_own_rule" model="ir.rule">
+        <field name="name">investment.price.import: own records</field>
+        <field name="model_id" ref="model_investment_price_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="investment_price_import_line_own_rule" model="ir.rule">
+        <field name="name">investment.price.import.line: own records</field>
+        <field name="model_id" ref="model_investment_price_import_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="investment_fx_rate_import_own_rule" model="ir.rule">
+        <field name="name">investment.fx.rate.import: own records</field>
+        <field name="model_id" ref="model_investment_fx_rate_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="investment_fx_rate_import_line_own_rule" model="ir.rule">
+        <field name="name">investment.fx.rate.import.line: own records</field>
+        <field name="model_id" ref="model_investment_fx_rate_import_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="investment_fx_rate_calculate_own_rule" model="ir.rule">
+        <field name="name">investment.fx.rate.calculate: own records</field>
+        <field name="model_id" ref="model_investment_fx_rate_calculate"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 
 </odoo>

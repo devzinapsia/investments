@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:53+0000\n"
-"PO-Revision-Date: 2026-12-25 22:53+0000\n"
+"POT-Creation-Date: 2026-12-25 23:48+0000\n"
+"PO-Revision-Date: 2026-12-25 23:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -44,45 +44,51 @@ msgstr "%(column)s no puede ser posterior a la fecha de corte."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s has a formula. Paste its value."
 msgstr "%(column)s tiene una fórmula. Pegue su valor."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s has an error."
 msgstr "%(column)s tiene un error."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s is missing or is not a text."
 msgstr "%(column)s falta o no es un texto."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s must be a cell with date format."
 msgstr "%(column)s debe ser una celda con formato de fecha."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s must be a number."
 msgstr "%(column)s debe ser un número."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s must be greater than zero and less than %(limit)s."
 msgstr "%(column)s debe ser mayor que cero y menor que %(limit)s."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "%(column)s: %(value)s does not exist in this company, or is archived."
 msgstr "%(column)s: %(value)s no existe en esta compañía o está archivado."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
+msgid "%(column)s: %(value)s matches several records."
+msgstr "%(column)s: %(value)s coincide con varios registros."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -170,6 +176,14 @@ msgstr "%(isin)s no es un ISIN válido: dos letras, nueve letras o dígitos y un
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_instrument_listing.py:0
+msgid ""
+"%(listing)s already has prices: its currency and its price base cannot be "
+"changed. Delete the prices or create another listing."
+msgstr "%(listing)s ya tiene precios: no se puede cambiar su moneda ni su base de precio. Borre los precios o cree otra especie."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid "%(operation)s has nothing to pay."
 msgstr "%(operation)s no tiene nada para pagar."
@@ -202,6 +216,24 @@ msgstr "%(record)s pertenece a %(company)s. Cambie a esa compañía para modific
 #: code:addons/investment_portfolio/models/investment_instrument_type.py:0
 msgid "%s (copy)"
 msgstr "%s (copia)"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid "A price already imported for the same date is updated."
+msgstr "Un precio ya importado para la misma fecha se actualiza."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "A rate already imported for the same date is updated."
+msgstr "Una cotización ya importada para la misma fecha se actualiza."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid "A reference listing belongs to another company."
+msgstr "Una especie de referencia pertenece a otra compañía."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -497,6 +529,7 @@ msgstr "Auditoría"
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_settings__posting_mode__auto
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__res_company__investment_posting_mode__auto
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Automatic"
 msgstr "Automática"
 
@@ -538,9 +571,43 @@ msgid "Broker reference"
 msgstr "Boleto"
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__rate_type__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate_import_line__rate_type__ccl
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+msgid "CCL dollar"
+msgstr "Dólar CCL"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__ccl_listing_id
+msgid "CCL listing"
+msgstr "Especie CCL"
+
+#. module: investment_portfolio
 #: model:investment.instrument.type,name:investment_portfolio.instrument_type_cedear
 msgid "CEDEAR"
 msgstr "CEDEAR"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_calculate_view_form
+msgid "Calculate"
+msgstr "Calcular"
+
+#. module: investment_portfolio
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_fx_rate_calculate
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_fx_rate_calculate
+msgid "Calculate dollars"
+msgstr "Calcular dólares"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__source__calculated
+msgid "Calculated"
+msgstr "Calculada"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "Calculated dollars"
+msgstr "Dólares calculados"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -621,12 +688,17 @@ msgid "Charges purchase journal"
 msgstr "Diario de compras de cargos"
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Check file"
 msgstr "Revisar archivo"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__is_checked
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__is_checked
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__is_checked
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__is_checked
 msgid "Checked"
 msgstr "Revisado"
 
@@ -646,9 +718,15 @@ msgstr "Elija para el cargo %(charge)s uno de los productos del perfil contable.
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "Choose the file to import."
 msgstr "Elija el archivo a importar."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "Choose the reference listings in the investment settings."
+msgstr "Elija las especies de referencia en los ajustes de inversiones."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -684,6 +762,9 @@ msgstr "Compañías"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__company_id
@@ -693,6 +774,8 @@ msgstr "Compañías"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__company_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_search
@@ -703,6 +786,8 @@ msgstr "Compañía"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__company_currency_id
@@ -710,6 +795,7 @@ msgstr "Compañía"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__company_currency_id
 msgid "Company currency"
 msgstr "Moneda de la compañía"
 
@@ -723,6 +809,7 @@ msgstr "Moneda de la compañía por unidad de la moneda de la operación. Se pro
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__company
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__company
 msgid "Company settings"
@@ -845,6 +932,10 @@ msgstr "Cree el primer instrumento"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__create_uid
@@ -856,6 +947,9 @@ msgstr "Cree el primer instrumento"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__create_uid
 msgid "Created by"
 msgstr "Creado por"
@@ -865,6 +959,10 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__create_date
@@ -876,6 +974,9 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__create_date
 msgid "Created on"
 msgstr "Creado el"
@@ -883,11 +984,14 @@ msgstr "Creado el"
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_price.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__currency_id
 msgid "Currency"
 msgstr "Moneda"
 
@@ -899,9 +1003,22 @@ msgid ""
 msgstr "Moneda en que se compró la tenencia. Vacía si mezcla varias, hasta que se venda por completo."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid ""
+"Currency: optional. Only needed if two instruments have the same listing "
+"code."
+msgstr "Moneda: opcional. Solo hace falta si dos instrumentos tienen el mismo código de especie."
+
+#. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_position_today
 msgid "Current position"
 msgstr "Posición actual"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__current_price_id
+msgid "Current price"
+msgstr "Precio actual"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__date
@@ -909,8 +1026,25 @@ msgid "Cut-off date"
 msgstr "Fecha de corte"
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
+msgid "Data"
+msgstr "Datos"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: code:addons/investment_portfolio/models/investment_price.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_quote_mixin__date
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
 msgid "Date"
 msgstr "Fecha"
 
@@ -927,6 +1061,22 @@ msgid ""
 "Date of the lot, which sets the order of FIFO. The operation and its entry "
 "keep the trade date."
 msgstr "Fecha del lote, que define el orden del FIFO. La operación y su asiento conservan la fecha de concertación."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument__price_max_age
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_type__price_max_age
+#: model:ir.model.fields,help:investment_portfolio.field_investment_parameter_mixin__price_max_age
+msgid ""
+"Days a price can be used after its date. Leave it at zero to inherit the "
+"value."
+msgstr "Días en que se puede usar un precio después de su fecha. Déjelo en cero para heredar el valor."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"Days a price or a dollar rate can be used after its date. An older one is "
+"never used."
+msgstr "Días en que se puede usar un precio o una cotización del dólar después de su fecha. Uno más viejo nunca se usa."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__profile_id
@@ -955,8 +1105,11 @@ msgid "Destination account"
 msgstr "Cuenta de destino"
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_calculate_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_date_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Discard"
 msgstr "Descartar"
 
@@ -968,6 +1121,11 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__display_name
@@ -981,6 +1139,10 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_quote_mixin__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_record_mixin__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__display_name
@@ -1011,7 +1173,24 @@ msgid "Documents of %(operation)s"
 msgstr "Documentos de %(operation)s"
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__rate_type
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__rate_type
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+msgid "Dollar"
+msgstr "Dólar"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "Dollar: MEP or CCL. The official one is loaded in Accounting."
+msgstr "Dólar: MEP o CCL. El oficial se carga en Contabilidad."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Download template"
 msgstr "Descargar plantilla"
 
@@ -1021,6 +1200,14 @@ msgid ""
 "Download the template, fill in one row for each purchase still held, and check the file.\n"
 "                        Either all the rows are imported or none."
 msgstr "Descargue la plantilla, complete una fila por cada compra que sigue en cartera y revise el archivo. Se importan todas las filas o ninguna."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
+msgid ""
+"Download the template, fill it in and check the file. Either all the rows "
+"are imported or none."
+msgstr "Descargue la plantilla, complétela y revise el archivo. Se importan todas las filas o ninguna."
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__state__draft
@@ -1057,6 +1244,11 @@ msgid "Effective cost scope"
 msgstr "Alcance del costo vigente"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__effective_price_max_age
+msgid "Effective maximum age of the prices"
+msgstr "Antigüedad máxima vigente de los precios"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_ledger__currency_id
 #: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__currency_id
 msgid "Empty if the cost mixes several currencies."
@@ -1076,7 +1268,9 @@ msgid ""
 msgstr "Cargue el tipo de cambio de la compra: nunca se completa con el actual."
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__error
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__error
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__error
 msgid "Error"
 msgstr "Error"
 
@@ -1156,12 +1350,18 @@ msgid "Fair value"
 msgstr "Valor razonable"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__file
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__file
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__file
 msgid "File"
 msgstr "Archivo"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__filename
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__filename
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__filename
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__filename
 msgid "File name"
 msgstr "Nombre del archivo"
 
@@ -1178,6 +1378,7 @@ msgstr "Diario de compras fiscal, para las facturas de comisiones, derechos e IV
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__operations
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__operations
 msgid "Fixed by the first operation"
@@ -1296,6 +1497,11 @@ msgstr "Cómo se miden las tenencias. A valor razonable, los cargos de la compra
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__id
@@ -1309,6 +1515,10 @@ msgstr "Cómo se miden las tenencias. A valor razonable, los cargos de la compra
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_quote_mixin__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_record_mixin__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__id
@@ -1382,10 +1592,23 @@ msgid "If empty, the interest income account is used."
 msgstr "Si está vacía, se usa la cuenta de intereses ganados."
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__import_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__import_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__import_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Import"
 msgstr "Importar"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_fx_rate_import
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_fx_rate_import
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+msgid "Import dollars"
+msgstr "Importar dólares"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -1398,9 +1621,30 @@ msgstr "Importar carga inicial"
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_price_import
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_price_import
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
+msgid "Import prices"
+msgstr "Importar precios"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "Imported dollars"
+msgstr "Dólares importados"
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid "Imported opening balances"
 msgstr "Cargas iniciales importadas"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid "Imported prices"
+msgstr "Precios importados"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__is_foreign
@@ -1444,13 +1688,14 @@ msgstr "Entidad"
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "Instructions"
 msgstr "Instrucciones"
 
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_price.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__instrument_id
@@ -1458,13 +1703,16 @@ msgstr "Instrucciones"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__instrument_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__instrument_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__instrument_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__instrument
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__instrument
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
 msgid "Instrument"
 msgstr "Instrumento"
 
@@ -1481,6 +1729,7 @@ msgstr "Instrumento (ticker o ISIN)"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__type_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__type
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__type
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
@@ -1552,6 +1801,26 @@ msgstr "Alcance del costo de inversiones"
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_move__investment_role
 msgid "Investment document"
 msgstr "Documento de inversión"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_fx_rate
+msgid "Investment dollar rate"
+msgstr "Cotización del dólar para inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_fx_rate_calculate
+msgid "Investment dollar rate calculation"
+msgstr "Cálculo del dólar para inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_fx_rate_import
+msgid "Investment dollar rate import"
+msgstr "Importación de dólares para inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_fx_rate_import_line
+msgid "Investment dollar rate import line"
+msgstr "Línea de importación de dólares para inversiones"
 
 #. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_instrument
@@ -1633,6 +1902,37 @@ msgid "Investment position at a date"
 msgstr "Posición de inversiones a una fecha"
 
 #. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_price
+msgid "Investment price"
+msgstr "Precio de inversión"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_price_import
+msgid "Investment price import"
+msgstr "Importación de precios de inversión"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_price_import_line
+msgid "Investment price import line"
+msgstr "Línea de importación de precios de inversión"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_price_max_age
+msgid "Investment price maximum age"
+msgstr "Antigüedad máxima de los precios de inversión"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid "Investment prices"
+msgstr "Precios de inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_quote_mixin
+msgid "Investment quote"
+msgstr "Cotización de inversión"
+
+#. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_record_mixin
 msgid "Investment record protections"
 msgstr "Protecciones de registros de inversión"
@@ -1641,6 +1941,11 @@ msgstr "Protecciones de registros de inversión"
 #: model:ir.model,name:investment_portfolio.model_investment_settings
 msgid "Investment settings"
 msgstr "Ajustes de inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_import_mixin
+msgid "Investment spreadsheet import"
+msgstr "Importación de inversiones por Excel"
 
 #. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_root
@@ -1722,6 +2027,10 @@ msgstr "Diarios y cuentas que se usan cuando el instrumento y su tipo no tienen 
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__write_uid
@@ -1733,6 +2042,9 @@ msgstr "Diarios y cuentas que se usan cuando el instrumento y su tipo no tienen 
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
@@ -1742,6 +2054,10 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account_journal__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__write_date
@@ -1753,9 +2069,18 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_list
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_list
+msgid "Last change"
+msgstr "Último cambio"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__last_operation_id
@@ -1775,26 +2100,69 @@ msgstr "Déjelo vacío para heredar el valor."
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_instrument__company_id
 #: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_listing__company_id
+#: model:ir.model.fields,help:investment_portfolio.field_investment_price__company_id
 msgid ""
 "Leave it empty to share the instrument between companies. Once created, it "
 "can only be cleared."
 msgstr "Déjelo vacío para compartir el instrumento entre compañías. Una vez creado, solo se puede vaciar."
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__line_ids
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__line_ids
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__line_ids
 msgid "Lines"
 msgstr "Líneas"
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__listing_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__listing_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__listing_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
 msgid "Listing"
 msgstr "Especie"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__local_listing_id
+msgid "Listing in company currency"
+msgstr "Especie en moneda de la compañía"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument__valuation_listing_id
+msgid ""
+"Listing whose price values the holdings. If empty: the one in the currency "
+"of the company or, without it, the one in the main currency."
+msgstr "Especie cuyo precio valúa las tenencias. Si está vacía: la que cotiza en la moneda de la compañía o, si no hay, la de la moneda principal."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__listing_ids
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Listings"
 msgstr "Especies"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"Listings of one bond, e.g. AL30, AL30D and AL30C, to calculate the dollars "
+"from their prices."
+msgstr "Especies de un mismo bono, p. ej. AL30, AL30D y AL30C, para calcular los dólares a partir de sus precios."
+
+#. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_price
+msgid "Load the first price"
+msgstr "Cargue el primer precio"
+
+#. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_fx_rate
+msgid "Load the first rate"
+msgstr "Cargue la primera cotización"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_list
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_list
+msgid "Loaded by"
+msgstr "Cargado por"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_type__behavior
@@ -1836,6 +2204,27 @@ msgid "Lots created"
 msgstr "Lotes creados"
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_fx_rate
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_fx_rate
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_graph
+msgid "MEP and CCL dollars"
+msgstr "Dólar MEP y CCL"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__rate_type__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate_import_line__rate_type__mep
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+msgid "MEP dollar"
+msgstr "Dólar MEP"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__mep_listing_id
+msgid "MEP listing"
+msgstr "Especie MEP"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__instrument_currency_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_search
@@ -1844,9 +2233,32 @@ msgid "Main currency"
 msgstr "Moneda principal"
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__source__manual
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_price__source__manual
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_quote_mixin__source__manual
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
+msgid "Manual"
+msgstr "Manual"
+
+#. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_masters
 msgid "Master data"
 msgstr "Maestros"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__price_max_age
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__price_max_age
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__price_max_age
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__price_max_age
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Maximum age of the prices"
+msgstr "Antigüedad máxima de los precios"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__price_max_age_source
+msgid "Maximum age source"
+msgstr "Origen de la antigüedad máxima"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__measurement_method
@@ -1948,7 +2360,7 @@ msgstr "Ningún modelo de conciliación usa la cuenta de transferencias internas
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid ""
 "Nothing was imported: %(count)s rows have errors. The first one is row "
 "%(row)s: %(error)s"
@@ -2023,6 +2435,18 @@ msgstr "Uno de los productos de cargos del perfil contable. Define la cuenta de 
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "One row for each date and dollar."
+msgstr "Una fila por cada fecha y dólar."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid "One row for each listing and date."
+msgstr "Una fila por cada especie y fecha."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid ""
 "One row for each purchase still held, or one for each instrument if there is"
@@ -2031,7 +2455,7 @@ msgstr "Una fila por cada compra que sigue en cartera, o una por instrumento si 
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "Only .xlsx files without macros are accepted."
 msgstr "Solo se aceptan archivos .xlsx sin macros."
 
@@ -2118,12 +2542,6 @@ msgstr "Contrapartida de carga inicial"
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid "Opening balance of %(instrument)s"
 msgstr "Carga inicial de %(instrument)s"
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
-msgid "Opening balances"
-msgstr "Carga inicial"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__operation_id
@@ -2301,7 +2719,11 @@ msgid ""
 msgstr "Publicar los documentos al confirmar una operación, o dejarlos en borrador para que los revise contabilidad."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__price
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__price
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__price
 msgid "Price"
 msgstr "Precio"
 
@@ -2309,6 +2731,37 @@ msgstr "Precio"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__price_base
 msgid "Price base"
 msgstr "Base de precio"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__local_price
+msgid "Price in company currency"
+msgstr "Precio en moneda de la compañía"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__dollar_price
+msgid "Price in dollars"
+msgstr "Precio en dólares"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid ""
+"Price: in the currency of the listing, for the price base of the instrument."
+msgstr "Precio: en la moneda de la especie, para la base de precio del instrumento."
+
+#. module: investment_portfolio
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_price
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_prices
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_graph
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Prices"
+msgstr "Precios"
+
+#. module: investment_portfolio
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_price_list
+msgid "Prices of the instruments"
+msgstr "Precios de los instrumentos"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__product_id
@@ -2361,6 +2814,20 @@ msgid "Quantity the price refers to: 1 for stocks and CEDEARs."
 msgstr "Cantidad a la que se refiere el precio: 1 en acciones y CEDEARs."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__rate
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__rate
+msgid "Rate"
+msgstr "Cotización"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "Rate: company currency per dollar."
+msgstr "Cotización: moneda de la compañía por dólar."
+
+#. module: investment_portfolio
 #: model:res.groups,name:investment_portfolio.group_investment_reader
 msgid "Reader"
 msgstr "Lectura"
@@ -2371,6 +2838,26 @@ msgstr "Lectura"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__reference
 msgid "Reference"
 msgstr "Referencia"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_ccl_listing_id
+msgid "Reference CCL listing"
+msgstr "Especie CCL de referencia"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_mep_listing_id
+msgid "Reference MEP listing"
+msgstr "Especie MEP de referencia"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Reference bond for MEP and CCL"
+msgstr "Bono de referencia para MEP y CCL"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_local_listing_id
+msgid "Reference listing in company currency"
+msgstr "Especie de referencia en moneda de la compañía"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -2447,7 +2934,9 @@ msgid "Reversed"
 msgstr "Revertido"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__row
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__row
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__row
 msgid "Row"
 msgstr "Fila"
 
@@ -2458,17 +2947,25 @@ msgid "Row %(row)s: %(error)s Nothing was imported."
 msgstr "Fila %(row)s: %(error)s No se importó nada."
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__row_count
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__row_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__row_count
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__row_count
 msgid "Rows"
 msgstr "Filas"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__error_count
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__error_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__error_count
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__error_count
 msgid "Rows with errors"
 msgstr "Filas con errores"
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Rows:"
 msgstr "Filas:"
 
@@ -2566,6 +3063,23 @@ msgid "Shared between companies"
 msgstr "Compartido entre compañías"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__source
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__source
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_quote_mixin__source
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
+msgid "Source"
+msgstr "Origen"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__source__excel
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_price__source__excel
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_quote_mixin__source__excel
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
+msgid "Spreadsheet"
+msgstr "Hoja de cálculo"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_type__code
 msgid "Stable identifier, used by imports and other modules."
 msgstr "Identificador estable, usado por importaciones y otros módulos."
@@ -2604,7 +3118,10 @@ msgid "Taxes"
 msgstr "Impuestos"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__template_file
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__template_file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__template_file
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__template_file
 msgid "Template"
 msgstr "Plantilla"
 
@@ -2692,7 +3209,7 @@ msgstr "El código de la especie debe ser único por instrumento."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "The columns are not the ones of the template."
 msgstr "Las columnas no son las de la plantilla."
 
@@ -2705,7 +3222,7 @@ msgstr "La compañía no tiene cuenta de transferencias internas. Defínala en l
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "The content of the file is too large."
 msgstr "El contenido del archivo es demasiado grande."
 
@@ -2720,6 +3237,12 @@ msgstr "La fecha de corte no puede ser futura."
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The date %(date)s is in a locked period: %(locks)s."
 msgstr "La fecha %(date)s está en un período bloqueado: %(locks)s."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_quote_mixin.py:0
+msgid "The date cannot be in the future."
+msgstr "La fecha no puede ser futura."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -2748,6 +3271,12 @@ msgstr "Los documentos de una operación de inversión los crea la propia operac
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "The dollar must be MEP or CCL."
+msgstr "El dólar debe ser MEP o CCL."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The exchange rate of the company currency must be 1."
@@ -2763,30 +3292,32 @@ msgstr "La cuenta de gastos del producto %(product)s debe ser una cuenta activa 
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "The file cannot be read. Download the template and fill it in again."
 msgstr "No se puede leer el archivo. Descargue la plantilla y complétela de nuevo."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "The file has no rows."
 msgstr "El archivo no tiene filas."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "The file has too many rows: the limit is %(limit)s."
 msgstr "El archivo tiene demasiadas filas: el límite es %(limit)s."
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "The file is ready to import."
 msgstr "El archivo está listo para importar."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "The file is too large: the limit is %(size)s MB."
 msgstr "El archivo es demasiado grande: el límite es %(size)s MB."
 
@@ -2821,6 +3352,17 @@ msgstr "El diario %(journal)s usa documentos fiscales. Los activos necesitan un 
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The listing belongs to another instrument."
 msgstr "La especie pertenece a otro instrumento."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_parameter_mixin.py:0
+msgid "The maximum age of the prices cannot be negative."
+msgstr "La antigüedad máxima de los precios no puede ser negativa."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_res_company_investment_price_max_age_positive
+msgid "The maximum age of the prices must be at least one day."
+msgstr "La antigüedad máxima de los precios debe ser de al menos un día."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -2883,6 +3425,24 @@ msgstr "La base de precio debe ser mayor que cero."
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid "The price is too small."
+msgstr "El precio es demasiado chico."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_price_price_positive
+msgid "The price must be greater than zero."
+msgstr "El precio debe ser mayor que cero."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_calculate_view_form
+msgid ""
+"The prices of the reference bond on this date must be loaded. The bond is "
+"chosen in the settings."
+msgstr "Los precios del bono de referencia en esta fecha deben estar cargados. El bono se elige en los ajustes."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/product_product.py:0
 msgid "The product %(product)s belongs to another company."
 msgstr "El producto %(product)s pertenece a otra compañía."
@@ -2912,6 +3472,17 @@ msgstr "La cantidad, el precio y el tipo de cambio no pueden ser negativos."
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "The rate is too small."
+msgstr "La cotización es demasiado chica."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_fx_rate_rate_positive
+msgid "The rate must be greater than zero."
+msgstr "La cotización debe ser mayor que cero."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid "The reference %(reference)s is repeated in the file."
 msgstr "La referencia %(reference)s está repetida en el archivo."
@@ -2921,6 +3492,20 @@ msgstr "La referencia %(reference)s está repetida en el archivo."
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid "The reference %(reference)s was already used in the account."
 msgstr "La referencia %(reference)s ya se usó en la cuenta."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid "The reference listings must be of the same instrument."
+msgstr "Las especies de referencia deben ser del mismo instrumento."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid ""
+"The reference listings must be one in the currency of the company and the "
+"others in dollars."
+msgstr "Las especies de referencia deben ser una en la moneda de la compañía y las otras en dólares."
 
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_lot_remaining_not_negative
@@ -2973,12 +3558,20 @@ msgid "The type of the journal %(journal)s is not the one this profile needs."
 msgstr "El tipo del diario %(journal)s no es el que necesita este perfil."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_instrument.py:0
+msgid "The valuation listing belongs to another instrument."
+msgstr "La especie de valuación pertenece a otro instrumento."
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid "There are documents in draft, for accounting to review."
 msgstr "Hay documentos en borrador, para que Contabilidad los revise."
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid ""
 "There are errors in some rows. Correct the file and check it again. Rows "
 "with errors:"
@@ -2988,6 +3581,28 @@ msgstr "Hay filas con errores. Corrija el archivo y vuelva a revisarlo. Filas co
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_position
 msgid "There are no holdings"
 msgstr "No hay tenencias"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_price.py:0
+msgid "There are two prices of %(listing)s for the same date."
+msgstr "Hay dos precios de %(listing)s para la misma fecha."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "There are two rates of the same dollar for the same date."
+msgstr "Hay dos cotizaciones del mismo dólar para la misma fecha."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_price_listing_date_source_uniq
+msgid "There is already a price of this listing for the date and the source."
+msgstr "Ya hay un precio de esta especie para la fecha y el origen."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_fx_rate_company_date_uniq
+msgid "There is already a rate of this dollar for the date and the source."
+msgstr "Ya hay una cotización de este dólar para la fecha y el origen."
 
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_account_number_uniq
@@ -3018,6 +3633,12 @@ msgstr "No hay tipo de cambio oficial a esta fecha. Cárguelo."
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+msgid "There is no price on that date for: %(listings)s."
+msgstr "No hay precio en esa fecha para: %(listings)s."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_cost_pool.py:0
 msgid "There is not enough holding of %(name)s."
 msgstr "No hay tenencia suficiente de %(name)s."
@@ -3026,6 +3647,13 @@ msgstr "No hay tenencia suficiente de %(name)s."
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_position
 msgid "They appear when a purchase or an opening balance is confirmed."
 msgstr "Aparecen al confirmar una compra o una carga inicial."
+
+#. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_fx_rate
+msgid ""
+"They are only used to show the investments: the invoices keep the official "
+"rate of Odoo."
+msgstr "Solo se usan para mostrar las inversiones: las facturas siguen con la cotización oficial de Odoo."
 
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_ledger_reversal_uniq
@@ -3144,13 +3772,18 @@ msgid "VAT of the charges"
 msgstr "IVA de los cargos"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__valuation_listing_id
+msgid "Valuation listing"
+msgstr "Especie de valuación"
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Values in use"
 msgstr "Valores vigentes"
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_import_mixin.py:0
 msgid "Values only, without formulas."
 msgstr "Solo valores, sin fórmulas."
 
@@ -3204,6 +3837,11 @@ msgid ""
 msgstr "Con cada operación, la factura de los cargos se crea junto con la compra o la venta. Facturados aparte, se carga cuando la entidad la envía."
 
 #. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_price
+msgid "Without a price, a holding has no market value and cannot be valued."
+msgstr "Sin precio, una tenencia no tiene valor de mercado y no se puede valuar."
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__without_entry
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__opening_without_entry
 msgid "Without journal entry"
@@ -3231,6 +3869,8 @@ msgstr "p. ej. Acciones y CEDEARs"
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_fx_rate.py:0
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: code:addons/investment_portfolio/models/investment_price.py:0
 msgid "id"
 msgstr "ID"
