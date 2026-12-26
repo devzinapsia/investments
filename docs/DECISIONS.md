@@ -153,3 +153,13 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Qué queda afuera del catálogo | Variantes de plazo, derechos de suscripción, códigos sin cotización confirmada, códigos que hoy son de otra empresa y fondos en liquidación. Se pueden crear a mano |
 | `account_payment_authorization_payment_pro` | No se tiene en cuenta: sin adaptaciones ni pruebas con ese módulo. Instalado, borra el vínculo entre el pago y la factura, y el control de doble pago no funciona si el diario no tiene cuenta de pagos pendientes |
 | Valor contable en la carga inicial | Opcional, en moneda de la compañía. En una tenencia en moneda extranjera, si difiere del costo, precio y diferencia de cambio quedan juntos hasta venderla toda, también para las compras posteriores del mismo instrumento. A validar con el contador (D-10) |
+
+### Etapa 3, paso 5 (26/12/2026)
+
+| Decisión | Detalle |
+|---|---|
+| Inversiones previas | Una empresa puede empezar con inversiones vigentes y hay que poder cargarlas. Entran a una fecha de corte por su valor contable, con o sin asiento. Solo Contador |
+| Plazo fijo vigente | Se registra como carga inicial, sin factura ni pago. Se proponen el interés devengado y la cotización oficial al corte; los dos se pueden corregir. El interés no puede superar el del vencimiento |
+| Importación de plazos fijos | Archivo propio, hasta 300 filas. El certificado es obligatorio y evita cargar dos veces el mismo |
+| Orden de lo que falta | UVA, precancelación (solo UVA) y renovación. Plan aprobado en `etapa-3-diseno.md` |
+| Migración | De `19.0.1.15.0` a `19.0.1.16.0`, y de `19.0.1.0.0` a `19.0.1.1.0` en plazos fijos, no hay script: solo se agregan columnas vacías |
