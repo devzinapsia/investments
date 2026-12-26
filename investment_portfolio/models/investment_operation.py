@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 from odoo.tools import format_date
 
 from .investment_cost_pool import AMOUNT_FIELDS, QUANTITY_PRECISION
+from .res_company import DOLLARS
 
 _logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ RESTRICTED_TYPES = {"opening": "accountant", "split": "accountant", "cost_change
 
 # What the user enters: only while the operation is a draft.
 DRAFT_FIELDS = {
-    "exact_amount", "new_cost_method", "new_cost_scope", "reason", "record_date", "ratio_new", "ratio_old",
+    "exact_amount", "new_cost_method", "new_cost_scope", "new_dollar", "reason", "record_date", "ratio_new", "ratio_old",
     "operation_type", "account_id", "dest_account_id", "instrument_id", "listing_id", "trade_date",
     "settlement_date", "quantity", "price", "currency_id", "rate", "charge_ids", "external_ref",
     "analytic_distribution", "opening_without_entry", "opening_cost", "acquisition_date",
@@ -33,6 +34,7 @@ DRAFT_FIELDS = {
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {
     "name", "state", "profile_id", "cost_amount", "adjustment_amount", "sale_result", "fx_result", "original_result",
+    "dollar_gap_result", "old_dollar",
     "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
     "lot_ids", "consumption_ids", "ledger_ids", "old_cost_method", "old_cost_scope",
     "asset_account_id", "asset_move_id", "charge_move_id", "result_move_id", "move_ids",
@@ -41,7 +43,7 @@ FLOW_LISTS = {"lot_ids", "consumption_ids", "ledger_ids", "move_ids"}
 # Calculated and stored, and calculated again on confirmation.
 COMPUTED_FIELDS = {
     "company_id", "partner_id", "gross_amount", "gross_company_amount", "charges_amount", "net_amount",
-    "tax_amount", "total_amount",
+    "tax_amount", "total_amount", "dollar",
 }
 PROTECTED_FIELDS = FLOW_FIELDS | COMPUTED_FIELDS
 
@@ -172,6 +174,12 @@ class InvestmentOperation(models.Model):
         string="Gain over original cost", currency_field="company_currency_id", readonly=True, copy=False,
         help="Gross amount minus the original cost. Only informative: part of it may have been booked by the valuations.",
     )
+    dollar = fields.Selection(
+        DOLLARS, string="Dollar", compute="_compute_dollar", store=True, precompute=True,
+        help="The one of the instrument, for the operations in dollars.")
+    dollar_gap_result = fields.Monetary(
+        string="Gap between dollars", currency_field="company_currency_id", readonly=True, copy=False,
+        help="Part of the result that comes from buying at a rate other than the dollar of the instrument.")
     fx_result = fields.Monetary(
         string="Exchange difference", currency_field="company_currency_id", readonly=True, copy=False,
     )
@@ -294,6 +302,43 @@ class InvestmentOperation(models.Model):
         base = self.instrument_id.price_base or 1.0
         return self._get_fixed_amount() * base / self.quantity if self.quantity else 0.0
 
+    @api.depends("instrument_id", "account_id", "currency_id")
+    def _compute_dollar(self):
+        """Only for the operations in dollars; the rest are official."""
+        dollar = self.env["investment.fx.rate"]._get_dollar()
+        for operation in self:
+            if operation.state not in (False, "draft"):
+                operation.dollar = operation.dollar or "official"
+                continue
+            company = operation.company_id or self.env.company
+            is_dollar = operation.currency_id == dollar != company.currency_id
+            operation.dollar = (
+                operation.instrument_id._get_dollar_type(company) if is_dollar and operation.instrument_id else "official")
+
+    def _get_proposed_rate(self):
+        """Rate of the dollar of the instrument and its date. Without a MEP or
+        CCL rate, the official one is never used instead."""
+        self.ensure_one()
+        if self.dollar not in ("mep", "ccl"):
+            return self._get_official_rate()
+        quote = self.env["investment.fx.rate"]._get_quote(
+            self.company_id or self.env.company, self.dollar, self.trade_date or fields.Date.context_today(self))
+        return quote.rate, quote.date
+
+    def _get_dollar_gap(self):
+        """What the rate of a purchase differs from the dollar of the instrument."""
+        self.ensure_one()
+        if self.operation_type != "buy" or self.dollar not in ("mep", "ccl"):
+            return 0.0
+        quote = self.env["investment.fx.rate"]._get_quote(self.company_id, self.dollar, self.trade_date)
+        if not quote:
+            raise UserError(_(
+                "There is no %(dollar)s for %(date)s. Load it first: the official one is not used instead.",
+                dollar=dict(self._fields["dollar"]._description_selection(self.env))[self.dollar],
+                date=format_date(self.env, self.trade_date),
+            ))
+        return quote.rate - self.rate
+
     def _get_official_rate(self):
         """Official rate and its date, or (0, False) if there is none.
 
@@ -314,18 +359,18 @@ class InvestmentOperation(models.Model):
             return 0.0, False
         return self.env["res.currency"]._get_conversion_rate(currency, company.currency_id, company, date), rate.name
 
-    @api.depends("currency_id", "trade_date", "account_id")
+    @api.depends("currency_id", "trade_date", "account_id", "dollar")
     def _compute_rate(self):
         for operation in self:
             if operation.state in (False, "draft"):
-                operation.rate = operation._get_official_rate()[0]
+                operation.rate = operation._get_proposed_rate()[0]
             else:
                 operation.rate = operation.rate
 
-    @api.depends("currency_id", "trade_date", "account_id")
+    @api.depends("currency_id", "trade_date", "account_id", "dollar")
     def _compute_rate_date(self):
         for operation in self:
-            operation.rate_date = operation._get_official_rate()[1]
+            operation.rate_date = operation._get_proposed_rate()[1]
 
     @api.depends("currency_id", "account_id")
     def _compute_is_foreign(self):
@@ -791,6 +836,7 @@ class InvestmentOperation(models.Model):
             "initial_quantity": self.quantity, "remaining_quantity": self.quantity,
             "cost": cost, "remaining_cost": cost, "currency_id": self.currency_id.id,
             "amount_currency": amount_currency, "remaining_amount_currency": amount_currency, "rate": self.rate,
+            "dollar_gap": self._get_dollar_gap(),
         }])
         movement = {
             "quantity": self.quantity, "cost": cost, "currency_id": self.currency_id.id, "amount_currency": amount_currency}
@@ -802,20 +848,23 @@ class InvestmentOperation(models.Model):
         self._check_available(pool)
         selected = pool._select_lots(self.quantity)
         taken = self._get_consumed_cost(pool, selected)
+        gap = sum(item["amount_currency"] * item["lot"]._get_pending_gap() for item in selected)
         self._consume_lots(selected)
         self._take_from_pool(pool, taken)
         book_value = taken["cost"] + taken["adjustment"]
         # The exchange difference is shown apart only when the whole cost is
         # in the foreign currency of the sale, and so are its valuations.
-        fx_result = 0.0
+        fx_result = gap_result = 0.0
         if self.is_foreign and taken["currency_id"] == self.currency_id.id and not taken["is_adjustment_mixed"]:
             book_currency = taken["amount_currency"] + taken["adjustment_currency"]
-            fx_result = self.company_currency_id.round(book_currency * self.rate - book_value)
+            gap_result = self.company_currency_id.round(gap)
+            fx_result = self.company_currency_id.round(book_currency * self.rate - book_value - gap_result)
         return {
             "cost_amount": taken["cost"],
             "adjustment_amount": taken["adjustment"],
             "fx_result": fx_result,
-            "sale_result": self.company_currency_id.round(self.gross_company_amount - book_value - fx_result),
+            "dollar_gap_result": gap_result,
+            "sale_result": self.company_currency_id.round(self.gross_company_amount - book_value - fx_result - gap_result),
             "original_result": self.company_currency_id.round(self.gross_company_amount - taken["cost"]),
         }
 
@@ -846,7 +895,7 @@ class InvestmentOperation(models.Model):
             "cost": item["cost"], "remaining_cost": item["cost"], "currency_id": item["lot"].currency_id.id,
             "amount_currency": item["amount_currency"], "remaining_amount_currency": item["amount_currency"],
             "remaining_adjustment": item["adjustment"], "remaining_adjustment_currency": item["adjustment_currency"],
-            "rate": item["lot"].rate,
+            "rate": item["lot"].rate, "dollar_gap": item["lot"]._get_pending_gap(),
         } for item in selected])
         self._take_from_pool(pool, taken)
         movement = {**taken, "quantity": self.quantity}

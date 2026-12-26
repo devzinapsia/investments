@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 00:34+0000\n"
-"PO-Revision-Date: 2026-12-26 00:34+0000\n"
+"POT-Creation-Date: 2026-12-26 10:28+0000\n"
+"PO-Revision-Date: 2026-12-26 10:28+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -244,7 +244,7 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_cost_change.py:0
-msgid "%(name)s already has this cost method and scope."
+msgid "%(name)s already has this cost method, scope and dollar."
 msgstr ""
 
 #. module: investment_portfolio
@@ -257,6 +257,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid "%(name)s: exchange difference"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_valuation.py:0
+msgid "%(name)s: gap between dollars"
 msgstr ""
 
 #. module: investment_portfolio
@@ -297,6 +303,15 @@ msgstr ""
 msgid ""
 "%(record)s belongs to %(company)s. Switch to that company to change its "
 "parameters."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_cost_change.py:0
+#: code:addons/investment_portfolio/models/investment_parameter_mixin.py:0
+msgid ""
+"%(type)s always uses the official rate: MEP and CCL are only for the "
+"instrument types that allow them."
 msgstr ""
 
 #. module: investment_portfolio
@@ -529,6 +544,11 @@ msgid "All operations"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__allows_dollar
+msgid "Allows MEP and CCL"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:res.groups,comment:investment_portfolio.group_investment_accountant
 msgid ""
 "Also maintains the instruments, and has the accounting features of Odoo."
@@ -756,13 +776,30 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_cost_change.py:0
+msgid ""
+"Both dollars, the previous and the new one, need a rate on the date of the "
+"change."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__external_ref
 msgid "Broker reference"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__dollar__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__rate_type__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate_import_line__rate_type__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_dollar__ccl
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__dollar__ccl
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__ccl
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
@@ -877,7 +914,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.actions.act_window,name:investment_portfolio.action_investment_cost_change
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_cost_change
-msgid "Change the cost method or scope"
+msgid "Change the cost method, scope or dollar"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1066,6 +1103,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__company
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__company
@@ -1390,6 +1428,13 @@ msgid "Destination account"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__dollar_gap_account_id
+msgid ""
+"Difference between the rate of a purchase and the MEP or CCL dollar of its "
+"instrument. If empty, the exchange accounts are used."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_cost_change_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_calculate_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
@@ -1487,10 +1532,29 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__dollar
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__rate_type
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__rate_type
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__dollar
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__dollar
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__dollar
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_view_form
 msgid "Dollar"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_lot__dollar_gap
+msgid ""
+"Dollar of the instrument minus the exchange rate of the purchase. It is "
+"booked apart from the price and the exchange results, by the first valuation"
+" or by the sale."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__dollar_source
+msgid "Dollar source"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1571,6 +1635,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_change__date
 msgid "Effective date"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__effective_dollar
+msgid "Effective dollar"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1671,6 +1740,11 @@ msgid "Exact total cost"
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
+msgid "Exchange accounts"
+msgstr ""
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__fx_result
@@ -1695,6 +1769,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__rate
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__rate
 msgid "Exchange rate"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument__dollar
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_type__dollar
+#: model:ir.model.fields,help:investment_portfolio.field_investment_parameter_mixin__dollar
+msgid ""
+"Exchange rate of the operations and the prices in dollars. Leave it empty to"
+" inherit the value; without any, the official one."
 msgstr ""
 
 #. module: investment_portfolio
@@ -1760,6 +1843,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__operations
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__operations
@@ -1823,6 +1907,25 @@ msgstr ""
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
 msgid "Gains"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__dollar_gap_result
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__dollar_gap_result
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__dollar_gap_result
+msgid "Gap between dollars"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__dollar_gap_account_id
+msgid "Gap between dollars account"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__dollar_gap
+msgid "Gap with its dollar"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2208,6 +2311,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__instrument_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__instrument
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__instrument
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__instrument
@@ -2232,6 +2336,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__type_id
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__type
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__price_max_age_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__product_source__type
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__profile_source__type
@@ -2529,6 +2634,14 @@ msgid "Its bank journals must already exist in Accounting."
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument__allows_dollar
+#: model:ir.model.fields,help:investment_portfolio.field_investment_instrument_type__allows_dollar
+msgid ""
+"Its instruments can use the MEP or the CCL dollar, as CEDEARs do. The others"
+" always use the official one."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_accounting_profile
 msgid "Its journals and accounts must already exist in Accounting."
 msgstr ""
@@ -2655,6 +2768,14 @@ msgstr ""
 #: model:ir.model.fields,help:investment_portfolio.field_investment_parameter_mixin__cost_method
 #: model:ir.model.fields,help:investment_portfolio.field_investment_parameter_mixin__profile_id
 msgid "Leave it empty to inherit the value."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_cost_change__cost_method
+#: model:ir.model.fields,help:investment_portfolio.field_investment_cost_change__cost_scope
+#: model:ir.model.fields,help:investment_portfolio.field_investment_cost_change__dollar
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__new_dollar
+msgid "Leave it empty to keep the current one."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2793,8 +2914,17 @@ msgid "MEP and CCL dollars"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__dollar__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__rate_type__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate_import_line__rate_type__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_dollar__mep
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__dollar__mep
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__mep
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
@@ -2963,6 +3093,12 @@ msgid "New cost scope"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_change__dollar
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__new_dollar
+msgid "New dollar"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__ratio_new
 msgid "New units"
 msgstr ""
@@ -3068,7 +3204,17 @@ msgid "Number of the contract note. It cannot be repeated in the account."
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__effective_dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument_type__dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__new_dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__old_dollar__official
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_parameter_mixin__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_date__currency__official
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_instrument_type_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
 msgid "Official dollar"
 msgstr ""
@@ -3076,11 +3222,6 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__rate_date
 msgid "Official rate date"
-msgstr ""
-
-#. module: investment_portfolio
-#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
-msgid "Official rate of"
 msgstr ""
 
 #. module: investment_portfolio
@@ -3345,6 +3486,14 @@ msgid "Parameters changed for %(company)s"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__dollar_gap_result
+#: model:ir.model.fields,help:investment_portfolio.field_investment_valuation_line__dollar_gap_result
+msgid ""
+"Part of the result that comes from buying at a rate other than the dollar of"
+" the instrument."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_account_partial_reconcile
 msgid "Partial Reconcile"
 msgstr ""
@@ -3444,6 +3593,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__old_cost_scope
 msgid "Previous cost scope"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__old_dollar
+msgid "Previous dollar"
 msgstr ""
 
 #. module: investment_portfolio
@@ -4320,6 +4474,11 @@ msgid "The name of the accounting profile must be unique per company."
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__dollar
+msgid "The one of the instrument, for the operations in dollars."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_lot_consumption__reversed
 msgid "The operation was cancelled and the lot got the quantity back."
 msgstr ""
@@ -4613,6 +4772,14 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"There is no %(dollar)s for %(date)s. Load it first: the official one is not "
+"used instead."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "There is no exchange rate for %(currency)s on that date. Enter it."
 msgstr ""
 
@@ -4623,14 +4790,14 @@ msgid "There is no holding of %(name)s."
 msgstr ""
 
 #. module: investment_portfolio
-#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
-msgid "There is no official rate for this date. Enter it."
-msgstr ""
-
-#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_fx_rate.py:0
 msgid "There is no price on that date for: %(listings)s."
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "There is no rate for this date. Enter it."
 msgstr ""
 
 #. module: investment_portfolio
@@ -4757,6 +4924,11 @@ msgstr ""
 #: model:ir.actions.act_window,name:investment_portfolio.action_investment_operation_transfer
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_operations_transfer
 msgid "Transfers of securities"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__allows_dollar
+msgid "Type allows MEP and CCL"
 msgstr ""
 
 #. module: investment_portfolio
@@ -4914,7 +5086,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_valuation_line__issue__rate
-msgid "Without a valid official rate"
+msgid "Without a valid exchange rate"
 msgstr ""
 
 #. module: investment_portfolio

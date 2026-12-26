@@ -38,6 +38,15 @@ class InvestmentFxRate(models.Model):
         return self.env.ref("base.USD")
 
     @api.model
+    def _get_quote(self, company, rate_type, day):
+        """MEP or CCL rate to use on ``day``, empty if there is no valid one."""
+        # sudo: called with the operations already allowed to the user.
+        age = timedelta(days=company.sudo().investment_price_max_age)
+        return self.sudo().search([
+            ("company_id", "=", company.id), ("rate_type", "=", rate_type), ("date", "<=", day), ("date", ">=", day - age),
+        ])._sort_quotes()[:1]
+
+    @api.model
     def _get_rates(self, company, rate_type, days, currency=None):
         """Company currency per dollar, or per unit of ``currency``, on each date, with the maximum age of
         the company. The dates without a valid rate are not in the result.

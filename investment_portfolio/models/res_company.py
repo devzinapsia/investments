@@ -4,6 +4,7 @@ from odoo.tools import format_date
 
 COST_METHODS = [("average", "Weighted average"), ("fifo", "FIFO")]
 COST_SCOPES = [("account", "Per account"), ("company", "Unified per company")]
+DOLLARS = [("official", "Official dollar"), ("mep", "MEP dollar"), ("ccl", "CCL dollar")]
 
 
 class ResCompany(models.Model):

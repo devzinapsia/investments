@@ -39,9 +39,10 @@ class InvestmentPositionReport(models.Model):
             "date", "operation_id", "pool_id", "company_id", "account_id", "instrument_id", "quantity", "cost",
             "currency_id", "amount_currency", "adjustment", "reversal_of_id",
         ],
-        "investment.cost.pool": ["cost_method", "cost_scope"],
+        "investment.cost.pool": ["cost_method", "cost_scope", "dollar"],
         "investment.operation": [
-            "company_id", "instrument_id", "operation_type", "state", "trade_date", "old_cost_method", "old_cost_scope"],
+            "company_id", "instrument_id", "operation_type", "state", "trade_date", "old_cost_method", "old_cost_scope",
+            "old_dollar"],
         "investment.account": ["partner_id"],
         "investment.instrument": ["type_id", "currency_id"],
         "res.company": ["currency_id"],
@@ -113,9 +114,12 @@ class InvestmentPositionReport(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _get_price_rate(self, price, company, day):
-        """Company currency per unit of the currency of the price. Extension
-        point: prices in other currency always go through the official rate."""
-        return self.env["investment.fx.rate"]._get_rates(company, "official", [day], price.currency_id).get(day)
+        """Company currency per unit of the currency of the price. Prices in
+        dollars use the dollar of the instrument; the rest, the official rate."""
+        Rate, dollar = self.env["investment.fx.rate"], "official"
+        if price.currency_id == Rate._get_dollar() != company.currency_id:
+            dollar = price.instrument_id._get_dollar_type(company, day)
+        return Rate._get_rates(company, dollar, [day], price.currency_id).get(day)
 
     @api.model
     def _get_position_data(self, day, display, companies=None):
@@ -143,11 +147,12 @@ class InvestmentPositionReport(models.Model):
             price_rates = {}
             for instrument in instruments:
                 price = prices.get(instrument)
-                if price and price.currency_id not in price_rates:
-                    price_rates[price.currency_id] = self._get_price_rate(price, company, day)
+                key = price and (price.currency_id, instrument._get_dollar_type(company, day))
+                if price and key not in price_rates:
+                    price_rates[key] = self._get_price_rate(price, company, day)
                 data["values"].append({
                     "company": company, "instrument": instrument, "price": price,
-                    "price_rate": price and price_rates[price.currency_id], "display_rate": display_rate,
+                    "price_rate": price and price_rates[key], "display_rate": display_rate,
                 })
             if display != "company":
                 data["costs"].update(self._get_dollar_costs(company, instruments, day, display))

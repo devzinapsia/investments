@@ -37,12 +37,24 @@ class InvestmentLot(models.Model):
     )
     remaining_adjustment_currency = fields.Monetary(string="Remaining adjustment in original currency")
     rate = fields.Float(digits=(16, 6), string="Exchange rate")
+    dollar_gap = fields.Float(
+        string="Gap with its dollar", digits=(16, 6),
+        help="Dollar of the instrument minus the exchange rate of the purchase. It is booked apart from the price and the "
+             "exchange results, by the first valuation or by the sale.",
+    )
     adjustment_ids = fields.One2many("investment.lot.adjustment", "lot_id", string="Valuations")
     consumption_ids = fields.One2many("investment.lot.consumption", "lot_id", string="Consumptions")
 
     _remaining_not_negative = models.Constraint(
         "CHECK (remaining_quantity >= 0)", "The remaining quantity of a lot cannot be negative.",
     )
+
+    def _get_pending_gap(self):
+        """Gap per unit of currency that no valuation has booked yet."""
+        self.ensure_one()
+        valuation = self.pool_id.last_valuation_id
+        # Operations are never confirmed before the last valuation.
+        return 0.0 if valuation and valuation.date >= self.operation_id.trade_date else self.dollar_gap
 
     def _compute_display_name(self):
         for lot in self:

@@ -10,12 +10,12 @@ SEQUENCE_CODE = "investment.valuation"
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {
     "name", "state", "is_calculated", "line_ids", "move_ids", "confirmed_by_id", "confirmed_date", "reversed_by_id",
-    "reversed_date", "price_result", "fx_result", "result", "missing_count", "issue_count",
+    "reversed_date", "price_result", "fx_result", "dollar_gap_result", "result", "missing_count", "issue_count",
 }
 # What must be the same in the draft and on confirmation.
 COMPARED_FIELDS = (
     "pool_id", "quantity", "price_id", "price", "price_date", "rate", "previous_value", "new_value", "price_result",
-    "fx_result",
+    "fx_result", "dollar_gap_result",
 )
 
 
@@ -45,6 +45,8 @@ class InvestmentValuation(models.Model):
     line_ids = fields.One2many("investment.valuation.line", "valuation_id", string="Lines", copy=False)
     price_result = fields.Monetary(
         string="Price result", currency_field="company_currency_id", compute="_compute_totals", store=True)
+    dollar_gap_result = fields.Monetary(
+        string="Gap between dollars", currency_field="company_currency_id", compute="_compute_totals", store=True)
     fx_result = fields.Monetary(
         string="Exchange difference", currency_field="company_currency_id", compute="_compute_totals", store=True)
     result = fields.Monetary(
@@ -70,13 +72,14 @@ class InvestmentValuation(models.Model):
         for valuation in self:
             valuation.display_name = valuation.name or _("Draft valuation")
 
-    @api.depends("line_ids.price_result", "line_ids.fx_result", "line_ids.issue", "line_ids.is_excluded")
+    @api.depends("line_ids.price_result", "line_ids.fx_result", "line_ids.dollar_gap_result", "line_ids.issue", "line_ids.is_excluded")
     def _compute_totals(self):
         for valuation in self:
             lines = valuation.line_ids
             valuation.price_result = sum(lines.mapped("price_result"))
             valuation.fx_result = sum(lines.mapped("fx_result"))
-            valuation.result = valuation.price_result + valuation.fx_result
+            valuation.dollar_gap_result = sum(lines.mapped("dollar_gap_result"))
+            valuation.result = valuation.price_result + valuation.fx_result + valuation.dollar_gap_result
             valuation.issue_count = len(lines.filtered("issue"))
             valuation.missing_count = len(lines.filtered(lambda line: line.issue and not line.is_excluded))
 
@@ -220,10 +223,11 @@ class InvestmentValuation(models.Model):
         vals_list = []
         for pool in pools:
             price = prices.get(pool.instrument_id)
-            if price and price.currency_id not in rates:
-                rates[price.currency_id] = self.env["investment.position.report"]._get_price_rate(
+            key = price and (price.currency_id, pool.dollar)
+            if price and key not in rates:
+                rates[key] = self.env["investment.position.report"]._get_price_rate(
                     price, self.company_id, self.date)
-            vals_list.append(self._prepare_line_vals(pool, price, price and rates[price.currency_id]))
+            vals_list.append(self._prepare_line_vals(pool, price, price and rates[key]))
         return vals_list
 
     def _prepare_line_vals(self, pool, price, rate):
@@ -231,7 +235,8 @@ class InvestmentValuation(models.Model):
         section 5). The accountant has to validate this split."""
         vals = {
             "pool_id": pool.id, "quantity": pool.quantity, "previous_value": pool.book_value,
-            "issue": False, "new_value": 0.0, "price_result": 0.0, "fx_result": 0.0, "is_split": False,
+            "issue": False, "new_value": 0.0, "price_result": 0.0, "fx_result": 0.0, "dollar_gap_result": 0.0,
+            "is_split": False,
             "adjustment_currency": 0.0, "price_id": False, "price": 0.0, "price_date": False, "rate": 0.0,
         }
         if price:
@@ -247,19 +252,22 @@ class InvestmentValuation(models.Model):
         value_currency = price.currency_id.round(pool.quantity * price.price / pool.instrument_id.price_base)
         new_value = company_currency.round(value_currency * rate)
         change = company_currency.round(new_value - pool.book_value)
-        fx_result = 0.0
+        fx_result = gap_result = 0.0
         # Without the cost in the currency of the price there is no way to
         # tell the exchange difference: everything is price result.
         is_split = pool.currency_id == price.currency_id and not pool.is_adjustment_mixed
         if is_split:
             book_currency = pool.amount_currency + pool.adjustment_currency
             if price.currency_id != company_currency:
-                fx_result = company_currency.round(book_currency * rate - pool.book_value)
+                gap_result = company_currency.round(
+                    sum(lot.remaining_amount_currency * lot._get_pending_gap() for lot in pool.lot_ids))
+                fx_result = company_currency.round(book_currency * rate - pool.book_value - gap_result)
             vals["adjustment_currency"] = price.currency_id.round(value_currency - book_currency)
         vals.update({
             "new_value": new_value, "is_split": is_split, "fx_result": fx_result,
+            "dollar_gap_result": gap_result,
             # The rest, so both always add up to the change.
-            "price_result": company_currency.round(change - fx_result),
+            "price_result": company_currency.round(change - fx_result - gap_result),
         })
         return vals
 
@@ -463,21 +471,24 @@ class InvestmentValuationLine(models.Model):
     new_value = fields.Monetary(string="New book value", currency_field="company_currency_id")
     price_result = fields.Monetary(string="Price result", currency_field="company_currency_id")
     fx_result = fields.Monetary(string="Exchange difference", currency_field="company_currency_id")
+    dollar_gap_result = fields.Monetary(
+        string="Gap between dollars", currency_field="company_currency_id",
+        help="Part of the result that comes from buying at a rate other than the dollar of the instrument.")
     result = fields.Monetary(
         string="Holding result", currency_field="company_currency_id", compute="_compute_result", store=True)
     is_split = fields.Boolean(
         string="Price and exchange separated", help="Only if the cost and the price are in the same currency.")
     adjustment_currency = fields.Monetary(string="Adjustment in original currency", currency_field="price_currency_id")
     issue = fields.Selection(
-        [("price", "Without a valid price"), ("rate", "Without a valid official rate")], string="Problem")
+        [("price", "Without a valid price"), ("rate", "Without a valid exchange rate")], string="Problem")
     is_excluded = fields.Boolean(string="Leave out")
     exclusion_reason = fields.Char(string="Reason")
     lot_adjustment_ids = fields.One2many("investment.lot.adjustment", "line_id", string="Lots")
 
-    @api.depends("price_result", "fx_result")
+    @api.depends("price_result", "fx_result", "dollar_gap_result")
     def _compute_result(self):
         for line in self:
-            line.result = line.price_result + line.fx_result
+            line.result = line.price_result + line.fx_result + line.dollar_gap_result
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -571,6 +582,8 @@ class InvestmentValuationLine(models.Model):
              _("%(name)s: price", name=name)),
             (self._get_result_account(profile, "exchange", self.fx_result), -self.fx_result,
              _("%(name)s: exchange difference", name=name)),
+            (profile.dollar_gap_account_id or self._get_result_account(profile, "exchange", self.dollar_gap_result),
+             -self.dollar_gap_result, _("%(name)s: gap between dollars", name=name)),
         ):
             if not currency.is_zero(balance):
                 lines.append({

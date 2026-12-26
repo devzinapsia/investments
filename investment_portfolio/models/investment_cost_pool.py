@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import LockError, UserError
 from odoo.tools import float_compare, float_is_zero, float_round
 
-from .res_company import COST_METHODS, COST_SCOPES
+from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
 QUANTITY_PRECISION = "Investment quantity"
 # What a movement carries besides the quantity, and what a pool accumulates.
@@ -28,6 +28,7 @@ class InvestmentCostPool(models.Model):
     )
     cost_method = fields.Selection(COST_METHODS, string="Cost method", required=True)
     cost_scope = fields.Selection(COST_SCOPES, string="Cost scope", required=True)
+    dollar = fields.Selection(DOLLARS, string="Dollar", required=True, default="official")
     asset_account_id = fields.Many2one(
         "account.account", string="Investments account", ondelete="restrict",
         help="Fixed for the company and the instrument by the first operation.",
@@ -122,16 +123,17 @@ class InvestmentCostPool(models.Model):
     @api.model
     def _find_or_create(self, company, instrument, account):
         method, scope = self._get_rule(company, instrument)
+        dollar = instrument._get_dollar_type(company)
         pool = self._find(company, instrument, account)
         if not pool:
             return self.create({
                 "company_id": company.id, "instrument_id": instrument.id,
                 "account_id": account.id if scope == "account" else False,
-                "cost_method": method, "cost_scope": scope,
+                "cost_method": method, "cost_scope": scope, "dollar": dollar,
             })
-        if not pool.last_operation_id and (pool.cost_method, pool.cost_scope) != (method, scope):
+        if not pool.last_operation_id and (pool.cost_method, pool.cost_scope, pool.dollar) != (method, scope, dollar):
             # Every operation was cancelled: there is no history to keep.
-            pool.write({"cost_method": method, "cost_scope": scope})
+            pool.write({"cost_method": method, "cost_scope": scope, "dollar": dollar})
         return pool
 
     def _lock(self):

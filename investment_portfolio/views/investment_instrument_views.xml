@@ -74,6 +74,9 @@
                             <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                            options="{'no_create': True}"/>
                                     <field name="price_max_age" readonly="not can_edit_parameters"/>
+                                    <field name="allows_dollar" invisible="1"/>
+                                    <field name="dollar" placeholder="Inherited" readonly="not can_edit_parameters"
+                                           invisible="not allows_dollar"/>
                                 </group>
                                 <group string="Values in use">
                                     <label for="effective_cost_method" string="Cost method"/>
@@ -88,6 +91,13 @@
                                         <field name="effective_cost_scope" class="oe_inline"/>
                                         <span class="text-muted" invisible="not cost_scope_source">
                                             (<field name="cost_scope_source" class="oe_inline"/>)
+                                        </span>
+                                    </div>
+                                    <label for="effective_dollar" string="Dollar"/>
+                                    <div>
+                                        <field name="effective_dollar" class="oe_inline"/>
+                                        <span class="text-muted" invisible="not dollar_source">
+                                            (<field name="dollar_source" class="oe_inline"/>)
                                         </span>
                                     </div>
                                     <label for="effective_product_id" string="Asset product"/>

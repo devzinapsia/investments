@@ -5,6 +5,7 @@ from . import test_concurrency
 from . import test_cost_change
 from . import test_documents
 from . import test_documents_ar
+from . import test_dollar
 from . import test_events
 from . import test_operations
 from . import test_opening_import

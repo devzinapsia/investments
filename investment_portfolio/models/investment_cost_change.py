@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .investment_cost_pool import AMOUNT_FIELDS
-from .res_company import COST_METHODS, COST_SCOPES
+from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
 
 class InvestmentOperation(models.Model):
@@ -18,6 +18,8 @@ class InvestmentOperation(models.Model):
     new_cost_scope = fields.Selection(COST_SCOPES, string="New cost scope", tracking=True)
     old_cost_method = fields.Selection(COST_METHODS, string="Previous cost method", readonly=True, copy=False)
     old_cost_scope = fields.Selection(COST_SCOPES, string="Previous cost scope", readonly=True, copy=False)
+    new_dollar = fields.Selection(DOLLARS, string="New dollar", tracking=True, help="Leave it empty to keep the current one.")
+    old_dollar = fields.Selection(DOLLARS, string="Previous dollar", readonly=True, copy=False)
     reason = fields.Char(tracking=True, help="Why the cost rule changes.")
 
     def _validate_cost_change(self):
@@ -25,6 +27,11 @@ class InvestmentOperation(models.Model):
             raise UserError(_("A change of the cost rule applies to every account: it has no account, quantity nor price."))
         if not self.new_cost_method or not self.new_cost_scope:
             raise UserError(_("Choose the new cost method and scope."))
+        if self.new_dollar in ("mep", "ccl") and not self.instrument_id.type_id.allows_dollar:
+            raise UserError(_(
+                "%(type)s always uses the official rate: MEP and CCL are only for the instrument types that allow them.",
+                type=self.instrument_id.type_id.display_name,
+            ))
         if not (self.reason or "").strip():
             raise UserError(_("Write the reason of the change."))
 
@@ -33,15 +40,19 @@ class InvestmentOperation(models.Model):
         if not pools:
             raise UserError(_(
                 "%(name)s has no operations yet: change its parameters instead.", name=self.instrument_id.display_name))
-        old_rule = pools[0].cost_method, pools[0].cost_scope
-        if old_rule == (self.new_cost_method, self.new_cost_scope):
-            raise UserError(_("%(name)s already has this cost method and scope.", name=self.instrument_id.display_name))
+        old_rule = pools[0].cost_method, pools[0].cost_scope, pools[0].dollar
+        new_dollar = self.new_dollar or pools[0].dollar
+        if old_rule == (self.new_cost_method, self.new_cost_scope, new_dollar):
+            raise UserError(_("%(name)s already has this cost method, scope and dollar.", name=self.instrument_id.display_name))
+        gap = self._get_dollar_change(pools, new_dollar)
         pieces = []
         for pool in pools:
             if pool._compare_quantity(pool.quantity, 0) > 0:
                 pieces += self._get_cost_change_pieces(pool)
+        # Before consuming the lots: the gap no valuation has booked, plus the one of this change.
+        gaps = {piece["lot"]: self._get_changed_gap(piece["lot"], gap) for piece in pieces}
         # From here on, the pools are found and created with the new rule.
-        pools.write({"cost_method": self.new_cost_method, "cost_scope": self.new_cost_scope})
+        pools.write({"cost_method": self.new_cost_method, "cost_scope": self.new_cost_scope, "dollar": new_dollar})
         targets = {}
         for piece in pieces:
             account = piece["account"]
@@ -53,12 +64,36 @@ class InvestmentOperation(models.Model):
         created.asset_account_id = pools.asset_account_id[:1]
         for pool in pools.filtered(lambda item: any(piece["source"] == item for piece in pieces)):
             self._consume_lots(pool._select_lots(pool.quantity))
-        self._create_lots([self._prepare_cost_change_lot(piece) for piece in pieces])
+        self._create_lots([self._prepare_cost_change_lot(piece, gaps[piece["lot"]]) for piece in pieces])
         if pieces:
             self._move_cost_change(pieces)
         else:
             self._record_cost_change(pools)
-        return {"old_cost_method": old_rule[0], "old_cost_scope": old_rule[1]}
+        return {"old_cost_method": old_rule[0], "old_cost_scope": old_rule[1], "old_dollar": old_rule[2], "new_dollar": new_dollar}
+
+    def _get_dollar_change(self, pools, new_dollar):
+        """New dollar minus the previous one, on the date of the change."""
+        Rate = self.env["investment.fx.rate"]
+        dollar = Rate._get_dollar()
+        if (new_dollar == pools[0].dollar or self.company_id.currency_id == dollar
+                or dollar not in pools.lot_ids.filtered("remaining_quantity").currency_id):
+            return 0.0
+        rates = [Rate._get_rates(self.company_id, name, [self.trade_date]).get(self.trade_date)
+                 for name in (pools[0].dollar, new_dollar)]
+        if not all(rates):
+            raise UserError(_("Both dollars, the previous and the new one, need a rate on the date of the change."))
+        return rates[1] - rates[0]
+
+    def _get_changed_gap(self, lot, gap):
+        if not gap or lot.currency_id != self.env["investment.fx.rate"]._get_dollar():
+            return lot._get_pending_gap()
+        # The change applies to the whole book value, valuations included, and
+        # the gap of a lot is per unit of its original cost.
+        pool = lot.pool_id
+        ratio = 1.0
+        if pool.amount_currency:
+            ratio += pool.adjustment_currency / pool.amount_currency
+        return lot._get_pending_gap() + gap * ratio
 
     def _get_cost_change_pieces(self, pool):
         """Part of each lot that corresponds to each account, by its share of
@@ -121,7 +156,7 @@ class InvestmentOperation(models.Model):
         currency = lot.currency_id if name in ("amount_currency", "adjustment_currency") else lot.company_currency_id
         return currency.round(amount)
 
-    def _prepare_cost_change_lot(self, piece):
+    def _prepare_cost_change_lot(self, piece, gap):
         """With FIFO the lot has the book cost. With the average it keeps the
         original one, only to trace it, and the adjustment is in the pool."""
         lot = piece["lot"]
@@ -133,7 +168,7 @@ class InvestmentOperation(models.Model):
             "cost": amounts["cost"], "remaining_cost": amounts["cost"], "currency_id": lot.currency_id.id,
             "amount_currency": amounts["amount_currency"], "remaining_amount_currency": amounts["amount_currency"],
             "remaining_adjustment": amounts["adjustment"],
-            "remaining_adjustment_currency": amounts["adjustment_currency"], "rate": lot.rate,
+            "remaining_adjustment_currency": amounts["adjustment_currency"], "rate": lot.rate, "dollar_gap": gap,
         }
 
     def _move_cost_change(self, pieces):
@@ -185,7 +220,8 @@ class InvestmentOperation(models.Model):
         last.pool_id._apply_movement(None, "adjust", self)
 
     def _undo_cost_change(self):
-        self._get_company_pools().write({"cost_method": self.old_cost_method, "cost_scope": self.old_cost_scope})
+        self._get_company_pools().write({
+            "cost_method": self.old_cost_method, "cost_scope": self.old_cost_scope, "dollar": self.old_dollar or "official"})
 
 
 class InvestmentCostChange(models.TransientModel):
@@ -202,8 +238,9 @@ class InvestmentCostChange(models.TransientModel):
         string="Effective date", required=True, default=fields.Date.context_today,
         help="The previous operations keep their cost and their results.",
     )
-    cost_method = fields.Selection(COST_METHODS, string="New cost method", required=True, default="average")
-    cost_scope = fields.Selection(COST_SCOPES, string="New cost scope", required=True, default="account")
+    cost_method = fields.Selection(COST_METHODS, string="New cost method", help="Leave it empty to keep the current one.")
+    cost_scope = fields.Selection(COST_SCOPES, string="New cost scope", help="Leave it empty to keep the current one.")
+    dollar = fields.Selection(DOLLARS, string="New dollar", help="Leave it empty to keep the current one.")
     reason = fields.Char(required=True)
 
     @api.depends_context("company")
@@ -220,10 +257,15 @@ class InvestmentCostChange(models.TransientModel):
             raise AccessError(_("Only investment administrators can change the cost rule."))
         if not self.instrument_ids:
             raise UserError(_("Choose at least one instrument."))
-        operations = self.env["investment.operation"].create([{
-            "operation_type": "cost_change", "instrument_id": instrument.id, "trade_date": self.date,
-            "new_cost_method": self.cost_method, "new_cost_scope": self.cost_scope, "reason": self.reason,
-        } for instrument in self.instrument_ids])
+        Pool, vals_list = self.env["investment.cost.pool"], []
+        for instrument in self.instrument_ids:
+            method, scope = Pool._get_rule(self.env.company, instrument)
+            vals_list.append({
+                "operation_type": "cost_change", "instrument_id": instrument.id, "trade_date": self.date,
+                "new_cost_method": self.cost_method or method, "new_cost_scope": self.cost_scope or scope,
+                "new_dollar": self.dollar, "reason": self.reason,
+            })
+        operations = self.env["investment.operation"].create(vals_list)
         operations.action_confirm()
         return {
             "type": "ir.actions.act_window", "name": _("Changes of the cost rule"), "res_model": "investment.operation",

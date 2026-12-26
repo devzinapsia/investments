@@ -35,6 +35,7 @@
                             <field name="code"/>
                             <field name="behavior"/>
                             <field name="price_base"/>
+                            <field name="allows_dollar"/>
                         </group>
                         <group string="Default parameters" name="parameters">
                             <field name="cost_method" placeholder="Inherited" readonly="not can_edit_parameters"/>
@@ -44,6 +45,8 @@
                             <field name="profile_id" placeholder="Inherited" readonly="not can_edit_parameters"
                                    options="{'no_create': True}"/>
                             <field name="price_max_age" readonly="not can_edit_parameters"/>
+                            <field name="dollar" placeholder="Official dollar" readonly="not can_edit_parameters"
+                                   invisible="not allows_dollar"/>
                         </group>
                     </group>
                     <div class="text-muted">

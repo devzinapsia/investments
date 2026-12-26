@@ -52,7 +52,7 @@
               groups="group_investment_accountant"/>
     <menuitem id="menu_investment_settings" name="Settings" parent="menu_investment_config" sequence="1"
               action="action_investment_settings" groups="group_investment_admin"/>
-    <menuitem id="menu_investment_cost_change" name="Change the cost method or scope" parent="menu_investment_config"
+    <menuitem id="menu_investment_cost_change" name="Change the cost method, scope or dollar" parent="menu_investment_config"
               sequence="5" action="action_investment_cost_change" groups="group_investment_admin"/>
     <menuitem id="menu_investment_types" name="Instrument types" parent="menu_investment_config" sequence="10"
               action="action_investment_instrument_type"/>

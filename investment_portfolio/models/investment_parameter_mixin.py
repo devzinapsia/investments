@@ -3,7 +3,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .res_company import COST_METHODS, COST_SCOPES
+from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
 # Inheritable parameter -> res.company field with the global value, if any.
 PARAMETER_FIELDS = {
@@ -12,6 +12,8 @@ PARAMETER_FIELDS = {
     "profile_id": "investment_profile_id",
     "product_id": None,
     "price_max_age": "investment_price_max_age",
+    # Only for the types that allow it, so there is no global value.
+    "dollar": None,
 }
 
 
@@ -52,6 +54,11 @@ class InvestmentParameterMixin(models.AbstractModel):
         string="Maximum age of the prices", company_dependent=True, copy=False,
         help="Days a price can be used after its date. Leave it at zero to inherit the value.",
     )
+    dollar = fields.Selection(
+        DOLLARS, string="Dollar", company_dependent=True, copy=False,
+        help="Exchange rate of the operations and the prices in dollars. Leave it empty to inherit the value; "
+             "without any, the official one.",
+    )
     can_edit_parameters = fields.Boolean(string="Can edit parameters", compute="_compute_can_edit_parameters")
 
     def _get_parameter_company(self):
@@ -84,6 +91,16 @@ class InvestmentParameterMixin(models.AbstractModel):
     def _check_price_max_age(self):
         if any(record.price_max_age < 0 for record in self):
             raise ValidationError(_("The maximum age of the prices cannot be negative."))
+
+    @api.constrains("dollar")
+    def _check_dollar(self):
+        for record in self:
+            instrument_type = record.type_id if "type_id" in record._fields else record
+            if record.dollar in ("mep", "ccl") and not instrument_type.allows_dollar:
+                raise ValidationError(_(
+                    "%(type)s always uses the official rate: MEP and CCL are only for the instrument types that allow them.",
+                    type=instrument_type.display_name,
+                ))
 
     def _check_parameter_access(self):
         if not self.env.su and not self.env.user.has_group("investment_portfolio.group_investment_admin"):

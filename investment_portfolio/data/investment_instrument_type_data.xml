@@ -9,6 +9,7 @@
     <record id="instrument_type_cedear" model="investment.instrument.type">
         <field name="name">CEDEAR</field>
         <field name="code">CEDEAR</field>
+        <field name="allows_dollar" eval="True"/>
         <field name="sequence">20</field>
         <field name="behavior">quantity</field>
     </record>

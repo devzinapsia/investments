@@ -61,6 +61,7 @@
                             <field name="holding_loss_account_id" options="{'no_create': True}" placeholder="Interest expense account"/>
                             <field name="exchange_loss_account_id" options="{'no_create': True}" placeholder="Interest expense account"/>
                             <field name="dividend_income_account_id" options="{'no_create': True}" placeholder="Interest income account"/>
+                            <field name="dollar_gap_account_id" options="{'no_create': True}" placeholder="Exchange accounts"/>
                         </group>
                     </group>
                     <div class="text-muted">

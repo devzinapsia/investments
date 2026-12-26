@@ -240,6 +240,8 @@ class InvestmentOperation(models.Model):
             (self.sale_result, profile.sale_gain_account_id, profile.sale_loss_account_id, _("Sale result")),
             (self.fx_result, profile.exchange_gain_account_id, profile.exchange_loss_account_id,
              _("Exchange difference")),
+            (self.dollar_gap_result, profile.dollar_gap_account_id or profile.exchange_gain_account_id,
+             profile.dollar_gap_account_id or profile.exchange_loss_account_id, _("Gap between dollars")),
         ):
             if currency.is_zero(amount):
                 continue
@@ -250,7 +252,7 @@ class InvestmentOperation(models.Model):
             lines.append(self._prepare_entry_line(account, -amount, name, self.analytic_distribution))
         if not lines:
             return None
-        total = currency.round(self.sale_result + self.fx_result)
+        total = currency.round(self.sale_result + self.fx_result + self.dollar_gap_result)
         if not currency.is_zero(total):
             lines.insert(0, self._prepare_entry_line(
                 self.asset_account_id, total, _("Result of %(instrument)s", instrument=self.instrument_id.display_name)))

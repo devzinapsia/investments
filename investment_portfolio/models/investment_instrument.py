@@ -4,7 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from .investment_parameter_mixin import PARAMETER_FIELDS
-from .res_company import COST_METHODS, COST_SCOPES
+from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
 ISIN_RE = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 PARAMETER_SOURCES = [("instrument", "Instrument"), ("type", "Instrument type"), ("company", "Company settings"),
@@ -70,6 +70,13 @@ class InvestmentInstrument(models.Model):
     )
     price_max_age_source = fields.Selection(
         PARAMETER_SOURCES, string="Maximum age source", compute="_compute_effective_parameters",
+    )
+    allows_dollar = fields.Boolean(related="type_id.allows_dollar", string="Type allows MEP and CCL")
+    effective_dollar = fields.Selection(
+        DOLLARS, string="Effective dollar", compute="_compute_effective_parameters",
+    )
+    dollar_source = fields.Selection(
+        PARAMETER_SOURCES, string="Dollar source", compute="_compute_effective_parameters",
     )
     valuation_listing_id = fields.Many2one(
         "investment.instrument.listing", string="Valuation listing", ondelete="restrict", copy=False, tracking=True,
@@ -155,6 +162,20 @@ class InvestmentInstrument(models.Model):
             ("state", "=", "confirmed"), ("trade_date", "<=", day),
         ], order="trade_date desc", limit=1).trade_date
 
+    def _get_dollar_type(self, company, day=None):
+        """Dollar of the instrument: official, MEP or CCL. Fixed by its first
+        operation; ``day`` gives the one it had before a later change."""
+        self.ensure_one()
+        # sudo: called with the instruments already allowed to the user.
+        used = self.env["investment.cost.pool"].sudo()._get_used_pool(company, self._origin)
+        if not used:
+            return self.type_id.allows_dollar and self._get_effective_parameter("dollar", company)[0] or "official"
+        change = day and self.env["investment.operation"].sudo().search([
+            ("company_id", "=", company.id), ("instrument_id", "=", self._origin.id), ("state", "=", "confirmed"),
+            ("operation_type", "=", "cost_change"), ("trade_date", ">", day), ("old_dollar", "!=", False),
+        ], order="trade_date, id", limit=1)
+        return change.old_dollar if change else used.dollar
+
     def _is_fixed_change_allowed(self, new_id):
         # An instrument can be shared later. The opposite would take it away
         # from the other companies.
@@ -184,7 +205,7 @@ class InvestmentInstrument(models.Model):
                 return value, source
         return self._fields[name].convert_to_record(None, self), False
 
-    @api.depends("company_id", "type_id", *PARAMETER_FIELDS, *("type_id.%s" % name for name in PARAMETER_FIELDS))
+    @api.depends("company_id", "type_id", "type_id.allows_dollar", *PARAMETER_FIELDS, *("type_id.%s" % name for name in PARAMETER_FIELDS))
     @api.depends_context("company")
     def _compute_effective_parameters(self):
         for instrument in self:
@@ -198,12 +219,17 @@ class InvestmentInstrument(models.Model):
                 instrument._get_effective_parameter("product_id"))
             instrument.effective_price_max_age, instrument.price_max_age_source = (
                 instrument._get_effective_parameter("price_max_age"))
+            dollar, source = instrument._get_effective_parameter("dollar")
+            is_own = bool(instrument.type_id.allows_dollar and dollar)
+            instrument.effective_dollar = dollar if is_own else "official"
+            instrument.dollar_source = source if is_own else False
             used = self.env["investment.cost.pool"]._get_used_pool(
                 instrument.company_id or self.env.company, instrument._origin)
             if used:
                 instrument.effective_cost_method = used.cost_method
                 instrument.effective_cost_scope = used.cost_scope
-                instrument.cost_method_source = instrument.cost_scope_source = "operations"
+                instrument.effective_dollar = used.dollar
+                instrument.cost_method_source = instrument.cost_scope_source = instrument.dollar_source = "operations"
 
     @api.onchange("type_id")
     def _onchange_type_id(self):

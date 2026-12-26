@@ -25,6 +25,7 @@
                 <field name="cost_amount" optional="hide"/>
                 <field name="sale_result" optional="hide"/>
                 <field name="fx_result" optional="hide"/>
+                <field name="dollar_gap_result" optional="hide"/>
                 <field name="adjustment_amount" optional="hide"/>
                 <field name="original_result" optional="hide"/>
                 <field name="external_ref" optional="hide"/>
@@ -108,6 +109,8 @@
                             <field name="quantity" readonly="state != 'draft'" invisible="operation_type in ('split', 'cost_change')"/>
                             <field name="new_cost_method" readonly="state != 'draft'" invisible="operation_type != 'cost_change'"/>
                             <field name="new_cost_scope" readonly="state != 'draft'" invisible="operation_type != 'cost_change'"/>
+                            <field name="new_dollar" readonly="state != 'draft'" invisible="operation_type != 'cost_change'"/>
+                            <field name="old_dollar" invisible="not old_dollar"/>
                             <field name="old_cost_method" invisible="not old_cost_method"/>
                             <field name="old_cost_scope" invisible="not old_cost_scope"/>
                             <field name="reason" readonly="state != 'draft'" invisible="operation_type != 'cost_change'"/>
@@ -136,10 +139,10 @@
                             <div invisible="operation_type in ('transfer', 'split', 'cost_change') or not is_foreign">
                                 <field name="rate" readonly="state != 'draft'" class="oe_inline"/>
                                 <span class="text-muted" invisible="state != 'draft' or not rate_date">
-                                    Official rate of <field name="rate_date" class="oe_inline"/>
+                                    <field name="dollar" class="oe_inline" readonly="1"/>, <field name="rate_date" class="oe_inline"/>
                                 </span>
                                 <div class="text-warning" invisible="state != 'draft' or rate_date or rate">
-                                    There is no official rate for this date. Enter it.
+                                    There is no rate for this date. Enter it.
                                 </div>
                             </div>
                         </group>
@@ -162,6 +165,7 @@
                             <field name="adjustment_amount" invisible="not adjustment_amount"/>
                             <field name="sale_result" invisible="operation_type != 'sell'"/>
                             <field name="fx_result" invisible="operation_type != 'sell' or not is_foreign"/>
+                            <field name="dollar_gap_result" invisible="not dollar_gap_result"/>
                             <field name="original_result" invisible="operation_type != 'sell' or not adjustment_amount"/>
                         </group>
                     </group>
@@ -347,6 +351,7 @@
                     <field name="date" options="{'max_date': 'today'}"/>
                     <field name="cost_method"/>
                     <field name="cost_scope"/>
+                    <field name="dollar"/>
                     <field name="reason"/>
                 </group>
                 <footer>
@@ -357,7 +362,7 @@
         </field>
     </record>
     <record id="action_investment_cost_change" model="ir.actions.act_window">
-        <field name="name">Change the cost method or scope</field>
+        <field name="name">Change the cost method, scope or dollar</field>
         <field name="res_model">investment.cost.change</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

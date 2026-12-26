@@ -23,6 +23,11 @@ class InvestmentInstrumentType(models.Model):
 
     _price_base_positive = models.Constraint("CHECK (price_base > 0)", "The price base must be greater than zero.")
 
+    allows_dollar = fields.Boolean(
+        string="Allows MEP and CCL", tracking=True,
+        help="Its instruments can use the MEP or the CCL dollar, as CEDEARs do. The others always use the official one.",
+    )
+
     _code_uniq = models.Constraint("UNIQUE (code)", "The code of the instrument type must be unique.")
 
     @api.model

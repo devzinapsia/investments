@@ -65,6 +65,7 @@
                         <group invisible="not line_ids">
                             <field name="price_result"/>
                             <field name="fx_result"/>
+                            <field name="dollar_gap_result" invisible="not dollar_gap_result"/>
                             <field name="result"/>
                         </group>
                     </group>
@@ -89,6 +90,7 @@
                                     <field name="new_value" readonly="1" invisible="issue"/>
                                     <field name="price_result" readonly="1" optional="hide" invisible="issue"/>
                                     <field name="fx_result" readonly="1" optional="hide" invisible="issue"/>
+                                    <field name="dollar_gap_result" readonly="1" optional="hide" invisible="issue"/>
                                     <field name="result" readonly="1" sum="Total" invisible="issue"/>
                                     <field name="company_currency_id" column_invisible="True"/>
                                 </list>
