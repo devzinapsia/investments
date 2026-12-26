@@ -5,6 +5,7 @@
 <li>Crear antes las cuentas en entidades y los instrumentos. El archivo no los crea.</li>
 <li>Entrar en <em>Inversiones &gt; Operaciones &gt; Importar carga inicial</em> y descargar la plantilla.</li>
 <li>Completar una fila por cada compra que todavía esté en cartera, con su cantidad, costo total, fecha original y una referencia única.</li>
+<li>Completar el <strong>Valor contable a la fecha de corte</strong> si en los libros la tenencia no está al costo. Ver más abajo.</li>
 <li>Elegir la <strong>fecha de corte</strong>: la fecha de las operaciones y de sus asientos.</li>
 <li>Subir el archivo y hacer clic en <strong>Revisar archivo</strong>. Se muestran los errores de cada fila.</li>
 <li>Sin errores, hacer clic en <strong>Importar</strong>.</li>
@@ -15,6 +16,23 @@
 <li>La referencia evita cargar dos veces lo mismo.</li>
 <li>En moneda extranjera, el tipo de cambio es obligatorio.</li>
 </ul>
+<h2>Valor contable a la fecha de corte</h2>
+<p>Es opcional y va en pesos (o en la moneda de la compañía). Se usa cuando la contabilidad ya registró ganancias o pérdidas por tenencia. Por ejemplo: 100 acciones costaron 100.000 y en los libros valen 150.000.</p>
+<ul>
+<li><strong>Con el valor contable:</strong> entran por 150.000. Si a fin de mes valen 160.000, el resultado del mes es 10.000.</li>
+<li><strong>Sin completarlo:</strong> entran por 100.000 y el resultado del mes sería 60.000, aunque 50.000 sean de antes.</li>
+</ul>
+<p>La posición conserva el costo original, así que la ganancia total sigue siendo 60.000. En moneda extranjera, si el valor contable es distinto del costo, los resultados no separan el precio de la diferencia de cambio hasta vender toda la tenencia. El total es correcto.</p>
+<h2>Plazos fijos vigentes</h2>
+<p>Tienen su propia carga, porque hay que conocer su vencimiento y su tasa. No generan factura ni pago. Después se valúan y se cobran como cualquier otro.</p>
+<p><strong>De a uno:</strong></p>
+<ol>
+<li>En <em>Inversiones &gt; Operaciones &gt; Plazos fijos</em>, crear el plazo fijo con los datos del certificado y su fecha de constitución original.</li>
+<li>En lugar de Constituir, hacer clic en <strong>Registrar como carga inicial</strong>.</li>
+<li>Elegir la fecha de corte. El módulo propone el interés devengado y, en moneda extranjera, el tipo de cambio oficial. Los dos se pueden corregir para que coincidan con la contabilidad.</li>
+</ol>
+<p><strong>Con Excel:</strong> en <em>Inversiones &gt; Operaciones &gt; Importar plazos fijos vigentes</em>, hasta 300 por archivo. El certificado es obligatorio y evita cargar dos veces el mismo.</p>
+<p>Ejemplo: un plazo fijo de 1.000.000 a 30 días con TNA 36,5 %, cargado a los 10 días, entra por 1.010.000. Hasta el vencimiento se registran como resultado los 20.000 que faltan.</p>
 <h2>A mano</h2>
 <p>En <em>Inversiones &gt; Operaciones &gt; Todas las operaciones</em>, crear una operación de tipo <strong>Carga inicial</strong>.</p>
 <h2>Con o sin asiento</h2>

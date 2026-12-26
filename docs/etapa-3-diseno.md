@@ -113,6 +113,30 @@ Vencimiento: nota de crédito por capital más intereses, y asiento con el inter
 - **Renovación:** cierra el anterior y constituye el nuevo. Los dos documentos se compensan entre sí y solo queda abierto lo que entra o sale del banco.
 - **Precancelación** (UVA): fecha y tasa de precancelación. El devengado de más se revierte contra intereses.
 
+### Inversiones previas (agregado y aprobado el 26/12/2026)
+Una empresa puede empezar a usar el módulo con inversiones vigentes. Todas entran a una **fecha de corte**, con su valor contable a ese día, para que lo ganado antes no aparezca como resultado del período actual.
+
+| Inversión | Hoy | Se agrega |
+|---|---|---|
+| Acciones, CEDEARs y fondos | "Importar saldos iniciales": cantidad, costo y fecha de compra | Columna opcional "Valor contable a la fecha de corte". Vacía, entra al costo como ahora |
+| Plazos fijos | No se pueden cargar | Botón "Registrar como carga inicial" e importación por Excel |
+
+**Plazo fijo previo**
+- Se cargan los datos del certificado, con su fecha de constitución original, y la fecha de corte.
+- El módulo propone capital, ajuste UVA e interés devengado al corte. Se pueden corregir para coincidir con la contabilidad.
+- UVA: el índice de constitución se puede escribir a mano, porque puede ser anterior a los cargados.
+- Moneda extranjera: propone la cotización oficial del corte, editable. La diferencia de cambio corre desde esa fecha.
+- No genera factura ni pago: el dinero ya salió. El vencimiento, el cobro y la renovación siguen como en cualquier otro.
+- Opción "Sin asiento", para cuando el saldo ya está en el asiento de apertura.
+- Solo Contador.
+
+Asiento a la fecha de corte:
+
+| Cuenta | Debe | Haber |
+|---|---|---|
+| Inversiones | Valor contable al corte | |
+| Contrapartida de saldos iniciales | | Valor contable al corte |
+
 ### Pantallas
 - **Operaciones > Plazos fijos:** lista, calendario de vencimientos y formulario, con el chatter abajo.
 - Botones: Constituir, Cobrar, Renovar, Precancelar, Cancelar.
@@ -131,7 +155,11 @@ Cotización cada 100 nominales, cronograma de rentas y amortizaciones, valor res
 2. Esperar el cierre y resultado en dólares.
 3. Índices: UVA y CER, manual y por Excel.
 4. Plazo fijo tradicional: constitución, devengamiento, cobro y posición.
-5. Plazo fijo UVA, renovación y precancelación.
+5. Plazo fijo UVA, renovación y precancelación, e inversiones previas:
+   1. Inversiones previas: plazos fijos tradicionales y valor contable en la importación existente.
+   2. Plazo fijo UVA, también como saldo inicial.
+   3. Precancelación.
+   4. Renovación.
 6. Actualizar el instructivo.
 7. Diseño de bonos, para aprobar.
 
@@ -154,6 +182,12 @@ Cotización cada 100 nominales, cronograma de rentas y amortizaciones, valor res
 | 13 | Pesos, dólares y euros en la misma cuenta | Cada uno se paga y cobra por el diario de su moneda |
 | 14 | Plazo fijo en euros sin diario en euros en la cuenta | No se constituye; el aviso indica la moneda |
 | 15 | Acción argentina, fondo o plazo fijo en dólares con MEP cargado | Usa el dólar oficial; no se puede elegir MEP ni CCL |
+| 16 | Plazo fijo del caso 6 cargado a los 10 días como saldo inicial; se valúa a los 20 y se cobra | Entra por 1.010.000; valuación de 10.000; cobro de 1.030.000 con interés de 10.000; Inversiones en cero |
+| 17 | Plazo fijo del caso 11 cargado a los 10 días, tipo de cambio 1.100; vence con 1.150 | Entra por 11.011.000; interés 23.000; diferencia de cambio 500.500 |
+| 18 | Acción con costo 100.000 y valor contable 150.000 al corte; fin de mes a 160.000 | Resultado del mes 10.000; ganancia total en la posición 60.000 |
+| 19 | UVA del caso 8 cargado a los 30 días con índice 1.020 | Entra por 1.020.838,36; quedan 30.000 de ajuste y 1.261,64 de interés |
+| 20 | Casos 16 y 18 con "Sin asiento" | Misma posición y mismos resultados, sin asiento de apertura |
+| 21 | Un Operador intenta cargar un saldo inicial | Se rechaza |
 
 Después de cada caso: cuenta de Inversiones = valor contable de la posición = libro.
 
@@ -169,3 +203,4 @@ Después de cada caso: cuenta de Inversiones = valor contable de la posición = 
 **A validar con el contador**
 - Usar MEP o CCL en los asientos (D-02). Se desarrolla como parámetro apagado: sin su OK, queda en oficial.
 - Asientos de plazos fijos, ajuste UVA y retenciones (D-10).
+- Inversiones previas: entrar por el valor contable al corte, y la contrapartida (D-10).

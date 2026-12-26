@@ -8,7 +8,7 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 |---|---|---|---|
 | D-01 | Comprobante que respalda los cargos en cada entidad y su tipo de documento | Contador | No. Queda en borrador |
 | D-02 | Si se acepta valuar con MEP o CCL en el balance, y cómo exponer la brecha inicial | Contador | Etapa 2 |
-| D-10 | Asientos de plazos fijos: devengamiento, ajuste UVA, renovación y retenciones (`etapa-3-diseno.md`) | Contador | Uso en producción |
+| D-10 | Asientos de plazos fijos: devengamiento, ajuste UVA, renovación, retenciones y saldos iniciales por el valor contable al corte (`etapa-3-diseno.md`) | Contador | Uso en producción |
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
@@ -152,3 +152,4 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Fuentes del catálogo | Datos del 23/12/2026. Códigos: BYMA. Nombres de CEDEARs: listados públicos de EE. UU. Fondos: planilla diaria de CAFCI. Los términos de BYMA prohíben reproducir su contenido y piden licencia para redistribuir datos; Zinapsia lo sabía al decidir. No se encontraron los de CAFCI |
 | Qué queda afuera del catálogo | Variantes de plazo, derechos de suscripción, códigos sin cotización confirmada, códigos que hoy son de otra empresa y fondos en liquidación. Se pueden crear a mano |
 | `account_payment_authorization_payment_pro` | No se tiene en cuenta: sin adaptaciones ni pruebas con ese módulo. Instalado, borra el vínculo entre el pago y la factura, y el control de doble pago no funciona si el diario no tiene cuenta de pagos pendientes |
+| Valor contable en la carga inicial | Opcional, en moneda de la compañía. En una tenencia en moneda extranjera, si difiere del costo, precio y diferencia de cambio quedan juntos hasta venderla toda, también para las compras posteriores del mismo instrumento. A validar con el contador (D-10) |
