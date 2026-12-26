@@ -13,7 +13,9 @@
 
 **Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`). Paso 2, esperar el cierre y resultado en dólares, desarrollado (`19.0.1.12.0`). Paso 3, índices UVA y CER, desarrollado (`19.0.1.13.0`). Paso 4, plazo fijo tradicional, desarrollado: módulo nuevo `investment_term_deposit` (`19.0.1.0.0`) y puntos de extensión en la base (`19.0.1.14.0`). La misma versión de la base separa acciones argentinas y del exterior, y muestra en cada tipo los valores que hereda.
 
-**Siguiente:** aprobar el plan del catálogo de instrumentos (acciones, CEDEARs y fondos por sociedad gerente) y seguir con el paso 5: UVA, renovación y precancelación. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+**Catálogo de mercado** (`19.0.1.15.0`): desarrollado. 73 acciones, 420 CEDEARs y 4.348 fondos de 61 sociedades gerentes, en `data/investment.market.catalog.csv`. Es una foto del 23/12/2026: hay que actualizarla con cada versión.
+
+**Siguiente:** paso 5: UVA, renovación y precancelación. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
 
 **Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, La hoja contable detalla cuentas, diarios, productos y perfiles. Falta, en el paso 6: dólar por instrumento, esperar el cierre e índices.
 

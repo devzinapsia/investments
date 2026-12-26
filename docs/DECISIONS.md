@@ -148,4 +148,7 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Parámetros del tipo | Se siguen heredando. El tipo muestra el valor en uso de método, alcance y perfil |
 | Plazos fijos | Siempre dólar oficial, en cualquier moneda, contra el diario bancario de esa moneda |
 | Desinstalar plazos fijos | Las tenencias y sus documentos quedan en la base como instrumentos comunes |
-| Catálogo de instrumentos | Las listas de acciones argentinas, CEDEARs y fondos (con su sociedad gerente) van incluidas en el módulo como valores por defecto. Para bonos se aplica el mismo criterio. Falta revisar los términos de uso de BYMA y CAFCI, porque el repositorio es público |
+| Catálogo de instrumentos | Zinapsia decidió incluir en el módulo la lista completa de acciones argentinas, CEDEARs y fondos, con su sociedad gerente. Para bonos se aplica el mismo criterio. Se carga lo que elige el usuario: nada se crea al instalar |
+| Fuentes del catálogo | Datos del 23/12/2026. Códigos: BYMA. Nombres de CEDEARs: listados públicos de EE. UU. Fondos: planilla diaria de CAFCI. Los términos de BYMA prohíben reproducir su contenido y piden licencia para redistribuir datos; Zinapsia lo sabía al decidir. No se encontraron los de CAFCI |
+| Qué queda afuera del catálogo | Variantes de plazo, derechos de suscripción, códigos sin cotización confirmada, códigos que hoy son de otra empresa y fondos en liquidación. Se pueden crear a mano |
+| `account_payment_authorization_payment_pro` | No se tiene en cuenta: sin adaptaciones ni pruebas con ese módulo. Instalado, borra el vínculo entre el pago y la factura, y el control de doble pago no funciona si el diario no tiene cuenta de pagos pendientes |
