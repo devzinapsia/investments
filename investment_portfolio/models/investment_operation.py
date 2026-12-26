@@ -29,7 +29,7 @@ DRAFT_FIELDS = {
     "exact_amount", "new_cost_method", "new_cost_scope", "new_dollar", "reason", "record_date", "ratio_new", "ratio_old",
     "operation_type", "account_id", "dest_account_id", "instrument_id", "listing_id", "trade_date",
     "settlement_date", "quantity", "price", "currency_id", "rate", "charge_ids", "external_ref",
-    "analytic_distribution", "opening_without_entry", "opening_cost", "acquisition_date",
+    "analytic_distribution", "opening_without_entry", "opening_cost", "opening_book_value", "acquisition_date",
 }
 # What can still be completed while the operation waits for the close.
 WAITING_FIELDS = {"price", "rate", "charge_ids", "external_ref", "settlement_date", "analytic_distribution"}
@@ -129,6 +129,11 @@ class InvestmentOperation(models.Model):
     opening_cost = fields.Monetary(
         string="Exact total cost",
         help="Total cost of the opening balance, in its currency. If it is set, the price is calculated from it.",
+    )
+    opening_book_value = fields.Monetary(
+        string="Book value at the cut-off date", currency_field="company_currency_id",
+        help="Value of the holding in the accounting at the date of the opening balance, in company currency. What it "
+             "gained before is not a result of the current period. If empty, the holding starts at its cost.",
     )
     exact_amount = fields.Monetary(
         string="Exact amount",
@@ -266,7 +271,7 @@ class InvestmentOperation(models.Model):
         if self.operation_type != "dividend":
             self.record_date = False
         if self.operation_type != "opening":
-            self.opening_without_entry = self.opening_cost = self.acquisition_date = False
+            self.opening_without_entry = self.opening_cost = self.opening_book_value = self.acquisition_date = False
         if self.operation_type not in ("buy", "sell"):
             self.exact_amount = False
 
@@ -678,8 +683,10 @@ class InvestmentOperation(models.Model):
             raise UserError(_("Only purchases, sales and dividends have charges."))
         if self.operation_type == "dividend":
             self._validate_dividend()
-        if self.operation_type != "opening" and (self.opening_cost or self.acquisition_date):
-            raise UserError(_("Only opening balances have an exact cost and an original purchase date."))
+        if self.operation_type != "opening" and (self.opening_cost or self.opening_book_value or self.acquisition_date):
+            raise UserError(_("Only opening balances have an exact cost, a book value and an original purchase date."))
+        if self.opening_book_value < 0:
+            raise UserError(_("The book value at the cut-off date cannot be negative."))
         self._validate_exact_amount()
         if self.acquisition_date and self.acquisition_date > self.trade_date:
             raise UserError(_("The original purchase date cannot be after the trade date."))
@@ -860,21 +867,41 @@ class InvestmentOperation(models.Model):
             **{name: item[name] for name in AMOUNT_FIELDS},
         } for item in selected])
 
+    def _get_opening_adjustment(self, cost):
+        """What the holding had already gained at the cut-off date.
+
+        :return: adjustment, the same in the currency of the operation, and
+            whether that second amount is unknown
+        """
+        self.ensure_one()
+        if self.operation_type != "opening" or not self.opening_book_value:
+            return 0.0, 0.0, False
+        adjustment = self.company_currency_id.round(self.opening_book_value - cost)
+        if self.is_foreign and adjustment:
+            # The price and the exchange rate behind the book value are not known.
+            return adjustment, 0.0, True
+        return adjustment, adjustment, False
+
     def _process_acquisition(self, pool, profile):
         cost, amount_currency = self._get_acquisition_cost(profile)
+        adjustment, adjustment_currency, is_mixed = self._get_opening_adjustment(cost)
         self._create_lots([{
             "pool_id": pool.id, "account_id": self.account_id.id,
             "date": self.acquisition_date or self.trade_date,
             "initial_quantity": self.quantity, "remaining_quantity": self.quantity,
             "cost": cost, "remaining_cost": cost, "currency_id": self.currency_id.id,
             "amount_currency": amount_currency, "remaining_amount_currency": amount_currency, "rate": self.rate,
+            # With the average it is only in the pool.
+            "remaining_adjustment": adjustment if pool.cost_method == "fifo" else 0.0,
+            "remaining_adjustment_currency": adjustment_currency if pool.cost_method == "fifo" else 0.0,
             "dollar_gap": self._get_dollar_gap(),
         }])
         movement = {
-            "quantity": self.quantity, "cost": cost, "currency_id": self.currency_id.id, "amount_currency": amount_currency}
+            "quantity": self.quantity, "cost": cost, "currency_id": self.currency_id.id, "amount_currency": amount_currency,
+            "adjustment": adjustment, "adjustment_currency": adjustment_currency, "is_adjustment_mixed": is_mixed}
         self._create_ledger([{"pool_id": pool.id, "account_id": self.account_id.id, **movement}])
         pool._apply_movement(movement, "in", self)
-        return {"cost_amount": cost}
+        return {"cost_amount": cost, "adjustment_amount": adjustment}
 
     def _process_sale(self, pool):
         self._check_available(pool)

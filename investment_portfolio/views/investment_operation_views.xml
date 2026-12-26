@@ -137,6 +137,7 @@
                             <field name="available_quantity"
                                    invisible="state not in ('draft', 'waiting') or operation_type not in ('sell', 'transfer')"/>
                             <field name="opening_cost" readonly="state != 'draft'" invisible="operation_type != 'opening'"/>
+                            <field name="opening_book_value" readonly="state != 'draft'" invisible="operation_type != 'opening'"/>
                             <field name="behavior" invisible="1"/>
                             <field name="exact_amount" readonly="state != 'draft'"
                                    invisible="behavior != 'fund' or operation_type not in ('buy', 'sell')"/>

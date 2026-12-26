@@ -154,6 +154,8 @@ Usage
    row has errors, click **Import**. The accounts and the instruments must exist,
    and each file accepts up to 500 rows. A reference already used in the account
    is refused, so the same file is never imported twice.
+   If the accounting does not carry a holding at its cost, enter its book value at
+   the cut-off date too: what it gained before is not a result of the period.
 #. Load the prices in *Investments > Prices*, by hand or with *Import prices*, and
    the MEP and CCL dollars with *Import dollars* or *Calculate dollars*.
 #. At the end of the period, create a valuation in *Investments > Valuations*

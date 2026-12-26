@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:10+0000\n"
-"PO-Revision-Date: 2026-12-26 13:10+0000\n"
+"POT-Creation-Date: 2026-12-26 13:38+0000\n"
+"PO-Revision-Date: 2026-12-26 13:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -851,6 +851,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__book_value
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__book_value
 msgid "Book value"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__book_value
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__opening_book_value
+msgid "Book value at the cut-off date"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Book value: optional, in company currency. What the accounting says at the "
+"cut-off date. If empty, the cost."
 msgstr ""
 
 #. module: investment_portfolio
@@ -3739,7 +3755,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid ""
-"Only opening balances have an exact cost and an original purchase date."
+"Only opening balances have an exact cost, a book value and an original "
+"purchase date."
 msgstr ""
 
 #. module: investment_portfolio
@@ -4675,6 +4692,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "The book value at the cut-off date cannot be negative."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_market_catalog.py:0
 msgid "The chosen instruments are already loaded."
 msgstr ""
@@ -5425,8 +5448,14 @@ msgid "Total"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__total_book_value
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
 msgid "Total book value"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Total book value:"
 msgstr ""
 
 #. module: investment_portfolio
@@ -5605,6 +5634,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__value
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__value
 msgid "Value"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__opening_book_value
+msgid ""
+"Value of the holding in the accounting at the date of the opening balance, "
+"in company currency. What it gained before is not a result of the current "
+"period. If empty, the holding starts at its cost."
 msgstr ""
 
 #. module: investment_portfolio

@@ -10,7 +10,7 @@ MAX_ROWS = 500
 # Columns of the file, in order, and their width in the template.
 COLUMNS = [
     ("reference", 14), ("account", 18), ("instrument", 26), ("acquisition_date", 22),
-    ("quantity", 16), ("currency", 10), ("cost", 18), ("rate", 28),
+    ("quantity", 16), ("currency", 10), ("cost", 18), ("rate", 28), ("book_value", 30),
 ]
 
 
@@ -25,7 +25,7 @@ class InvestmentOpeningImport(models.TransientModel):
     _column_types = {
         "reference": ("text", True), "account": ("text", True), "instrument": ("text", True),
         "acquisition_date": ("date", False), "quantity": ("number", True), "currency": ("text", True),
-        "cost": ("number", True), "rate": ("number", False),
+        "cost": ("number", True), "rate": ("number", False), "book_value": ("number", False),
     }
 
     date = fields.Date(
@@ -37,6 +37,8 @@ class InvestmentOpeningImport(models.TransientModel):
         help="Use it when the balance is already in the opening entry of the accounting.",
     )
     total_cost = fields.Monetary(string="Total cost", currency_field="company_currency_id", readonly=True)
+    total_book_value = fields.Monetary(
+        string="Total book value", currency_field="company_currency_id", readonly=True)
     line_ids = fields.One2many("investment.opening.import.line", "import_id", string="Lines", readonly=True)
 
     @api.onchange("date", "without_entry")
@@ -51,7 +53,10 @@ class InvestmentOpeningImport(models.TransientModel):
         return _("Import opening balances"), _("Investment opening balances")
 
     def _get_check_vals(self, rows):
-        return {"total_cost": sum(row["company_cost"] for row in rows)}
+        return {
+            "total_cost": sum(row["company_cost"] for row in rows),
+            "total_book_value": sum(row.get("book_value") or row["company_cost"] for row in rows),
+        }
 
     def _import_rows(self, rows):
         operations = self.env["investment.operation"].create([self._prepare_operation_vals(row) for row in rows])
@@ -78,6 +83,7 @@ class InvestmentOpeningImport(models.TransientModel):
             _("Currency"),
             _("Total cost"),
             _("Exchange rate of the purchase"),
+            _("Book value at the cut-off date"),
         ]
         return [(key, label, width) for (key, width), label in zip(COLUMNS, labels)]
 
@@ -159,6 +165,7 @@ class InvestmentOpeningImport(models.TransientModel):
             "quantity": quantity,
             "cost": currency.round(values["cost"]),
             "rate": float_round(rate, precision_digits=6),
+            "book_value": self.env.company.currency_id.round(values["book_value"] or 0.0),
         }
 
     def _prepare_operation_vals(self, row):
@@ -170,6 +177,7 @@ class InvestmentOpeningImport(models.TransientModel):
             "acquisition_date": row["acquisition_date"],
             "quantity": row["quantity"],
             "opening_cost": row["cost"],
+            "opening_book_value": row["book_value"],
             "currency_id": row["currency_id"],
             "rate": row["rate"],
             "external_ref": row["reference"],
@@ -208,6 +216,7 @@ class InvestmentOpeningImport(models.TransientModel):
             _("Original purchase date: optional. It sets the order of FIFO. If empty, the cut-off date is used."),
             _("Total cost: in the currency of the row, without charges nor VAT."),
             _("Exchange rate: only for currencies other than the one of the company, at the purchase date."),
+            _("Book value: optional, in company currency. What the accounting says at the cut-off date. If empty, the cost."),
         ]
         company = self.env.company
         accounts = self.env["investment.account"].search([("company_id", "=", company.id)])
@@ -242,4 +251,5 @@ class InvestmentOpeningImportLine(models.TransientModel):
     rate = fields.Float(string="Exchange rate", digits=(16, 6))
     company_currency_id = fields.Many2one(related="import_id.company_currency_id", string="Company currency")
     company_cost = fields.Monetary(string="Cost in company currency", currency_field="company_currency_id")
+    book_value = fields.Monetary(string="Book value at the cut-off date", currency_field="company_currency_id")
     error = fields.Char()

@@ -31,6 +31,7 @@
                         <div>The file is ready to import.</div>
                         <div>Rows: <field name="row_count" class="oe_inline"/></div>
                         <div>Total cost: <field name="total_cost" class="oe_inline"/></div>
+                        <div>Total book value: <field name="total_book_value" class="oe_inline"/></div>
                     </div>
                     <field name="line_ids" invisible="not is_checked" readonly="1">
                         <list create="0" edit="0" delete="0" decoration-danger="error" limit="40">
@@ -46,6 +47,7 @@
                             <field name="rate" column_invisible="parent.error_count" optional="hide"/>
                             <field name="company_currency_id" column_invisible="True"/>
                             <field name="company_cost" column_invisible="parent.error_count"/>
+                            <field name="book_value" column_invisible="parent.error_count" optional="show"/>
                         </list>
                     </field>
                 </sheet>

@@ -209,4 +209,5 @@ class InvestmentCommon(AccountTestInvoicingCommon):
                 ("state", "in", ("confirmed", "settled")),
             ])
             cost = sum(self.env["investment.cost.pool"].search([("asset_account_id", "=", account.id)]).mapped("book_value"))
-            self.assertAlmostEqual(balance or 0.0, cost - sum(without_entry.mapped("cost_amount")), 2)
+            self.assertAlmostEqual(balance or 0.0, cost - sum(
+                operation.cost_amount + operation.adjustment_amount for operation in without_entry), 2)

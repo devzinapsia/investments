@@ -46,8 +46,8 @@ class TestOpeningImport(InvestmentCommon):
         return output.getvalue()
 
     def _row(self, reference="CI-001", account="B-1", instrument="SHRD", day=None, quantity=100, currency=None,
-             cost=1000, rate=None):
-        return [reference, account, instrument, day, quantity, currency or self.local, cost, rate]
+             cost=1000, rate=None, book_value=None):
+        return [reference, account, instrument, day, quantity, currency or self.local, cost, rate, book_value]
 
     def _import(self, rows, **vals):
         action = self._wizard(rows, **vals).action_import()
@@ -104,6 +104,92 @@ class TestOpeningImport(InvestmentCommon):
             self.assertEqual((operation.quantity, operation.cost_amount), (quantity, cost))
             self.assertAlmostEqual(operation.price, cost / quantity, 6)
         self._assert_books()
+
+    def test_e3_18_book_value(self):
+        """What it gained before the cut-off is not a result of the period."""
+        for method in ("average", "fifo"):
+            for without_entry in (False, True):
+                instrument = self.instrument.copy({"ticker": "BV%s%s" % (method[:1].upper(), int(without_entry))})
+                instrument.cost_method = method
+                wizard = self._wizard([self._row(
+                    instrument.ticker, instrument=instrument.ticker, cost=100000, book_value=150000)], without_entry=without_entry)
+                wizard.action_check()
+                self.assertEqual((wizard.total_cost, wizard.total_book_value), (100000, 150000))
+                operation = self.env["investment.operation"].search(wizard.action_import()["domain"])
+                self.assertEqual((operation.cost_amount, operation.adjustment_amount), (100000, 50000))
+                self.assertEqual(bool(operation.move_ids), not without_entry)
+                pool = self._pool(self.broker_account, instrument)
+                self.assertEqual((pool.cost, pool.book_value), (100000, 150000))
+                self._assert_books()
+                sale = self._operation("sell", 50, 1600, days=1, instrument_id=instrument.id)
+                self.assertEqual((sale.sale_result, sale.original_result), (5000, 30000))
+                self._assert_books()
+                sale.action_cancel()
+                operation.action_cancel()
+                self.assertEqual(pool.book_value, 0)
+                self._assert_books()
+
+    def test_book_value_and_valuation(self):
+        operation = self._import([self._row(cost=100000, book_value=150000)])
+        self._set_price(1600, 1)
+        valuation = self.env["investment.valuation"].create({"date": self.day + timedelta(days=1)})
+        valuation.action_calculate()
+        valuation.action_confirm()
+        self.assertEqual(valuation.price_result, 10000)
+        pool = self._pool(self.broker_account, self.instrument)
+        self.assertEqual((pool.cost, pool.adjustment), (100000, 60000))
+        self._assert_books()
+        valuation.action_reverse()
+        self.assertEqual(pool.book_value, 150000)
+        operation.action_cancel()
+        self._assert_books()
+
+    def test_book_value_in_foreign_currency(self):
+        """Price and exchange cannot be told apart until it is sold out,
+        unless the book value is the cost."""
+        operation = self._import([self._row(currency=self.foreign.name, cost=100, rate=1000, book_value=130000)])
+        entry = operation.result_move_id.line_ids.filtered(lambda line: line.balance > 0)
+        self.assertEqual((entry.balance, entry.amount_currency), (130000, 100))
+        sale = self._operation("sell", 100, 1.2, days=1, **self._foreign(1200))
+        self.assertEqual((sale.sale_result, sale.fx_result), (14000, 0))
+        self._assert_books()
+        self._import([self._row("CI-009", "B-2", currency=self.foreign.name, cost=100, rate=1000, book_value=100000)])
+        sale = self._operation("sell", 100, 1.2, days=1, **{**self._foreign(1200), "account_id": self.bank_account.id})
+        self.assertEqual((sale.sale_result, sale.fx_result), (24000, 20000))
+        self._assert_books()
+
+    def test_book_value_and_change_of_the_cost_method(self):
+        admin = self.users["admin"]
+        for index, (old, new) in enumerate((("average", "fifo"), ("fifo", "average"))):
+            for is_valued in (False, True):
+                instrument = self.instrument.copy({"ticker": "CM%s%s" % (index, int(is_valued)), "cost_method": old})
+                self._import([
+                    self._row("%s-1" % instrument.ticker, instrument=instrument.ticker, quantity=60, cost=60000, book_value=100000),
+                    self._row("%s-2" % instrument.ticker, instrument=instrument.ticker, quantity=40, cost=40000, book_value=50000)])
+                expected = 150000
+                if is_valued:
+                    self._set_price(1600, index + 1, instrument)
+                    valuation = self.env["investment.valuation"].create({"date": self.day + timedelta(days=index + 1)})
+                    valuation.action_calculate()
+                    valuation.line_ids.filtered("issue").write({"is_excluded": True, "exclusion_reason": "x"})
+                    valuation.action_confirm()
+                    expected = 160000
+                self._assert_books()
+                action = self.env["investment.cost.change"].with_user(admin).create({
+                    "instrument_ids": instrument.ids, "date": self.day + timedelta(days=4), "cost_method": new,
+                    "reason": "x"}).action_change()
+                change = self.env["investment.operation"].search([
+                    ("instrument_id", "=", instrument.id), ("operation_type", "=", "cost_change")])
+                self.assertTrue(action and len(change) == 1)
+                pools = self.env["investment.cost.pool"].search([("instrument_id", "=", instrument.id)])
+                self.assertEqual(sum(pools.mapped("book_value")), expected)
+                self._assert_books()
+                sale = self._operation("sell", 50, 1600, days=5, instrument_id=instrument.id)
+                self._assert_books()
+                sale.action_cancel()
+                change.with_user(admin).action_cancel()
+                self.assertEqual(sum(pools.mapped("book_value")), expected)
+                self._assert_books()
 
     def test_original_date_orders_fifo(self):
         self.instrument.cost_method = "fifo"
@@ -352,7 +438,7 @@ class TestOpeningImport(InvestmentCommon):
         self.assertIn("does not exist", self._error(self._row(account=account_b.number)))
 
     def test_exact_cost_only_in_openings(self):
-        for vals in ({"opening_cost": 5}, {"acquisition_date": self.day}):
+        for vals in ({"opening_cost": 5}, {"opening_book_value": 5}, {"acquisition_date": self.day}):
             with self.assertRaises(UserError):
                 self._operation("buy", 1, 10, **vals)
         with self.assertRaises(UserError):

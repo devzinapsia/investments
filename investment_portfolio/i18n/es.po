@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:10+0000\n"
-"PO-Revision-Date: 2026-12-26 13:10+0000\n"
+"POT-Creation-Date: 2026-12-26 13:38+0000\n"
+"PO-Revision-Date: 2026-12-26 13:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -853,6 +853,22 @@ msgstr "Facturados aparte por la entidad"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__book_value
 msgid "Book value"
 msgstr "Valor contable"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__book_value
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__opening_book_value
+msgid "Book value at the cut-off date"
+msgstr "Valor contable a la fecha de corte"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_opening_import.py:0
+msgid ""
+"Book value: optional, in company currency. What the accounting says at the "
+"cut-off date. If empty, the cost."
+msgstr "Valor contable: opcional, en la moneda de la compañía. Lo que dice la contabilidad a la fecha de corte. Si está vacío, el costo."
 
 #. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_valuation
@@ -3740,8 +3756,9 @@ msgstr "Solo los administradores de inversiones pueden cambiar estos ajustes."
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid ""
-"Only opening balances have an exact cost and an original purchase date."
-msgstr "Solo las cargas iniciales tienen costo exacto y fecha de compra original."
+"Only opening balances have an exact cost, a book value and an original "
+"purchase date."
+msgstr "Solo la carga inicial tiene costo exacto, valor contable y fecha de compra original."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -4676,6 +4693,12 @@ msgstr "La factura de cargos está en borrador: complete el tipo y número de co
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "The book value at the cut-off date cannot be negative."
+msgstr "El valor contable a la fecha de corte no puede ser negativo."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_market_catalog.py:0
 msgid "The chosen instruments are already loaded."
 msgstr "Los instrumentos elegidos ya están cargados."
@@ -5426,9 +5449,15 @@ msgid "Total"
 msgstr "Total"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__total_book_value
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
 msgid "Total book value"
 msgstr "Valor contable total"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
+msgid "Total book value:"
+msgstr "Valor contable total:"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__charges_amount
@@ -5607,6 +5636,14 @@ msgstr "Confirmación de valuaciones"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__value
 msgid "Value"
 msgstr "Valor"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__opening_book_value
+msgid ""
+"Value of the holding in the accounting at the date of the opening balance, "
+"in company currency. What it gained before is not a result of the current "
+"period. If empty, the holding starts at its cost."
+msgstr "Valor de la tenencia en la contabilidad a la fecha de la carga inicial, en la moneda de la compañía. Lo que ganó antes no es un resultado del período actual. Si está vacío, la tenencia entra a su costo."
 
 #. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_valuation

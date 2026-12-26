@@ -280,13 +280,16 @@ class InvestmentOperation(models.Model):
 
     def _prepare_opening_move_vals(self, profile):
         name = _("Opening balance of %(instrument)s", instrument=self.instrument_id.display_name)
+        # From the ledger, so both say the same: the cost and what it had gained.
+        amount_currency = sum(self.ledger_ids.mapped(lambda line: line.amount_currency + line.adjustment_currency))
+        balance = sum(self.ledger_ids.mapped(lambda line: line.cost + line.adjustment))
         return {
             **self._prepare_move_vals("opening", "entry", profile.misc_journal_id),
             "line_ids": [
                 Command.create({
                     "account_id": account.id, "partner_id": self.partner_id.id, "name": name,
-                    "currency_id": self.currency_id.id, "amount_currency": sign * self.gross_amount,
-                    "balance": sign * self.gross_company_amount,
+                    "currency_id": self.currency_id.id, "amount_currency": sign * amount_currency,
+                    "balance": sign * balance,
                     "tax_ids": [Command.clear()], "analytic_distribution": False,
                 })
                 for account, sign in ((self.asset_account_id, 1), (profile.opening_account_id, -1))
