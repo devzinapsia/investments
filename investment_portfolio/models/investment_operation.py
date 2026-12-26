@@ -565,6 +565,12 @@ class InvestmentOperation(models.Model):
         self._check_opening_access()
         if self._has_opening_cost() or (self._get_fixed_amount() and not self.price):
             self.price = self._get_implied_price()
+        # The parameter may have changed since the draft was created. The rate
+        # depends on the dollar, but the user has already reviewed it.
+        with self.env.protecting([self._fields["rate"]], self):
+            # sudo: a calculated field.
+            self.sudo()._compute_dollar()
+            self.flush_recordset(["dollar"])
         # Never trust stored amounts: calculate them again.
         self.sudo()._set_amounts()
         profile = self.instrument_id._get_effective_parameter("profile_id", self.company_id)[0]

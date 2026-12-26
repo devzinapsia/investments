@@ -134,6 +134,16 @@ class TestDollar(InvestmentCommon):
         self.instrument.dollar = "mep"
         self.assertRecordValues(self.instrument, [{"effective_dollar": "ccl", "dollar_source": "operations"}])
 
+    def test_draft_older_than_the_dollar(self):
+        """The dollar is the one of the confirmation; the rate, the reviewed one."""
+        self._rate(1200)
+        draft = self._operation("buy", 10, 100, confirm=False, **self._foreign(1000))
+        self.assertEqual(draft.dollar, "official")
+        self.instrument.dollar = "mep"
+        draft.action_confirm()
+        self.assertRecordValues(draft, [{"dollar": "mep", "rate": 1000, "gross_company_amount": 1000000}])
+        self.assertEqual(draft.lot_ids.dollar_gap, 200)
+
     def _change(self, dollar, days):
         action = self.env["investment.cost.change"].with_user(self.users["admin"]).create({
             "instrument_ids": self.instrument.ids, "dollar": dollar, "reason": "New policy",
