@@ -268,18 +268,65 @@ class TestPrices(InvestmentCommon):
             self.assertIn(message, self._error(model, row))
 
     # ------------------------------------------------------------------
+    # UVA and CER
+    # ------------------------------------------------------------------
+    def _index(self, value, days=0, index_type="uva", **vals):
+        return self.env["investment.index"].create({
+            "company_id": self.company_a.id, "index_type": index_type, "date": self.day + timedelta(days=days),
+            "value": value, **vals})
+
+    def test_index_only_of_the_exact_date(self):
+        Index = self.env["investment.index"]
+        self._index(1000)
+        self._index(1001, source="excel")
+        self._index(500, index_type="cer")
+        self.assertEqual(Index._get_value(self.company_a, "uva", self.day), 1000)  # manual first
+        self.assertEqual(Index._get_value(self.company_a, "cer", self.day), 500)
+        self.assertFalse(Index._get_value(self.company_a, "uva", self.day + timedelta(days=1)))
+        self.assertFalse(Index._get_value(self.company_b, "uva", self.day))
+
+    def test_index_published_in_advance(self):
+        today = fields.Date.today()
+        self._index(1000, date=today + timedelta(days=30))
+        with self.assertRaisesRegex(ValidationError, "60 days ahead"), self.env.cr.savepoint():
+            self._index(1000, date=today + timedelta(days=62))
+        for value in (0, -1):
+            with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
+                self._index(value)
+
+    def test_import_indexes(self):
+        model = "investment.index.import"
+        future = fields.Date.today() + timedelta(days=20)
+        for value in (1050.25, 1050.31):
+            self._wizard(model, [[self.day, "uva", value], [self.day, "CER", 480.123456], [future, "UVA", 1100]]).action_import()
+        indexes = self.env["investment.index"].search([("company_id", "=", self.company_a.id)], order="date, index_type desc")
+        self.assertRecordValues(indexes, [
+            {"index_type": "uva", "value": 1050.31, "source": "excel"},
+            {"index_type": "cer", "value": 480.123456, "source": "excel"},
+            {"index_type": "uva", "value": 1100, "source": "excel"}])
+        for row, message in (
+            ([self.day, "UVI", 1], "UVA or CER"), ([None, "UVA", 1], "date format"), ([self.day, "UVA", -1], "greater"),
+            ([fields.Date.today() + timedelta(days=90), "UVA", 1], "days ahead"),
+        ):
+            self.assertIn(message, self._error(model, row))
+        with self.assertRaisesRegex(UserError, "two values"):
+            self._wizard(model, [[self.day, "UVA", 1], [self.day, "uva", 2]]).action_import()
+
+    # ------------------------------------------------------------------
     # Rights
     # ------------------------------------------------------------------
     def test_access(self):
         wizards = ("investment.price.import", "investment.price.import.line", "investment.fx.rate.import",
-                   "investment.fx.rate.import.line", "investment.fx.rate.calculate")
+                   "investment.fx.rate.import.line", "investment.fx.rate.calculate", "investment.index.import",
+                   "investment.index.import.line")
         for role, user in [*self.users.items(), ("plain", self.plain_user)]:
             for model in wizards:
                 self.assertEqual(self.env[model].with_user(user).has_access("create"), role not in ("reader", "plain"))
         wizard = self._wizard("investment.price.import", [["SHRD", None, self.day, 1]])
+        indexes = self._wizard("investment.index.import", [[self.day, "UVA", 1]])
         rates = self.env["investment.fx.rate.calculate"].with_user(self.operator).create({})
         for user in (self.users["reader"], self.plain_user, self.users["admin"]):
-            for record, method in ((wizard, "action_import"), (wizard, "action_check"), (rates, "action_calculate")):
+            for record, method in ((wizard, "action_import"), (wizard, "action_check"), (indexes, "action_import"), (rates, "action_calculate")):
                 with self.assertRaises(AccessError):
                     getattr(record.with_user(user), method)()
 
@@ -288,7 +335,8 @@ class TestPrices(InvestmentCommon):
             "name": "Of B", "ticker": "ONLYB", "type_id": self.type_test.id, "company_id": self.company_b.id})
         price = self._price(1, listing=instrument.listing_ids)
         rate = self.Rate.create({"company_id": self.company_b.id, "rate_type": "mep", "date": self.day, "rate": 1})
-        for record in (price, rate):
+        index = self._index(1, company_id=self.company_b.id)
+        for record in (price, rate, index):
             record = self._as_operator(record)
             for func in (lambda: record.read(["date"]), lambda: record.write({"date": self.day}), record.unlink):
                 self.env.invalidate_all()
@@ -296,6 +344,9 @@ class TestPrices(InvestmentCommon):
                     func()
         with self.assertRaises(AccessError):
             self._as_operator(self.Rate).create({"company_id": self.company_b.id, "rate_type": "ccl", "rate": 1})
+        with self.assertRaises(AccessError):
+            self._as_operator(self.env["investment.index"]).create({
+                "company_id": self.company_b.id, "index_type": "cer", "value": 1})
         with self.assertRaises(AccessError):
             self._as_operator(self.Price).create({"listing_id": instrument.listing_ids.id, "price": 1})
         # Nor move an own one there.

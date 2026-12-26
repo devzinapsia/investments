@@ -19,6 +19,7 @@ from . import investment_import_mixin
 from . import investment_quote_mixin
 from . import investment_price
 from . import investment_fx_rate
+from . import investment_index
 from . import investment_position_report
 from . import investment_opening_import
 from . import account_move

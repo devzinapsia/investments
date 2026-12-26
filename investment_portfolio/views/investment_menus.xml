@@ -38,6 +38,10 @@
               action="action_investment_fx_rate_import" groups="group_investment_operator"/>
     <menuitem id="menu_investment_fx_rate_calculate" name="Calculate dollars" parent="menu_investment_prices" sequence="50"
               action="action_investment_fx_rate_calculate" groups="group_investment_operator"/>
+    <menuitem id="menu_investment_index" name="UVA and CER indexes" parent="menu_investment_prices" sequence="60"
+              action="action_investment_index"/>
+    <menuitem id="menu_investment_index_import" name="Import indexes" parent="menu_investment_prices" sequence="70"
+              action="action_investment_index_import" groups="group_investment_operator"/>
 
     <menuitem id="menu_investment_valuation" name="Valuations" parent="menu_investment_root" sequence="40"
               action="action_investment_valuation"/>

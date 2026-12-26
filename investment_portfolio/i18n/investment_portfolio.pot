@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:17+0000\n"
-"PO-Revision-Date: 2026-12-26 11:17+0000\n"
+"POT-Creation-Date: 2026-12-26 11:34+0000\n"
+"PO-Revision-Date: 2026-12-26 11:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -398,6 +398,12 @@ msgstr ""
 msgid ""
 "A subscription is a purchase and a redemption is a sale. Enter the units and"
 " the exact amount."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "A value already imported for the same date is updated."
 msgstr ""
 
 #. module: investment_portfolio
@@ -851,6 +857,13 @@ msgid "CEDEAR"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index__index_type__cer
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index_import_line__index_type__cer
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
+msgid "CER"
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_calculate_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_valuation_view_form
 msgid "Calculate"
@@ -992,6 +1005,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Check file"
@@ -1000,6 +1014,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__is_checked
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__is_checked
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__is_checked
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__is_checked
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__is_checked
 msgid "Checked"
@@ -1086,6 +1101,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__company_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__company_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__company_id
@@ -1113,6 +1130,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__company_currency_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__company_currency_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_adjustment__company_currency_id
@@ -1283,6 +1301,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__create_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__create_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__create_uid
@@ -1314,6 +1335,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__create_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__create_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__create_date
@@ -1394,10 +1418,13 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: code:addons/investment_portfolio/models/investment_index.py:0
 #: code:addons/investment_portfolio/models/investment_price.py:0
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_date__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__date
@@ -1405,6 +1432,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_quote_mixin__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__date
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_valuation_view_search
 msgid "Date"
@@ -1482,6 +1510,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_cost_change_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_calculate_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_date_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
@@ -1502,6 +1531,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__display_name
@@ -1626,6 +1658,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Download template"
@@ -1640,6 +1673,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid ""
 "Download the template, fill it in and check the file. Either all the rows "
@@ -1765,6 +1799,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__error
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__error
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__error
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__error
 msgid "Error"
@@ -1788,6 +1823,14 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__estimated_result
 msgid "Estimated result"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid ""
+"Every date is needed, weekends included: the value of another day is not "
+"used."
 msgstr ""
 
 #. module: investment_portfolio
@@ -1878,6 +1921,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__file
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__file
 msgid "File"
@@ -1886,6 +1930,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__filename
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__filename
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__filename
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__filename
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__filename
 msgid "File name"
@@ -2167,6 +2212,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__id
@@ -2268,9 +2316,11 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__import_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__import_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__import_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__import_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Import"
@@ -2283,6 +2333,15 @@ msgstr ""
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_fx_rate_import
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
 msgid "Import dollars"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_index_import
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_index_import
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
+msgid "Import indexes"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2311,6 +2370,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "Imported indexes"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid "Imported opening balances"
 msgstr ""
@@ -2335,6 +2400,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
 msgid "Incomplete values"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__index_type
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__index_type
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
+msgid "Index"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "Index: UVA or CER."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2516,6 +2596,21 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_fx_rate_import_line
 msgid "Investment dollar rate import line"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_index
+msgid "Investment index"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_index_import
+msgid "Investment index import"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_investment_index_import_line
+msgid "Investment index import line"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2774,6 +2869,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__write_uid
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__write_uid
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__write_uid
@@ -2805,6 +2903,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_calculate__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__write_date
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_listing__write_date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__write_date
@@ -2828,6 +2929,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_list
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_list
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_list
 msgid "Last change"
 msgstr ""
@@ -2881,6 +2983,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__line_ids
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__line_ids
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__line_ids
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__line_ids
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__line_ids
@@ -2923,6 +3026,12 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_index
+msgid ""
+"Load every date, weekends included: the value of another day is not used."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_price
 msgid "Load the first price"
 msgstr ""
@@ -2933,7 +3042,13 @@ msgid "Load the first rate"
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_index
+msgid "Load the first value"
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_list
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_list
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_list
 msgid "Loaded by"
 msgstr ""
@@ -3029,6 +3144,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__source__manual
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index__source__manual
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__price_source__manual
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_price__source__manual
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_quote_mixin__source__manual
@@ -3324,6 +3440,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_fx_rate.py:0
 msgid "One row for each date and dollar."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "One row for each date and index."
 msgstr ""
 
 #. module: investment_portfolio
@@ -4060,6 +4182,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import_line__row
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__row
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import_line__row
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import_line__row
 msgid "Row"
@@ -4074,6 +4197,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__row_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__row_count
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__row_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__row_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__row_count
 msgid "Rows"
@@ -4082,6 +4206,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__error_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__error_count
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__error_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__error_count
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__error_count
 msgid "Rows with errors"
@@ -4089,6 +4214,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "Rows:"
@@ -4195,9 +4321,11 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate__source
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__source
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price__source
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_quote_mixin__source
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_view_search
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_view_search
 msgid "Source"
 msgstr ""
@@ -4215,6 +4343,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_fx_rate__source__excel
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index__source__excel
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_position_report__price_source__excel
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_price__source__excel
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_quote_mixin__source__excel
@@ -4273,6 +4402,7 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_fx_rate_import__template_file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_import_mixin__template_file
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import__template_file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__template_file
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_price_import__template_file
 msgid "Template"
@@ -4406,6 +4536,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "The date cannot be more than %(days)s days ahead."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
 msgid "The date of the position is not valid."
 msgstr ""
@@ -4488,6 +4624,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid "The file is ready to import."
@@ -4531,6 +4668,12 @@ msgstr ""
 msgid ""
 "The holdings, the prices or the rates have changed. Calculate the valuation "
 "again."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "The index must be UVA or CER."
 msgstr ""
 
 #. module: investment_portfolio
@@ -4828,6 +4971,17 @@ msgid "The valuation listing belongs to another instrument."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "The value is too small."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_index_value_positive
+msgid "The value must be greater than zero."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid ""
 "The values of the close are complete. Review the operation and confirm it."
@@ -4840,6 +4994,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_fx_rate_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_opening_import_view_form
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_price_import_view_form
 msgid ""
@@ -4891,6 +5046,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+msgid "There are two values of the same index for the same date."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid ""
 "There is a confirmed valuation of %(date)s (%(valuation)s): the new one must"
@@ -4910,6 +5071,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_fx_rate_company_date_uniq
 msgid "There is already a rate of this dollar for the date and the source."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_index_company_date_uniq
+msgid "There is already a value of this index for the date and the source."
 msgstr ""
 
 #. module: investment_portfolio
@@ -5101,6 +5267,22 @@ msgid "Type of the exception activity on record."
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index__index_type__uva
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_index_import_line__index_type__uva
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
+msgid "UVA"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+#: model:ir.actions.act_window,name:investment_portfolio.action_investment_index
+#: model:ir.ui.menu,name:investment_portfolio.menu_investment_index
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_graph
+msgid "UVA and CER indexes"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__cost_scope__company
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope__company
@@ -5161,6 +5343,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__valuation_mode
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Valuations confirmation"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_index.py:0
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index__value
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__value
+msgid "Value"
 msgstr ""
 
 #. module: investment_portfolio
@@ -5347,6 +5537,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_cost_change.py:0
 #: code:addons/investment_portfolio/models/investment_fx_rate.py:0
+#: code:addons/investment_portfolio/models/investment_index.py:0
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 #: code:addons/investment_portfolio/models/investment_price.py:0
 msgid "id"

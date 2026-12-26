@@ -15,6 +15,7 @@ EDITORS = {
     "investment.operation.charge": {"operator", "accountant", "admin"},
     "investment.price": {"operator", "accountant", "admin"},
     "investment.fx.rate": {"operator", "accountant", "admin"},
+    "investment.index": {"operator", "accountant", "admin"},
     # Written only by the operation flow.
     "investment.cost.pool": set(),
     "investment.lot": set(),
