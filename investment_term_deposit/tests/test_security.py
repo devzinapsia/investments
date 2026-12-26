@@ -1,4 +1,5 @@
 import ast
+from datetime import timedelta
 from pathlib import Path
 
 from odoo.exceptions import AccessError, UserError
@@ -11,11 +12,14 @@ from .common import TermDepositCommon
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
 PUBLIC_METHODS = {"create", "write", "action_constitute", "action_collect", "action_cancel", "action_cancel_collection",
-                  "action_register_payment", "action_open_operations", "action_open_term_deposit"}
+                  "action_register_payment", "action_open_operations", "action_open_term_deposit", "action_load"}
 EDITORS = {
     "investment.term.deposit": {"operator", "accountant", "admin"},
     "investment.term.deposit.collect": {"accountant", "admin"},
     "investment.term.deposit.collect.line": {"accountant", "admin"},
+    "investment.term.deposit.opening": {"accountant", "admin"},
+    "investment.term.deposit.import": {"accountant", "admin"},
+    "investment.term.deposit.import.line": {"accountant", "admin"},
 }
 
 
@@ -107,7 +111,7 @@ class TestSecurityAttacks(TermDepositCommon):
         values = {
             "name": "X", "state": "collected", "instrument_id": other.instrument_id.id,
             "purchase_operation_id": other.purchase_operation_id.id, "sale_operation_id": other.purchase_operation_id.id,
-            "is_notified": True,
+            "is_notified": True, "opening_interest": 5,
         }
         self.assertEqual(set(values), FLOW_FIELDS)
         vals = {"account_id": self.broker_account.id, "capital": 1000, "nominal_rate": 1}
@@ -166,6 +170,33 @@ class TestSecurityAttacks(TermDepositCommon):
         with self.assertRaises(AccessError):
             mine.write({"account_id": account.id})
             mine.flush_recordset()
+
+    def test_e3_21_only_accountants_load_openings(self):
+        deposit = self._deposit(constitute=False)
+        operator = self.users["operator"]
+        day = self.day + timedelta(days=10)
+        for model in ("opening", "import"):
+            with self.assertRaises(AccessError):
+                self.env["investment.term.deposit.%s" % model].with_user(operator).create({"deposit_id": deposit.id} if model == "opening" else {})
+        wizard = self._opening(deposit, 10)
+        for user in (operator, self.users["reader"]):
+            with self.assertRaises(AccessError):
+                wizard.with_user(user).action_load()
+            with self.assertRaises(AccessError):
+                deposit.with_user(user)._load_opening(day, 0, 1)
+        self.assertEqual(deposit.state, "draft")
+        with self.assertRaises(AccessError):
+            self.env["investment.term.deposit"].with_user(operator).create({
+                "account_id": self.broker_account.id, "capital": 1, "nominal_rate": 1, "opening_interest": 1})
+        other = self._create_account(self.data_b)
+        foreign = self.env["investment.term.deposit"].with_company(self.company_b).create({
+            "account_id": other.id, "currency_id": self.company_b.currency_id.id, "capital": 777, "nominal_rate": 1,
+            "start_date": self.day})
+        wizard = self.env["investment.term.deposit.opening"].sudo().create({"deposit_id": foreign.id, "date": day})
+        self.env.invalidate_all()
+        with self.assertRaises(AccessError):
+            wizard.with_user(self.users["accountant"]).action_load()
+        self.assertEqual(foreign.state, "draft")
 
     def test_responsible_of_another_company(self):
         other = self.users["admin"].copy({

@@ -35,6 +35,9 @@
                 <header>
                     <button name="action_constitute" type="object" string="Constitute" class="btn-primary"
                             invisible="state != 'draft'" groups="investment_portfolio.group_investment_operator"/>
+                    <button name="%(action_investment_term_deposit_opening)d" type="action" string="Load as opening balance"
+                            context="{'default_deposit_id': id}" invisible="state != 'draft'"
+                            groups="investment_portfolio.group_investment_accountant"/>
                     <button name="action_register_payment" type="object" string="Register payment" class="btn-primary"
                             invisible="not can_register_payment" groups="investment_portfolio.group_investment_accountant"/>
                     <button name="%(action_investment_term_deposit_collect)d" type="action" string="Collect" class="btn-primary"
@@ -83,6 +86,8 @@
                             <field name="interest" readonly="state != 'draft'"/>
                             <field name="maturity_amount"/>
                             <field name="accrued_interest" invisible="state in ('draft', 'cancelled')"/>
+                            <field name="is_opening" invisible="1"/>
+                            <field name="opening_interest" invisible="not is_opening"/>
                             <field name="collection_date" invisible="not collection_date"/>
                         </group>
                         <group>
@@ -127,6 +132,7 @@
                 <separator/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Collected" name="collected" domain="[('state', '=', 'collected')]"/>
+                <filter string="Opening balance" name="opening" domain="[('is_opening', '=', True)]"/>
                 <separator/>
                 <filter string="Maturity" name="maturity_date" date="maturity_date"/>
                 <group>

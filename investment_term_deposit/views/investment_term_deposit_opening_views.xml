@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_term_deposit_opening_view_form" model="ir.ui.view">
+        <field name="name">investment.term.deposit.opening.form</field>
+        <field name="model">investment.term.deposit.opening</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="company_currency_id" invisible="1"/>
+                <field name="is_foreign" invisible="1"/>
+                <p class="text-muted">
+                    For a term deposit that was already in force when the company started to use the module. It has no bill nor payment.
+                </p>
+                <group>
+                    <group>
+                        <field name="deposit_id" readonly="1" force_save="1"/>
+                        <field name="start_date"/>
+                        <field name="date" options="{'max_date': 'today'}"/>
+                        <field name="without_entry"/>
+                    </group>
+                    <group>
+                        <field name="capital"/>
+                        <field name="interest"/>
+                        <field name="rate" invisible="not is_foreign"/>
+                        <field name="book_value"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_load" type="object" string="Load" class="btn-primary"/>
+                    <button string="Discard" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_investment_term_deposit_opening" model="ir.actions.act_window">
+        <field name="name">Load as opening balance</field>
+        <field name="res_model">investment.term.deposit.opening</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

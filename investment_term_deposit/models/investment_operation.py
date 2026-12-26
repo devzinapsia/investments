@@ -27,6 +27,15 @@ class InvestmentOperation(models.Model):
             raise UserError(_("%(instrument)s has no term deposit.", instrument=self.instrument_id.display_name))
         deposit._check_operation(self)
 
+    def _get_opening_adjustment(self, cost):
+        """The interest accrued before is known, so the exchange difference
+        can still be told apart."""
+        adjustment, adjustment_currency, is_mixed = super()._get_opening_adjustment(cost)
+        deposit = self._get_term_deposit()
+        if deposit and self.operation_type == "opening":
+            return adjustment, deposit.opening_interest, False
+        return adjustment, adjustment_currency, is_mixed
+
     def _cancel(self):
         super()._cancel()
         deposit = self._get_term_deposit()

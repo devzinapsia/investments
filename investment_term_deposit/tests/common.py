@@ -48,6 +48,13 @@ class TermDepositCommon(InvestmentCommon):
         wizard.action_collect()
         return deposit.sale_operation_id
 
+    def _opening(self, deposit, days, load=False, **vals):
+        wizard = self.env["investment.term.deposit.opening"].create({
+            "deposit_id": deposit.id, "date": self.day + timedelta(days=days), **vals})
+        if load:
+            wizard.action_load()
+        return wizard
+
     def _value(self, days):
         valuation = self.env["investment.valuation"].create({"date": self.day + timedelta(days=days)})
         valuation.action_calculate()

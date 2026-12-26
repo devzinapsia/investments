@@ -51,6 +51,10 @@ Usage
 #. In *Investments > Operations > Term deposits*, enter the account, the currency,
    the capital, the date, the term or the maturity, and the rate. Check that the
    interest is the one of the certificate, and click **Constitute** (operators).
+#. A deposit that was already in force when the company started to use the module is
+   not constituted: click **Load as opening balance** (accountants), or use
+   *Import term deposits in force* for several. It enters at its book value of the
+   cut-off date, without bill nor payment.
 #. Pay it from the bank reconciliation or with **Register payment** (accountants).
    A journal of other currency is refused.
 #. Value the investments at the end of the month, as usual: the deposits appear with

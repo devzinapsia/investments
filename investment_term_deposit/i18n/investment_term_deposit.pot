@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:08+0000\n"
-"PO-Revision-Date: 2026-12-26 12:08+0000\n"
+"POT-Creation-Date: 2026-12-26 13:38+0000\n"
+"PO-Revision-Date: 2026-12-26 13:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -87,13 +87,43 @@ msgid "%(user)s has no access to the company of the term deposit."
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__account_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__account_id
 msgid "Account"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "Account number"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"Account number: or the name of the account, if two institutions have the "
+"same number."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__opening_interest
+msgid ""
+"Accrued before the opening balance. It is not a result of the current "
+"period."
 msgstr ""
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__accrued_interest
 msgid "Accrued interest"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__interest
+msgid ""
+"Accrued up to the cut-off date. It can be changed to match the accounting."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -163,6 +193,7 @@ msgstr ""
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__currency_id
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__currency_id
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect_line__currency_id
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__currency_id
 msgid ""
 "Any currency with a bank journal in the account. Its official rate is always"
 " used."
@@ -201,6 +232,12 @@ msgid "Behavior"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__book_value
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__book_value
+msgid "Book value at the cut-off date"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__interest
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__interest
 msgid ""
@@ -229,14 +266,31 @@ msgid "Cancelled"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__capital
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__capital
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__capital
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__capital
 msgid "Capital"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__certificate
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__certificate
 msgid "Certificate"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "Check file"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__is_checked
+msgid "Checked"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -282,12 +336,17 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__company_id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__company_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__company_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__company_id
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Company"
 msgstr ""
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__company_currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__company_currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__company_currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__company_currency_id
 msgid "Company currency"
 msgstr ""
 
@@ -297,7 +356,11 @@ msgid "Constitute"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__start_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__start_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__start_date
 msgid "Constitution date"
 msgstr ""
 
@@ -310,6 +373,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__create_uid
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__create_uid
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__create_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__create_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__create_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -317,15 +383,36 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__create_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__create_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__create_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__create_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__create_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__create_date
 msgid "Created on"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__currency_id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__currency_id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__currency_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__currency_id
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Currency"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__date
+msgid "Cut-off date"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_import__date
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__date
+msgid ""
+"Date of the opening balance and of its entry. The results are calculated "
+"from this date on."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -347,6 +434,8 @@ msgstr ""
 
 #. module: investment_term_deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_opening_view_form
 msgid "Discard"
 msgstr ""
 
@@ -354,6 +443,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_account_payment_register__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_opening_import__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_operation__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_price__display_name
@@ -361,6 +451,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__display_name
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_res_company__display_name
@@ -370,6 +463,18 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "Download template"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid ""
+"Download the template, fill in one row for each term deposit still in force, and check the file.\n"
+"                        Either all the rows are imported or none."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -390,6 +495,41 @@ msgid "Each term deposit has its own instrument."
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__error
+msgid "Error"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__rate
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__rate
+msgid "Exchange rate"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "Exchange rate of the cut-off date"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"Exchange rate: only for foreign currencies. If empty, the official one of "
+"the cut-off date."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__file
+msgid "File"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__filename
+msgid "File name"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_follower_ids
 msgid "Followers"
 msgstr ""
@@ -405,6 +545,13 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_opening_view_form
+msgid ""
+"For a term deposit that was already in force when the company started to use"
+" the module. It has no bill nor payment."
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__has_message
 msgid "Has Message"
 msgstr ""
@@ -413,6 +560,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_account_payment_register__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_opening_import__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_operation__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_price__id
@@ -420,6 +568,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_res_company__id
@@ -448,6 +599,27 @@ msgid "If checked, some messages have a delivery error."
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__import_id
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "Import"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit_import
+#: model:ir.ui.menu,name:investment_term_deposit.menu_investment_term_deposit_import
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "Import term deposits in force"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "Imported term deposits"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model_terms:ir.actions.act_window,help:investment_term_deposit.action_investment_term_deposit
 msgid ""
 "In the local currency or a foreign one, with the bank journal of that "
@@ -455,6 +627,8 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__partner_id
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Institution"
@@ -477,9 +651,36 @@ msgid "Interest accrued to date"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__interest
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__interest
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__interest
 msgid "Interest at maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"Interest at maturity: optional. If empty, it is calculated with 365 days."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__opening_interest
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__opening_interest
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__interest
+msgid "Interest at the cut-off date"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"Interest at the cut-off date: optional. If empty, the part of the days "
+"elapsed."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -497,6 +698,11 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model,name:investment_term_deposit.model_investment_instrument_type
 msgid "Investment instrument type"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_opening_import
+msgid "Investment opening balance import"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -535,6 +741,21 @@ msgid "Investment term deposit collection line"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_term_deposit_import
+msgid "Investment term deposit import"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_term_deposit_import_line
+msgid "Investment term deposit import line"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_investment_term_deposit_opening
+msgid "Investment term deposit opening balance"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model,name:investment_term_deposit.model_investment_valuation
 msgid "Investment valuation"
 msgstr ""
@@ -555,9 +776,17 @@ msgid "Is Follower"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__is_foreign
+msgid "Is Foreign"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__write_uid
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__write_uid
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__write_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__write_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__write_uid
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -565,7 +794,26 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__write_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__write_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__write_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__write_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__write_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__line_ids
+msgid "Lines"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_opening_view_form
+msgid "Load"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit_opening
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Load as opening balance"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -596,9 +844,12 @@ msgid "Maturities"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__maturity_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_date
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__maturity_date
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_position_report_view_search
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Maturity"
@@ -652,7 +903,10 @@ msgid "Next Activity Type"
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__nominal_rate
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__nominal_rate
 msgid "Nominal annual rate (%)"
 msgstr ""
 
@@ -699,9 +953,25 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__rate
+msgid ""
+"Official one of the cut-off date. It can be changed to match the accounting."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"One row for each term deposit still in force. The certificate cannot be "
+"repeated in the account."
+msgstr ""
+
+#. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
-msgid "Only accountants can collect or cancel term deposits."
+msgid ""
+"Only accountants can collect, cancel or load the opening balance of term "
+"deposits."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -715,6 +985,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid "Only draft term deposits can be deleted."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__is_opening
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Opening balance"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -784,6 +1060,32 @@ msgid "Responsible User"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__row
+msgid "Row"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "Row %(row)s: %(error)s Nothing was imported."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__row_count
+msgid "Rows"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__error_count
+msgid "Rows with errors"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "Rows:"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
@@ -804,9 +1106,15 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__template_file
+msgid "Template"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:investment.instrument.type,name:investment_term_deposit.instrument_type_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_operation__term_deposit_id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__deposit_id
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__deposit_id
 #: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_instrument_type__behavior__deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_operation_view_form
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
@@ -840,7 +1148,22 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"Term deposits have their own file: Operations > Import term deposits in "
+"force."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "Term deposits in force"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__term_days
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__term_days
 msgid "Term in days"
 msgstr ""
 
@@ -866,6 +1189,30 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The certificate %(certificate)s already exists in the account."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The certificate %(certificate)s is repeated in the file."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The cut-off date cannot be in the future."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "The cut-off date must be between the constitution date and today."
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_res_company_investment_deposit_notice_days_not_negative
 msgid "The days of notice cannot be negative."
 msgstr ""
@@ -884,9 +1231,34 @@ msgstr ""
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The exchange rate of the company currency must be 1."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "The file is ready to import."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid ""
 "The instrument type of the term deposits does not exist. Update the module."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"The interest at the cut-off date cannot be negative nor exceed the interest "
+"at maturity."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The maturity must be after the constitution date."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -921,6 +1293,13 @@ msgid "The withholdings and charges must be greater than zero."
 msgstr ""
 
 #. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid ""
+"There are errors in some rows. Correct the file and check it again. Rows "
+"with errors:"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_certificate_uniq
 msgid "There is already a term deposit with this certificate in the account."
 msgstr ""
@@ -939,8 +1318,25 @@ msgid "Total"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__total_book_value
+msgid "Total book value"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
+msgid "Total book value:"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__activity_exception_decoration
 msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_import__without_entry
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__without_entry
+msgid ""
+"Use it when the balance is already in the opening entry of the accounting."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -957,4 +1353,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__line_ids
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
 msgid "Withholdings and charges"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__without_entry
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__without_entry
+msgid "Without journal entry"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "id"
 msgstr ""

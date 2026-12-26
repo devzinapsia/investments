@@ -1,6 +1,6 @@
 {
     "name": "Inversiones: plazos fijos",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Accounting/Accounting",
     "summary": "Plazos fijos en pesos o moneda extranjera: constitución, interés devengado, vencimientos y cobro",
     "author": "Zinapsia",
@@ -16,7 +16,9 @@
         "data/mail_activity_type_data.xml",
         "data/ir_cron_data.xml",
         "views/investment_term_deposit_collect_views.xml",
+        "views/investment_term_deposit_opening_views.xml",
         "views/investment_term_deposit_views.xml",
+        "views/investment_term_deposit_import_views.xml",
         "views/investment_operation_views.xml",
         "views/investment_position_views.xml",
         "views/investment_settings_views.xml",

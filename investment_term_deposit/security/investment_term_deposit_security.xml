@@ -5,4 +5,20 @@
         <field name="model_id" ref="model_investment_term_deposit"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+
+    <record id="investment_term_deposit_opening_own_rule" model="ir.rule">
+        <field name="name">Investment term deposit opening: own records</field>
+        <field name="model_id" ref="model_investment_term_deposit_opening"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="investment_term_deposit_import_own_rule" model="ir.rule">
+        <field name="name">Investment term deposit import: own records</field>
+        <field name="model_id" ref="model_investment_term_deposit_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="investment_term_deposit_import_line_own_rule" model="ir.rule">
+        <field name="name">Investment term deposit import line: own records</field>
+        <field name="model_id" ref="model_investment_term_deposit_import_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
 </odoo>

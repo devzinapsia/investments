@@ -18,7 +18,8 @@ DRAFT_FIELDS = {
     "interest",
 }
 # What the flow writes. Never accepted from the user.
-FLOW_FIELDS = {"name", "state", "instrument_id", "purchase_operation_id", "sale_operation_id", "is_notified"}
+FLOW_FIELDS = {"name", "state", "instrument_id", "purchase_operation_id", "sale_operation_id", "is_notified",
+               "opening_interest"}
 
 
 class InvestmentTermDeposit(models.Model):
@@ -95,6 +96,11 @@ class InvestmentTermDeposit(models.Model):
         string="Analytic distribution", help="Applied to the charges and to the interest booked when it is collected.")
     instrument_id = fields.Many2one(
         "investment.instrument", readonly=True, copy=False, ondelete="restrict", index="btree_not_null")
+    opening_interest = fields.Monetary(
+        string="Interest at the cut-off date", readonly=True, copy=False,
+        help="Accrued before the opening balance. It is not a result of the current period.",
+    )
+    is_opening = fields.Boolean(string="Opening balance", compute="_compute_is_opening", search="_search_is_opening")
     purchase_operation_id = fields.Many2one(
         "investment.operation", string="Constitution operation", readonly=True, copy=False, ondelete="restrict",
         index="btree_not_null",
@@ -181,6 +187,16 @@ class InvestmentTermDeposit(models.Model):
         for deposit in self:
             deposit.can_register_payment = bool(deposit._get_payable_operation())
 
+    @api.depends("purchase_operation_id.operation_type")
+    def _compute_is_opening(self):
+        for deposit in self:
+            deposit.is_opening = deposit.purchase_operation_id.operation_type == "opening"
+
+    def _search_is_opening(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        return [("purchase_operation_id.operation_type", "=", "opening")]
+
     def _get_payable_operation(self):
         return (self.purchase_operation_id | self.sale_operation_id).filtered("can_register_payment")[:1]
 
@@ -243,7 +259,7 @@ class InvestmentTermDeposit(models.Model):
     def _check_accountant(self):
         self.check_access("write")
         if not self.env.su and not self.env.user.has_group("investment_portfolio.group_investment_accountant"):
-            raise AccessError(_("Only accountants can collect or cancel term deposits."))
+            raise AccessError(_("Only accountants can collect, cancel or load the opening balance of term deposits."))
 
     def _lock_deposit(self, states):
         """Lock it, so it cannot be constituted or collected twice."""
@@ -265,16 +281,50 @@ class InvestmentTermDeposit(models.Model):
         for deposit in self.sorted(lambda item: (item.start_date, item.id)):
             deposit.with_company(deposit.company_id)._constitute()
 
-    def _constitute(self):
+    def _constitute(self, operation_type="buy", date=None, **vals):
         self._lock_deposit(("draft",))
         self._check_company()
         self._check_journal()
         deposit = self._get_flow_record()
         deposit.name = self._next_name()
         deposit.instrument_id = deposit._create_instrument()
-        deposit.purchase_operation_id = deposit._create_operation("buy", self.start_date, self.capital)
+        deposit.purchase_operation_id = deposit._create_operation(
+            operation_type, date or self.start_date, self.capital, **vals)
         deposit.purchase_operation_id._confirm()
         deposit.state = self._get_open_state()
+
+    def _load_opening(self, date, interest, rate, without_entry=False):
+        """The deposit was already in force when the module started to be used:
+        it enters at its book value of the cut-off date, without bill."""
+        self.ensure_one()
+        # The operation is created with sudo: its own check does not apply.
+        self._check_accountant()
+        self._check_opening_values(date, interest, rate)
+        rate = 1.0 if self.currency_id == self.company_currency_id else rate
+        interest = self.currency_id.round(interest)
+        self._lock_deposit(("draft",))
+        self._get_flow_record().opening_interest = interest
+        self.with_company(self.company_id)._constitute(
+            "opening", date, acquisition_date=self.start_date, rate=rate, opening_without_entry=without_entry,
+            opening_book_value=self.company_currency_id.round((self.capital + interest) * rate))
+
+    def _get_official_rate(self, date):
+        """Official rate of the date, or zero if there is none."""
+        self.ensure_one()
+        return self.env["investment.operation"].new({
+            "account_id": self.account_id.id, "currency_id": self.currency_id.id, "trade_date": date,
+        })._get_official_rate()[0]
+
+    def _check_opening_values(self, date, interest, rate):
+        if not date or date < self.start_date or date > fields.Date.context_today(self):
+            raise UserError(_("The cut-off date must be between the constitution date and today."))
+        if interest < 0 or self.currency_id.compare_amounts(interest, self.interest) > 0:
+            raise UserError(_("The interest at the cut-off date cannot be negative nor exceed the interest at maturity."))
+        if self.currency_id != self.company_currency_id and rate <= 0:
+            raise UserError(_(
+                "There is no official rate for %(currency)s on %(date)s. Load it in Accounting.",
+                currency=self.currency_id.name, date=format_date(self.env, date),
+            ))
 
     def _get_flow_record(self):
         """The number, the instrument and the operations are only written by
@@ -317,13 +367,13 @@ class InvestmentTermDeposit(models.Model):
             "company_id": self.company_id.id, "price_base": 1.0, "is_managed": True,
         })
 
-    def _create_operation(self, operation_type, date, amount, charges=()):
+    def _create_operation(self, operation_type, date, amount, charges=(), **vals):
         """Draft operation of the deposit: one unit at the whole amount."""
         operation = self.env["investment.operation"].create({
             "operation_type": operation_type, "account_id": self.account_id.id, "instrument_id": self.instrument_id.id,
             "trade_date": date, "quantity": 1.0, "price": amount, "currency_id": self.currency_id.id,
             "analytic_distribution": self.analytic_distribution,
-            "charge_ids": [Command.create(vals) for vals in charges],
+            "charge_ids": [Command.create(charge) for charge in charges], **vals,
         })
         if operation.rate <= 0:
             raise UserError(_(
@@ -335,7 +385,10 @@ class InvestmentTermDeposit(models.Model):
     def _check_operation(self, operation):
         """Only the operations of the deposit can move its instrument."""
         self.ensure_one()
-        expected = {"buy": (self.purchase_operation_id, self.capital), "sell": (self.sale_operation_id, self.maturity_amount)}
+        expected = {
+            "buy": (self.purchase_operation_id, self.capital), "opening": (self.purchase_operation_id, self.capital),
+            "sell": (self.sale_operation_id, self.maturity_amount),
+        }
         own, amount = expected.get(operation.operation_type, (operation.browse(), 0.0))
         if (own != operation or operation.account_id != self.account_id or operation.currency_id != self.currency_id
                 or operation.quantity != 1 or self.currency_id.compare_amounts(operation.gross_amount, amount)):
@@ -348,13 +401,16 @@ class InvestmentTermDeposit(models.Model):
     # Collection
     # ------------------------------------------------------------------
     def _get_default_collection_date(self):
-        """The maturity, or today if the deposit was already valued after it."""
+        """The maturity, or today if the deposit was already valued, or
+        loaded as an opening balance, after it."""
         self.ensure_one()
         # sudo: only the date of the last valuation of the holding.
         valuation = self.env["investment.cost.pool"].sudo().search([
             ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
         ], limit=1).last_valuation_id
-        if valuation and valuation.date >= self.maturity_date:
+        # sudo: only the date of the operation of the deposit.
+        opening_date = self.purchase_operation_id.sudo().trade_date
+        if valuation and valuation.date >= self.maturity_date or opening_date and opening_date > self.maturity_date:
             return fields.Date.context_today(self)
         return self.maturity_date
 
