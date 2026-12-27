@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:38+0000\n"
-"PO-Revision-Date: 2026-12-26 13:38+0000\n"
+"POT-Creation-Date: 2026-12-27 11:37+0000\n"
+"PO-Revision-Date: 2026-12-27 11:37+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -77,6 +77,12 @@ msgstr ""
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_valuation.py:0
+msgid "%(name)s: UVA adjustment"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_valuation.py:0
 msgid "%(name)s: accrued interest"
 msgstr ""
 
@@ -84,6 +90,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid "%(user)s has no access to the company of the term deposit."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "A term deposit with a rate of 0% has to be loaded by hand."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -109,6 +121,7 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__opening_adjustment
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__opening_interest
 msgid ""
 "Accrued before the opening balance. It is not a result of the current "
@@ -239,10 +252,9 @@ msgstr ""
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__interest
-#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__interest
 msgid ""
 "Calculated with the rate and the term. It can be changed to match the "
-"certificate to the cent."
+"certificate to the cent. In UVA it does not include the adjustment."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -276,11 +288,31 @@ msgid "Capital"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__maturity_amount
+msgid ""
+"Capital and interest. In UVA it does not include the adjustment, which is "
+"only known at the maturity."
+msgstr ""
+
+#. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__certificate
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__certificate
 msgid "Certificate"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_position_report__index_adjustment
+msgid ""
+"Change of the capital of the term deposit up to the date of the position."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__accrued_adjustment
+msgid ""
+"Change of the capital up to today, or up to the maturity. It is booked by "
+"the valuations."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -642,6 +674,7 @@ msgstr ""
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_operation.py:0
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__interest
 msgid "Interest"
 msgstr ""
 
@@ -654,7 +687,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__interest
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__interest
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__interest
 msgid "Interest at maturity"
 msgstr ""
@@ -681,6 +713,11 @@ msgstr ""
 msgid ""
 "Interest at the cut-off date: optional. If empty, the part of the days "
 "elapsed."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__settled_interest
+msgid "Interest collected"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -778,6 +815,13 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__is_foreign
 msgid "Is Foreign"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__is_index_missing
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__is_index_missing
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__is_index_missing
+msgid "Is Index Missing"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -988,6 +1032,13 @@ msgid "Only draft term deposits can be deleted."
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "Only the term deposits in UVA have an adjustment."
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__is_opening
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Opening balance"
@@ -1008,6 +1059,13 @@ msgstr ""
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__accrued_interest
 msgid ""
 "Part of the interest for the days elapsed. It is booked by the valuations."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_valuation_line__index_result
+msgid ""
+"Part of the price or interest result that comes from the adjustment of the "
+"capital."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -1168,6 +1226,21 @@ msgid "Term in days"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_opening_view_form
+msgid ""
+"The UVA of the date is not loaded. Load it in Prices &gt; UVA and CER "
+"indexes, or enter the amounts by hand."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid ""
+"The UVA of today, or of the maturity, is not loaded: the adjustment and the "
+"interest are not calculated. Load it in Prices &gt; UVA and CER indexes."
+msgstr ""
+
+#. module: investment_term_deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
 msgid ""
 "The account has no bank journal in this currency. Create the journal in "
@@ -1249,10 +1322,26 @@ msgstr ""
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"The interest at maturity of a term deposit in UVA is not known: leave it "
+"empty."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid ""
 "The interest at the cut-off date cannot be negative nor exceed the interest "
 "at maturity."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"The interest cannot be negative, and the adjusted capital must be greater "
+"than zero."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -1288,6 +1377,19 @@ msgstr ""
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The term deposits in UVA are only in the currency of the company."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid "The type must be UVA, or empty."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_collect.py:0
 msgid "The withholdings and charges must be greater than zero."
 msgstr ""
@@ -1302,6 +1404,22 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_certificate_uniq
 msgid "There is already a term deposit with this certificate in the account."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"There is no UVA for %(date)s, the constitution date. Load it in Prices > UVA"
+" and CER indexes, or enter it in the deposit."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"There is no UVA for %(date)s. Load it in Prices > UVA and CER indexes, or "
+"enter the amounts by hand."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -1328,8 +1446,112 @@ msgid "Total book value:"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__deposit_type__traditional
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit_import_line__deposit_type__traditional
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Traditional"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__deposit_type
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__deposit_type
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__deposit_type
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__deposit_type
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Type"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__activity_exception_decoration
 msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"Type: UVA, or empty for a traditional one. The last two columns are only for"
+" UVA."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__deposit_type__uva
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit_import_line__deposit_type__uva
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "UVA"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__index_adjustment
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__adjustment
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__index_result
+msgid "UVA adjustment"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__opening_adjustment
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__opening_adjustment
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__adjustment
+msgid "UVA adjustment at the cut-off date"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__settled_adjustment
+msgid "UVA adjustment collected"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__accrued_adjustment
+msgid "UVA adjustment to date"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__start_index
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__start_index
+msgid "UVA at the constitution"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
+msgid ""
+"UVA at the constitution and adjustment: optional. If empty, they are "
+"calculated with the indexes loaded."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__deposit_type
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__deposit_type
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__deposit_type
+msgid ""
+"UVA: the capital is adjusted by the index, and the interest is calculated on"
+" it. Only in company currency."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__adjustment
+msgid "Up to the cut-off date. It can be changed to match the accounting."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__interest
+msgid ""
+"Up to the maturity. In UVA it can be changed to match what the institution "
+"paid."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__adjustment
+msgid ""
+"Up to the maturity. It can be changed to match what the institution paid."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -1337,6 +1559,13 @@ msgstr ""
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__without_entry
 msgid ""
 "Use it when the balance is already in the opening entry of the accounting."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__start_index
+msgid ""
+"Value of the date of the constitution. It is kept in the deposit: a later "
+"change of the index does not affect it."
 msgstr ""
 
 #. module: investment_term_deposit

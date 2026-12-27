@@ -38,6 +38,7 @@
                             <field name="error" column_invisible="not parent.error_count" width="900px"/>
                             <field name="certificate" column_invisible="parent.error_count"/>
                             <field name="account_id" column_invisible="parent.error_count"/>
+                            <field name="deposit_type" column_invisible="parent.error_count"/>
                             <field name="currency_id" column_invisible="parent.error_count"/>
                             <field name="capital" column_invisible="parent.error_count"/>
                             <field name="start_date" column_invisible="parent.error_count"/>
@@ -45,6 +46,8 @@
                             <field name="maturity_date" column_invisible="parent.error_count"/>
                             <field name="nominal_rate" column_invisible="parent.error_count" optional="show"/>
                             <field name="interest" column_invisible="parent.error_count"/>
+                            <field name="start_index" column_invisible="parent.error_count" optional="hide"/>
+                            <field name="opening_adjustment" column_invisible="parent.error_count"/>
                             <field name="opening_interest" column_invisible="parent.error_count"/>
                             <field name="rate" column_invisible="parent.error_count" optional="hide"/>
                             <field name="company_currency_id" column_invisible="True"/>

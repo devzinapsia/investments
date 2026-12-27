@@ -7,6 +7,10 @@ financieras*.
 * **Constitution:** creates the vendor bill of the capital, without fiscal
   document. The interest is calculated with the rate and the term, and can be
   changed to match the certificate to the cent.
+* **UVA:** in the currency of the company. The capital is adjusted by the index of
+  each date and the interest is calculated on it. The adjustment and the interest
+  are booked apart. Without the index of the date there is no value: the one of
+  another day is never used.
 * **Accrued interest:** booked by the same valuation of the other investments, as
   interest income and never as a holding gain. In a foreign currency, the exchange
   difference goes apart.
@@ -18,8 +22,7 @@ financieras*.
 * **Maturities:** calendar, filters and an activity for the responsible some days
   before.
 
-The deposits are traditional ones, with simple interest. Deposits in UVA, renewals
-and early cancellations are not included yet.
+The interest is simple. Renewals and early cancellations are not included yet.
 
 The entries have to be validated by the accountant of each company before using
 them.

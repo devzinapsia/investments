@@ -15,11 +15,11 @@ OPEN_STATES = ("active", "matured")
 # The terms of the certificate: only while it is a draft.
 DRAFT_FIELDS = {
     "account_id", "currency_id", "capital", "start_date", "term_days", "maturity_date", "nominal_rate", "day_base",
-    "interest",
+    "interest", "deposit_type", "start_index",
 }
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {"name", "state", "instrument_id", "purchase_operation_id", "sale_operation_id", "is_notified",
-               "opening_interest"}
+               "opening_interest", "opening_adjustment", "settled_adjustment", "settled_interest"}
 
 
 class InvestmentTermDeposit(models.Model):
@@ -61,6 +61,16 @@ class InvestmentTermDeposit(models.Model):
         "res.currency", required=True, default=lambda self: self.env.company.currency_id, tracking=True,
         help="Any currency with a bank journal in the account. Its official rate is always used.",
     )
+    deposit_type = fields.Selection(
+        [("traditional", "Traditional"), ("uva", "UVA")], string="Type", required=True, default="traditional",
+        tracking=True, index=True,
+        help="UVA: the capital is adjusted by the index, and the interest is calculated on it. Only in company currency.",
+    )
+    start_index = fields.Float(
+        string="UVA at the constitution", digits=(16, 6), compute="_compute_start_index", store=True, readonly=False,
+        copy=False, tracking=True, aggregator=None,
+        help="Value of the date of the constitution. It is kept in the deposit: a later change of the index does not affect it.",
+    )
     journal_id = fields.Many2one(
         "account.journal", string="Bank journal", compute="_compute_journal_id",
         help="The one of this currency in the account at the institution. The deposit is paid and collected with it.",
@@ -79,10 +89,17 @@ class InvestmentTermDeposit(models.Model):
     interest = fields.Monetary(
         string="Interest at maturity", compute="_compute_interest", store=True, readonly=False, copy=False,
         tracking=True,
-        help="Calculated with the rate and the term. It can be changed to match the certificate to the cent.",
+        help="Calculated with the rate and the term. It can be changed to match the certificate to the cent. In UVA it "
+             "does not include the adjustment.",
     )
     maturity_amount = fields.Monetary(
-        string="Amount at maturity", compute="_compute_maturity_amount", store=True)
+        string="Amount at maturity", compute="_compute_maturity_amount", store=True,
+        help="Capital and interest. In UVA it does not include the adjustment, which is only known at the maturity.")
+    accrued_adjustment = fields.Monetary(
+        string="UVA adjustment to date", compute="_compute_accrued_interest",
+        help="Change of the capital up to today, or up to the maturity. It is booked by the valuations.",
+    )
+    is_index_missing = fields.Boolean(compute="_compute_accrued_interest")
     accrued_interest = fields.Monetary(
         string="Interest accrued to date", compute="_compute_accrued_interest",
         help="Part of the interest for the days elapsed. It is booked by the valuations.",
@@ -100,6 +117,12 @@ class InvestmentTermDeposit(models.Model):
         string="Interest at the cut-off date", readonly=True, copy=False,
         help="Accrued before the opening balance. It is not a result of the current period.",
     )
+    opening_adjustment = fields.Monetary(
+        string="UVA adjustment at the cut-off date", readonly=True, copy=False,
+        help="Accrued before the opening balance. It is not a result of the current period.",
+    )
+    settled_adjustment = fields.Monetary(string="UVA adjustment collected", readonly=True, copy=False)
+    settled_interest = fields.Monetary(string="Interest collected", readonly=True, copy=False)
     is_opening = fields.Boolean(string="Opening balance", compute="_compute_is_opening", search="_search_is_opening")
     purchase_operation_id = fields.Many2one(
         "investment.operation", string="Constitution operation", readonly=True, copy=False, ondelete="restrict",
@@ -168,12 +191,59 @@ class InvestmentTermDeposit(models.Model):
         for deposit in self:
             deposit.maturity_amount = deposit.capital + deposit.interest
 
-    @api.depends("interest", "start_date", "term_days", "state")
+    @api.depends("deposit_type", "start_date", "account_id")
+    def _compute_start_index(self):
+        for deposit in self:
+            deposit.start_index = deposit._get_index(deposit.start_date) if deposit.deposit_type == "uva" else 0.0
+
+    def _get_index(self, day):
+        """UVA of the exact date, or zero if it is not loaded."""
+        self.ensure_one()
+        if not day:
+            return 0.0
+        return self.env["investment.index"]._get_value(self.company_id or self.env.company, "uva", day)
+
+    @api.depends("interest", "start_date", "term_days", "state", "start_index")
     def _compute_accrued_interest(self):
         today = fields.Date.context_today(self)
         for deposit in self:
             is_running = deposit.state in (*OPEN_STATES, "collected")
-            deposit.accrued_interest = deposit._get_accrued_interest(today) if is_running else 0.0
+            amounts = deposit._get_amounts(today) if is_running else (0.0, 0.0)
+            deposit.accrued_adjustment, deposit.accrued_interest = amounts or (0.0, 0.0)
+            deposit.is_index_missing = amounts is None
+
+    def _get_amounts(self, day):
+        """What the deposit has earned up to a date: the adjustment of its
+        capital and its interest. Every calculation uses it.
+
+        :return: tuple, or None if the UVA of the date is not loaded: the one
+            of another day is never used instead
+        """
+        self.ensure_one()
+        if self.deposit_type != "uva":
+            return 0.0, self._get_accrued_interest(day)
+        day = min(max(day, self.start_date), self.maturity_date)
+        index = self.start_index if day == self.start_date else self._get_index(day)
+        if not index or not self.start_index:
+            return None
+        currency = self.currency_id
+        capital = currency.round(self.capital * index / self.start_index)
+        interest = capital * self.nominal_rate / 100 * (day - self.start_date).days / self.day_base
+        return currency.round(capital - self.capital), currency.round(interest)
+
+    def _get_booked_adjustment(self):
+        """Part of the adjustment that is already in the accounting."""
+        self.ensure_one()
+        # sudo: only the amounts booked for this deposit.
+        lines = self.env["investment.valuation.line"].sudo().search([
+            ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
+            ("valuation_id.state", "=", "confirmed")])
+        return self.currency_id.round(self.opening_adjustment + sum(lines.mapped("index_result")))
+
+    def _raise_missing_index(self, day):
+        raise UserError(_(
+            "There is no UVA for %(date)s. Load it in Prices > UVA and CER indexes, or enter the amounts by hand.",
+            date=format_date(self.env, day)))
 
     def _get_accrued_interest(self, day):
         """Part of the interest of the certificate for the days elapsed.
@@ -203,6 +273,16 @@ class InvestmentTermDeposit(models.Model):
     # ------------------------------------------------------------------
     # Protection of the values
     # ------------------------------------------------------------------
+    @api.constrains("deposit_type", "currency_id", "company_id")
+    def _check_uva_currency(self):
+        if any(deposit.deposit_type == "uva" and deposit.currency_id != deposit.company_currency_id for deposit in self):
+            raise ValidationError(_("The term deposits in UVA are only in the currency of the company."))
+
+    @api.onchange("deposit_type")
+    def _onchange_deposit_type(self):
+        if self.deposit_type == "uva":
+            self.currency_id = self.company_currency_id or self.env.company.currency_id
+
     @api.constrains("user_id", "company_id")
     def _check_responsible(self):
         for deposit in self:
@@ -285,6 +365,7 @@ class InvestmentTermDeposit(models.Model):
         self._lock_deposit(("draft",))
         self._check_company()
         self._check_journal()
+        self._check_start_index()
         deposit = self._get_flow_record()
         deposit.name = self._next_name()
         deposit.instrument_id = deposit._create_instrument()
@@ -293,20 +374,31 @@ class InvestmentTermDeposit(models.Model):
         deposit.purchase_operation_id._confirm()
         deposit.state = self._get_open_state()
 
-    def _load_opening(self, date, interest, rate, without_entry=False):
+    def _check_start_index(self):
+        if self.deposit_type != "uva":
+            return
+        if not self.start_index:
+            # It may have been loaded after the draft.
+            self.start_index = self._get_index(self.start_date)
+        if self.start_index <= 0:
+            raise UserError(_(
+                "There is no UVA for %(date)s, the constitution date. Load it in Prices > UVA and CER indexes, or enter it in the deposit.",
+                date=format_date(self.env, self.start_date)))
+
+    def _load_opening(self, date, interest, rate, without_entry=False, adjustment=0.0):
         """The deposit was already in force when the module started to be used:
         it enters at its book value of the cut-off date, without bill."""
         self.ensure_one()
         # The operation is created with sudo: its own check does not apply.
         self._check_accountant()
-        self._check_opening_values(date, interest, rate)
+        self._check_opening_values(date, interest, rate, adjustment)
         rate = 1.0 if self.currency_id == self.company_currency_id else rate
-        interest = self.currency_id.round(interest)
+        interest, adjustment = self.currency_id.round(interest), self.currency_id.round(adjustment)
         self._lock_deposit(("draft",))
-        self._get_flow_record().opening_interest = interest
+        self._get_flow_record().write({"opening_interest": interest, "opening_adjustment": adjustment})
         self.with_company(self.company_id)._constitute(
             "opening", date, acquisition_date=self.start_date, rate=rate, opening_without_entry=without_entry,
-            opening_book_value=self.company_currency_id.round((self.capital + interest) * rate))
+            opening_book_value=self.company_currency_id.round((self.capital + adjustment + interest) * rate))
 
     def _get_official_rate(self, date):
         """Official rate of the date, or zero if there is none."""
@@ -315,10 +407,15 @@ class InvestmentTermDeposit(models.Model):
             "account_id": self.account_id.id, "currency_id": self.currency_id.id, "trade_date": date,
         })._get_official_rate()[0]
 
-    def _check_opening_values(self, date, interest, rate):
+    def _check_opening_values(self, date, interest, rate, adjustment=0.0):
         if not date or date < self.start_date or date > fields.Date.context_today(self):
             raise UserError(_("The cut-off date must be between the constitution date and today."))
-        if interest < 0 or self.currency_id.compare_amounts(interest, self.interest) > 0:
+        if self.deposit_type == "uva":
+            self._check_start_index()
+            self._check_uva_amounts(date, adjustment, interest)
+        elif adjustment:
+            raise UserError(_("Only the term deposits in UVA have an adjustment."))
+        elif interest < 0 or self.currency_id.compare_amounts(interest, self.interest) > 0:
             raise UserError(_("The interest at the cut-off date cannot be negative nor exceed the interest at maturity."))
         if self.currency_id != self.company_currency_id and rate <= 0:
             raise UserError(_(
@@ -367,6 +464,15 @@ class InvestmentTermDeposit(models.Model):
             "company_id": self.company_id.id, "price_base": 1.0, "is_managed": True,
         })
 
+    def _check_uva_amounts(self, date, adjustment, interest):
+        """The amounts can be corrected, but a missing index is never taken as
+        a capital without adjustment, nor as a deposit without interest."""
+        is_incomplete = not adjustment or (not interest and self.nominal_rate)
+        if is_incomplete and self._get_amounts(date) is None:
+            self._raise_missing_index(min(date, self.maturity_date))
+        if interest < 0 or self.capital + adjustment <= 0:
+            raise UserError(_("The interest cannot be negative, and the adjusted capital must be greater than zero."))
+
     def _create_operation(self, operation_type, date, amount, charges=(), **vals):
         """Draft operation of the deposit: one unit at the whole amount."""
         operation = self.env["investment.operation"].create({
@@ -387,7 +493,7 @@ class InvestmentTermDeposit(models.Model):
         self.ensure_one()
         expected = {
             "buy": (self.purchase_operation_id, self.capital), "opening": (self.purchase_operation_id, self.capital),
-            "sell": (self.sale_operation_id, self.maturity_amount),
+            "sell": (self.sale_operation_id, self._get_settled_amount()),
         }
         own, amount = expected.get(operation.operation_type, (operation.browse(), 0.0))
         if (own != operation or operation.account_id != self.account_id or operation.currency_id != self.currency_id
@@ -414,10 +520,15 @@ class InvestmentTermDeposit(models.Model):
             return fields.Date.context_today(self)
         return self.maturity_date
 
-    def _collect(self, date, charges=()):
-        """Sale for the capital and the interest of the certificate.
+    def _get_settled_amount(self):
+        return self.capital + self.settled_adjustment + self.settled_interest
+
+    def _collect(self, date, charges=(), adjustment=0.0, interest=0.0):
+        """Sale for the capital with what it earned.
 
         :param charges: values of the charges, e.g. the withholdings
+        :param adjustment: only in UVA, as the institution paid it
+        :param interest: only in UVA. The one of the others is in the certificate
         """
         self._lock_deposit(OPEN_STATES)
         self._check_journal()
@@ -426,8 +537,14 @@ class InvestmentTermDeposit(models.Model):
                 "%(deposit)s matures on %(date)s: it cannot be collected before.",
                 deposit=self.display_name, date=format_date(self.env, self.maturity_date),
             ))
+        if self.deposit_type == "uva":
+            self._check_uva_amounts(self.maturity_date, adjustment, interest)
+        else:
+            adjustment, interest = self._get_amounts(self.maturity_date)
         deposit = self._get_flow_record()
-        deposit.sale_operation_id = deposit._create_operation("sell", date, self.maturity_amount, charges)
+        deposit.write({
+            "settled_adjustment": self.currency_id.round(adjustment), "settled_interest": self.currency_id.round(interest)})
+        deposit.sale_operation_id = deposit._create_operation("sell", date, deposit._get_settled_amount(), charges)
         deposit.sale_operation_id._confirm()
         deposit.state = "collected"
         deposit.activity_feedback([MATURITY_ACTIVITY])
@@ -455,7 +572,10 @@ class InvestmentTermDeposit(models.Model):
         # sudo: the state follows an operation that was cancelled after its checks.
         deposit = self.sudo()
         if operation == deposit.sale_operation_id:
-            deposit.write({"sale_operation_id": False, "state": deposit._get_open_state(), "is_notified": False})
+            deposit.write({
+                "sale_operation_id": False, "state": deposit._get_open_state(), "is_notified": False,
+                "settled_adjustment": 0.0, "settled_interest": 0.0,
+            })
         elif operation == deposit.purchase_operation_id:
             deposit.state = "cancelled"
             deposit.activity_unlink([MATURITY_ACTIVITY])

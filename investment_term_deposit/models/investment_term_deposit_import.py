@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_round
 
@@ -8,6 +8,7 @@ MAX_ROWS = 300
 COLUMNS = [
     ("certificate", 18), ("account", 18), ("currency", 10), ("capital", 18), ("start_date", 20), ("maturity_date", 16),
     ("nominal_rate", 24), ("interest", 20), ("opening_interest", 30), ("rate", 34),
+    ("deposit_type", 14), ("start_index", 24), ("opening_adjustment", 34),
 ]
 
 
@@ -23,7 +24,8 @@ class InvestmentTermDepositImport(models.TransientModel):
         "certificate": ("text", True), "account": ("text", True), "currency": ("text", True),
         "capital": ("number", True), "start_date": ("date", True), "maturity_date": ("date", True),
         "nominal_rate": ("number", True), "interest": ("number", False), "opening_interest": ("number", False),
-        "rate": ("number", False),
+        "rate": ("number", False), "deposit_type": ("text", False), "start_index": ("number", False),
+        "opening_adjustment": ("number", False),
     }
 
     date = fields.Date(
@@ -58,6 +60,9 @@ class InvestmentTermDepositImport(models.TransientModel):
             _("Interest at maturity"),
             _("Interest at the cut-off date"),
             _("Exchange rate of the cut-off date"),
+            _("Type"),
+            _("UVA at the constitution"),
+            _("UVA adjustment at the cut-off date"),
         ]
         return [(key, label, width) for (key, width), label in zip(COLUMNS, labels)]
 
@@ -67,9 +72,12 @@ class InvestmentTermDepositImport(models.TransientModel):
         return [
             _("One row for each term deposit still in force. The certificate cannot be repeated in the account."),
             _("Account number: or the name of the account, if two institutions have the same number."),
+            _("A term deposit with a rate of 0% has to be loaded by hand."),
             _("Interest at maturity: optional. If empty, it is calculated with 365 days."),
             _("Interest at the cut-off date: optional. If empty, the part of the days elapsed."),
             _("Exchange rate: only for foreign currencies. If empty, the official one of the cut-off date."),
+            _("Type: UVA, or empty for a traditional one. The last two columns are only for UVA."),
+            _("UVA at the constitution and adjustment: optional. If empty, they are calculated with the indexes loaded."),
         ], [
             ((_("Account number"), _("Account"), _("Institution")),
              [(account.number, account.name, account.partner_id.name) for account in accounts]),
@@ -123,10 +131,21 @@ class InvestmentTermDepositImport(models.TransientModel):
             "certificate": values["certificate"], "account_id": account.id, "currency_id": currency.id,
             "capital": currency.round(values["capital"]), "start_date": values["start_date"],
             "term_days": (values["maturity_date"] - values["start_date"]).days, "nominal_rate": values["nominal_rate"],
+            "deposit_type": self._parse_deposit_type(values["deposit_type"]),
         }
+        is_uva = vals["deposit_type"] == "uva"
+        if is_uva and currency != self.env.company.currency_id:
+            raise UserError(_("The term deposits in UVA are only in the currency of the company."))
+        if is_uva and values["interest"] is not None:
+            raise UserError(_("The interest at maturity of a term deposit in UVA is not known: leave it empty."))
+        if not is_uva and (values["start_index"] or values["opening_adjustment"]):
+            raise UserError(_("Only the term deposits in UVA have an adjustment."))
         deposit = self.env["investment.term.deposit"].new(vals)
         interest = deposit.interest if values["interest"] is None else currency.round(values["interest"])
         deposit.interest = interest
+        if values["start_index"]:
+            deposit.start_index = float_round(values["start_index"], precision_digits=6)
+        deposit._check_start_index()
         deposit._check_journal()
         rate = values["rate"]
         if currency == self.env.company.currency_id:
@@ -136,23 +155,35 @@ class InvestmentTermDepositImport(models.TransientModel):
         elif rate is None:
             rate = deposit._get_official_rate(self.date)
         rate = float_round(rate, precision_digits=6)
-        opening_interest = values["opening_interest"]
-        if opening_interest is None:
-            opening_interest = deposit._get_accrued_interest(self.date)
-        opening_interest = currency.round(opening_interest)
-        deposit._check_opening_values(self.date, opening_interest, rate)
+        amounts = deposit._get_amounts(self.date) or (0.0, 0.0)
+        opening_adjustment, opening_interest = (
+            currency.round(amount if values[name] is None else values[name])
+            for name, amount in zip(("opening_adjustment", "opening_interest"), amounts))
+        deposit._check_opening_values(self.date, opening_interest, rate, opening_adjustment)
         return {
             **vals, "maturity_date": values["maturity_date"], "interest": interest,
-            "opening_interest": opening_interest, "rate": rate,
-            "book_value": self.env.company.currency_id.round((vals["capital"] + opening_interest) * rate),
+            "opening_interest": opening_interest, "opening_adjustment": opening_adjustment, "rate": rate,
+            "start_index": deposit.start_index,
+            "book_value": self.env.company.currency_id.round(
+                (vals["capital"] + opening_adjustment + opening_interest) * rate),
         }
 
+    @api.model
+    def _parse_deposit_type(self, text):
+        selection = self.env["investment.term.deposit"]._fields["deposit_type"]._description_selection(self.env)
+        options = {label.lower(): key for key, label in selection}
+        kind = options.get((text or "").lower()) if text else "traditional"
+        if not kind:
+            raise UserError(_("The type must be UVA, or empty."))
+        return kind
+
     def _import_rows(self, rows):
-        names = ("certificate", "account_id", "currency_id", "capital", "start_date", "term_days", "nominal_rate", "interest")
+        names = ("certificate", "account_id", "currency_id", "capital", "start_date", "term_days", "nominal_rate", "interest",
+                 "deposit_type", "start_index")
         deposits = self.env["investment.term.deposit"].create([{name: row[name] for name in names} for row in rows])
         for row, deposit in zip(rows, deposits):
             try:
-                deposit._load_opening(self.date, row["opening_interest"], row["rate"], self.without_entry)
+                deposit._load_opening(self.date, row["opening_interest"], row["rate"], self.without_entry, row["opening_adjustment"])
             except UserError as error:
                 # Raised again, so nothing is saved.
                 raise UserError(_("Row %(row)s: %(error)s Nothing was imported.", row=row["row"], error=error)) from error
@@ -183,6 +214,9 @@ class InvestmentTermDepositImportLine(models.TransientModel):
     interest = fields.Monetary(string="Interest at maturity")
     opening_interest = fields.Monetary(string="Interest at the cut-off date")
     rate = fields.Float(string="Exchange rate", digits=(16, 6))
+    deposit_type = fields.Selection([("traditional", "Traditional"), ("uva", "UVA")], string="Type")
+    start_index = fields.Float(string="UVA at the constitution", digits=(16, 6))
+    opening_adjustment = fields.Monetary(string="UVA adjustment at the cut-off date")
     company_currency_id = fields.Many2one(related="import_id.company_currency_id", string="Company currency")
     book_value = fields.Monetary(string="Book value at the cut-off date", currency_field="company_currency_id")
     error = fields.Char()

@@ -25,6 +25,12 @@ class InvestmentTermDepositOpening(models.TransientModel):
         string="Interest at the cut-off date", compute="_compute_interest", compute_sudo=False, store=True, readonly=False,
         precompute=True, help="Accrued up to the cut-off date. It can be changed to match the accounting.",
     )
+    deposit_type = fields.Selection(related="deposit_id.deposit_type", related_sudo=False)
+    adjustment = fields.Monetary(
+        string="UVA adjustment at the cut-off date", compute="_compute_interest", compute_sudo=False, store=True,
+        readonly=False, precompute=True, help="Up to the cut-off date. It can be changed to match the accounting.",
+    )
+    is_index_missing = fields.Boolean(compute="_compute_is_index_missing", compute_sudo=False)
     is_foreign = fields.Boolean(compute="_compute_is_foreign", compute_sudo=False)
     rate = fields.Float(
         string="Exchange rate", digits=(16, 6), compute="_compute_rate", compute_sudo=False, store=True, readonly=False,
@@ -41,7 +47,14 @@ class InvestmentTermDepositOpening(models.TransientModel):
     def _compute_interest(self):
         for wizard in self:
             deposit = wizard.deposit_id
-            wizard.interest = deposit._get_accrued_interest(wizard.date) if deposit and wizard.date else 0.0
+            wizard.adjustment, wizard.interest = (
+                deposit and wizard.date and deposit._get_amounts(wizard.date) or (0.0, 0.0))
+
+    @api.depends("deposit_id", "date")
+    def _compute_is_index_missing(self):
+        for wizard in self:
+            wizard.is_index_missing = bool(
+                wizard.deposit_id and wizard.date) and wizard.deposit_id._get_amounts(wizard.date) is None
 
     @api.depends("deposit_id")
     def _compute_is_foreign(self):
@@ -53,13 +66,14 @@ class InvestmentTermDepositOpening(models.TransientModel):
         for wizard in self:
             wizard.rate = wizard.deposit_id._get_official_rate(wizard.date) if wizard.deposit_id and wizard.date else 0.0
 
-    @api.depends("capital", "interest", "rate")
+    @api.depends("capital", "adjustment", "interest", "rate")
     def _compute_book_value(self):
         for wizard in self:
-            wizard.book_value = wizard.company_currency_id.round((wizard.capital + wizard.interest) * wizard.rate)
+            wizard.book_value = wizard.company_currency_id.round(
+                (wizard.capital + wizard.adjustment + wizard.interest) * wizard.rate)
 
     def action_load(self):
         self.ensure_one()
         # The deposit comes from the browser: its rights are checked there.
-        self.deposit_id._load_opening(self.date, self.interest, self.rate, self.without_entry)
+        self.deposit_id._load_opening(self.date, self.interest, self.rate, self.without_entry, self.adjustment)
         return {"type": "ir.actions.act_window_close"}

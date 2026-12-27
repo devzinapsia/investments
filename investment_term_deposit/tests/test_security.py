@@ -112,6 +112,7 @@ class TestSecurityAttacks(TermDepositCommon):
             "name": "X", "state": "collected", "instrument_id": other.instrument_id.id,
             "purchase_operation_id": other.purchase_operation_id.id, "sale_operation_id": other.purchase_operation_id.id,
             "is_notified": True, "opening_interest": 5,
+            "opening_adjustment": 5, "settled_adjustment": 5, "settled_interest": 5,
         }
         self.assertEqual(set(values), FLOW_FIELDS)
         vals = {"account_id": self.broker_account.id, "capital": 1000, "nominal_rate": 1}

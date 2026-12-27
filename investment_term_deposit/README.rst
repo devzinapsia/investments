@@ -11,6 +11,10 @@ financieras*.
 * **Constitution:** creates the vendor bill of the capital, without fiscal
   document. The interest is calculated with the rate and the term, and can be
   changed to match the certificate to the cent.
+* **UVA:** in the currency of the company. The capital is adjusted by the index of
+  each date and the interest is calculated on it. The adjustment and the interest
+  are booked apart. Without the index of the date there is no value: the one of
+  another day is never used.
 * **Accrued interest:** booked by the same valuation of the other investments, as
   interest income and never as a holding gain. In a foreign currency, the exchange
   difference goes apart.
@@ -22,8 +26,7 @@ financieras*.
 * **Maturities:** calendar, filters and an activity for the responsible some days
   before.
 
-The deposits are traditional ones, with simple interest. Deposits in UVA, renewals
-and early cancellations are not included yet.
+The interest is simple. Renewals and early cancellations are not included yet.
 
 The entries have to be validated by the accountant of each company before using
 them.
@@ -40,6 +43,9 @@ Accounting is set up first: this module only selects what already exists.
    Instrument types > Term deposit*. The type can also have its own accounting
    profile.
 #. The interest goes to the interest income account of the accounting profile.
+#. For the deposits in UVA, load the index of every date in *Investments > Prices*,
+   and set, if wanted, the index adjustment account of the accounting profile. If it
+   is empty, the interest accounts are used.
 #. For the withholdings, add their services to the charge products of the profile.
 #. In *Investments > Configuration > Settings*, set how many days before the
    maturity the responsible is notified.

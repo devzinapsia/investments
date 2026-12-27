@@ -9,15 +9,18 @@
                 <field name="certificate"/>
                 <field name="partner_id" optional="hide"/>
                 <field name="account_id" optional="show"/>
+                <field name="deposit_type" optional="show"/>
                 <field name="currency_id" optional="show"/>
                 <field name="capital"/>
                 <field name="nominal_rate" optional="show"/>
                 <field name="start_date" optional="show"/>
                 <field name="term_days" optional="show" sum=""/>
                 <field name="maturity_date"/>
-                <field name="interest" optional="show"/>
-                <field name="accrued_interest" optional="show"/>
-                <field name="maturity_amount" optional="show"/>
+                <field name="is_index_missing" column_invisible="True"/>
+                <field name="interest" optional="show" invisible="deposit_type == 'uva'"/>
+                <field name="accrued_adjustment" optional="hide" invisible="deposit_type != 'uva' or is_index_missing"/>
+                <field name="accrued_interest" optional="show" invisible="is_index_missing"/>
+                <field name="maturity_amount" optional="show" invisible="deposit_type == 'uva'"/>
                 <field name="collection_date" optional="hide"/>
                 <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -54,12 +57,16 @@
                 <div class="alert alert-warning" role="alert" invisible="state != 'draft' or not account_id or not currency_id or journal_id">
                     The account has no bank journal in this currency. Create the journal in Accounting and select it in the account at the institution.
                 </div>
+                <div class="alert alert-warning" role="alert" invisible="not is_index_missing">
+                    The UVA of today, or of the maturity, is not loaded: the adjustment and the interest are not calculated. Load it in Prices > UVA and CER indexes.
+                </div>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
                         <button name="action_open_operations" type="object" class="oe_stat_button" icon="fa-exchange"
                                 string="Operations" invisible="not instrument_id"/>
                     </div>
                     <field name="can_register_payment" invisible="1"/>
+                    <field name="is_index_missing" invisible="1"/>
                     <field name="company_id" invisible="1"/>
                     <field name="instrument_id" invisible="1"/>
                     <div class="oe_title">
@@ -69,12 +76,15 @@
                         <group>
                             <field name="account_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="certificate" readonly="state in ('collected', 'cancelled')"/>
-                            <field name="currency_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="deposit_type" readonly="state != 'draft'"/>
+                            <field name="currency_id" readonly="state != 'draft' or deposit_type == 'uva'" force_save="1"
+                                   options="{'no_create': True}"/>
                             <field name="journal_id" options="{'no_open': True}"/>
                             <field name="capital" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="start_date" readonly="state != 'draft'" options="{'max_date': 'today'}"/>
+                            <field name="start_index" readonly="state != 'draft'" invisible="deposit_type != 'uva'"/>
                             <field name="term_days" readonly="state != 'draft'"/>
                             <field name="maturity_date" readonly="state != 'draft'"/>
                             <field name="nominal_rate" readonly="state != 'draft'"/>
@@ -83,9 +93,14 @@
                     </group>
                     <group>
                         <group>
-                            <field name="interest" readonly="state != 'draft'"/>
-                            <field name="maturity_amount"/>
-                            <field name="accrued_interest" invisible="state in ('draft', 'cancelled')"/>
+                            <field name="interest" readonly="state != 'draft'" invisible="deposit_type == 'uva'"/>
+                            <field name="maturity_amount" invisible="deposit_type == 'uva'"/>
+                            <field name="accrued_adjustment"
+                                   invisible="deposit_type != 'uva' or state not in ('active', 'matured') or is_index_missing"/>
+                            <field name="accrued_interest" invisible="state not in ('active', 'matured') or is_index_missing"/>
+                            <field name="settled_adjustment" invisible="deposit_type != 'uva' or state != 'collected'"/>
+                            <field name="settled_interest" invisible="state != 'collected'"/>
+                            <field name="opening_adjustment" invisible="deposit_type != 'uva' or not is_opening"/>
                             <field name="is_opening" invisible="1"/>
                             <field name="opening_interest" invisible="not is_opening"/>
                             <field name="collection_date" invisible="not collection_date"/>
@@ -110,7 +125,9 @@
             <calendar string="Maturities" date_start="maturity_date" mode="month" color="partner_id" create="0" edit="0" delete="0" quick_create="0">
                 <field name="partner_id" filters="1"/>
                 <field name="currency_id" invisible="1"/>
-                <field name="maturity_amount"/>
+                <field name="deposit_type"/>
+                <field name="capital"/>
+                <field name="maturity_amount" invisible="deposit_type == 'uva'"/>
                 <field name="state"/>
             </calendar>
         </field>
@@ -132,11 +149,16 @@
                 <separator/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Collected" name="collected" domain="[('state', '=', 'collected')]"/>
+                <separator/>
+                <filter string="UVA" name="uva" domain="[('deposit_type', '=', 'uva')]"/>
+                <filter string="Traditional" name="traditional" domain="[('deposit_type', '=', 'traditional')]"/>
+                <separator/>
                 <filter string="Opening balance" name="opening" domain="[('is_opening', '=', True)]"/>
                 <separator/>
                 <filter string="Maturity" name="maturity_date" date="maturity_date"/>
                 <group>
                     <filter string="Institution" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'deposit_type'}"/>
                     <filter string="Currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
                     <filter string="Maturity month" name="group_maturity" context="{'group_by': 'maturity_date:month'}"/>
                     <filter string="State" name="group_state" context="{'group_by': 'state'}"/>

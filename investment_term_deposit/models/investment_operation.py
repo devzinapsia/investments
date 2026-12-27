@@ -33,7 +33,7 @@ class InvestmentOperation(models.Model):
         adjustment, adjustment_currency, is_mixed = super()._get_opening_adjustment(cost)
         deposit = self._get_term_deposit()
         if deposit and self.operation_type == "opening":
-            return adjustment, deposit.opening_interest, False
+            return adjustment, deposit.opening_adjustment + deposit.opening_interest, False
         return adjustment, adjustment_currency, is_mixed
 
     def _cancel(self):
@@ -50,6 +50,19 @@ class InvestmentOperation(models.Model):
         if self.instrument_id.type_id.behavior == "deposit":
             return profile.interest_income_account_id, profile.interest_expense_account_id, _("Interest")
         return super()._get_sale_result_accounts(profile)
+
+    def _get_sale_result_parts(self, profile):
+        """The adjustment that no valuation has booked, apart from the interest."""
+        deposit = self._get_term_deposit()
+        if deposit.deposit_type != "uva":
+            return super()._get_sale_result_parts(profile)
+        adjustment = self.company_currency_id.round(deposit.settled_adjustment - deposit._get_booked_adjustment())
+        account = profile.index_adjustment_account_id
+        gain, loss, name = self._get_sale_result_accounts(profile)
+        return [
+            (adjustment, account, account, _("UVA adjustment")),
+            (self.company_currency_id.round(self.sale_result - adjustment), gain, loss, name),
+        ]
 
     def _get_asset_line_name(self):
         deposit = self._get_term_deposit()

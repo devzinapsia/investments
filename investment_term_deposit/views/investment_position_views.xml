@@ -9,6 +9,7 @@
                 <field name="maturity_date" optional="show"/>
             </field>
             <field name="book_value" position="after">
+                <field name="index_adjustment" optional="hide" invisible="not maturity_date"/>
                 <field name="accrued_interest" optional="hide" invisible="not maturity_date"/>
             </field>
         </field>

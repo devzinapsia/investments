@@ -131,9 +131,9 @@ class TestTermDepositOpening(TermDepositCommon):
         return wizard
 
     def _row(self, certificate="C1", account="B-1", currency=None, capital=1000000, start=0, maturity=30, rate=36.5,
-             interest=None, opening=None, exchange=None):
+             interest=None, opening=None, exchange=None, kind=None, index=None, adjustment=None):
         return [certificate, account, currency or self.local.name, capital, self.day + timedelta(days=start),
-                self.day + timedelta(days=maturity), rate, interest, opening, exchange]
+                self.day + timedelta(days=maturity), rate, interest, opening, exchange, kind, index, adjustment]
 
     def test_import(self):
         self._set_rate(1100, 10)
@@ -155,6 +155,35 @@ class TestTermDepositOpening(TermDepositCommon):
         self.assertEqual(again.error_count, 3)
         with self.assertRaises(UserError):
             again.action_import()
+
+    def test_import_uva(self):
+        for days, value in ((0, 1000), (30, 1020)):
+            self.env["investment.index"].create({"index_type": "uva", "date": self.day + timedelta(days=days), "value": value})
+        rows = [
+            self._row("U1", maturity=73, rate=1, kind="uva"),
+            self._row("U2", start=-400, maturity=73, rate=1, kind="UVA", index=500, adjustment=1040000, opening=5),
+            self._row("U3", maturity=73, kind="Traditional"),
+        ]
+        wizard = self._wizard(rows, days=30)
+        wizard.action_check()
+        self.assertFalse(wizard.error_count, wizard.line_ids.mapped("error"))
+        deposits = self.env["investment.term.deposit"].search(wizard.action_import()["domain"], order="certificate")
+        self.assertEqual(deposits.mapped("opening_adjustment"), [20000, 1040000, 0])
+        self.assertEqual(deposits.mapped("opening_interest")[:2], [838.36, 5])
+        self.assertEqual(deposits.mapped("start_index"), [1000, 500, 0])
+        self._assert_books()
+        rows = [
+            self._row("X1", kind="other"), self._row("X2", kind="uva", interest=5), self._row("X3", index=5),
+            self._row("X4", kind="uva", currency=self.foreign.name), self._row("X5", kind="uva", start=1, maturity=60),
+        ]
+        wizard = self._wizard(rows, days=30)
+        wizard.action_check()
+        self.assertEqual(wizard.error_count, 5)
+        # Without the UVA of the cut-off date.
+        wizard = self._wizard([
+            self._row("X6", kind="uva", maturity=60), self._row("X7", kind="uva", maturity=60, adjustment=20500)], days=31)
+        wizard.action_check()
+        self.assertEqual(wizard.error_count, 2)
 
     def test_import_errors(self):
         self.env["res.currency.rate"].search([("currency_id", "=", self.foreign.id)]).unlink()
