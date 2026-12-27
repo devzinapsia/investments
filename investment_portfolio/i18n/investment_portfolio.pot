@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:38+0000\n"
-"PO-Revision-Date: 2026-12-26 13:38+0000\n"
+"POT-Creation-Date: 2026-12-27 11:25+0000\n"
+"PO-Revision-Date: 2026-12-27 11:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -582,6 +582,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__adjustment_currency
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__adjustment_currency
 msgid "Adjustment in original currency"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__index_adjustment_account_id
+msgid ""
+"Adjustment of the capital by an index, such as UVA. If empty, the interest "
+"accounts are used."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2556,6 +2563,11 @@ msgid "Index"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__index_adjustment_account_id
+msgid "Index adjustment account"
+msgstr ""
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_index.py:0
 msgid "Index: UVA or CER."
@@ -2663,6 +2675,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_change__instrument_ids
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_instruments
 msgid "Instruments"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
+msgid "Interest accounts"
 msgstr ""
 
 #. module: investment_portfolio

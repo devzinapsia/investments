@@ -6,7 +6,7 @@ RESULT_ACCOUNT_FIELDS = (
     "sale_gain_account_id", "sale_loss_account_id",
     "holding_gain_account_id", "holding_loss_account_id",
     "exchange_gain_account_id", "exchange_loss_account_id",
-    "dividend_income_account_id", "dollar_gap_account_id",
+    "dividend_income_account_id", "dollar_gap_account_id", "index_adjustment_account_id",
 )
 
 
@@ -110,6 +110,11 @@ class InvestmentAccountingProfile(models.Model):
         ondelete="restrict", domain="[('internal_group', 'in', ('income', 'expense'))]",
         help="Difference between the rate of a purchase and the MEP or CCL dollar of its instrument. "
              "If empty, the exchange accounts are used.",
+    )
+    index_adjustment_account_id = fields.Many2one(
+        "account.account", string="Index adjustment account", check_company=True, tracking=True,
+        ondelete="restrict", domain="[('internal_group', 'in', ('income', 'expense'))]",
+        help="Adjustment of the capital by an index, such as UVA. If empty, the interest accounts are used.",
     )
     dividend_income_account_id = fields.Many2one(
         "account.account", string="Dividend income account", check_company=True, tracking=True,

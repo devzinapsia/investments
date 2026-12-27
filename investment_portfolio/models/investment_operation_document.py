@@ -252,12 +252,17 @@ class InvestmentOperation(models.Model):
         Without an account, the ones of the interests are used."""
         return profile.sale_gain_account_id, profile.sale_loss_account_id, _("Sale result")
 
+    def _get_sale_result_parts(self, profile):
+        """Amount, gain account, loss account and label of what makes up the
+        sale result. Extension point: it always adds up to it."""
+        return [(self.sale_result, *self._get_sale_result_accounts(profile))]
+
     def _prepare_result_move_vals(self, profile):
         """Difference between the gross amount and the cost, or None."""
         currency = self.company_currency_id
         lines = []
         for amount, gain, loss, name in (
-            (self.sale_result, *self._get_sale_result_accounts(profile)),
+            *self._get_sale_result_parts(profile),
             (self.fx_result, profile.exchange_gain_account_id, profile.exchange_loss_account_id,
              _("Exchange difference")),
             (self.dollar_gap_result, profile.dollar_gap_account_id or profile.exchange_gain_account_id,

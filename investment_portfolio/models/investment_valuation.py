@@ -605,8 +605,7 @@ class InvestmentValuationLine(models.Model):
         lines = []
         for account, balance, label in (
             (self.pool_id.asset_account_id, self.result, name),
-            (self._get_result_account(profile, "holding", self.price_result), -self.price_result,
-             self._get_price_result_label(name)),
+            *((account, -amount, label) for account, amount, label in self._get_price_result_parts(profile, name)),
             (self._get_result_account(profile, "exchange", self.fx_result), -self.fx_result,
              _("%(name)s: exchange difference", name=name)),
             (profile.dollar_gap_account_id or self._get_result_account(profile, "exchange", self.dollar_gap_result),
@@ -618,6 +617,12 @@ class InvestmentValuationLine(models.Model):
                     "balance": balance, "tax_ids": [Command.clear()], "analytic_distribution": False,
                 })
         return lines
+
+    def _get_price_result_parts(self, profile, name):
+        """Account, amount and label of what makes up the price result.
+        Extension point: it always adds up to it."""
+        return [(self._get_result_account(profile, "holding", self.price_result), self.price_result,
+                 self._get_price_result_label(name))]
 
     def _get_price_result_label(self, name):
         return _("%(name)s: price", name=name)
