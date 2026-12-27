@@ -43,7 +43,7 @@ class TestSecurity(TermDepositCommon):
 
     def test_every_field_is_classified(self):
         """A new stored field must be of the draft, of the flow or free."""
-        free = {"certificate", "user_id", "analytic_distribution", "partner_id", "company_id", "maturity_amount",
+        free = {"certificate", "early_rate", "user_id", "analytic_distribution", "partner_id", "company_id", "maturity_amount",
                 "message_main_attachment_id", "id", "create_uid", "create_date", "write_uid", "write_date"}
         stored = {
             name for name, field in self.env["investment.term.deposit"]._fields.items()
@@ -112,7 +112,7 @@ class TestSecurityAttacks(TermDepositCommon):
             "name": "X", "state": "collected", "instrument_id": other.instrument_id.id,
             "purchase_operation_id": other.purchase_operation_id.id, "sale_operation_id": other.purchase_operation_id.id,
             "is_notified": True, "opening_interest": 5,
-            "opening_adjustment": 5, "settled_adjustment": 5, "settled_interest": 5,
+            "opening_adjustment": 5, "settled_adjustment": 5, "settled_interest": 5, "is_early": True,
         }
         self.assertEqual(set(values), FLOW_FIELDS)
         vals = {"account_id": self.broker_account.id, "capital": 1000, "nominal_rate": 1}

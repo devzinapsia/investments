@@ -12,6 +12,8 @@
 #. From its maturity on, click **Collect** (accountants). The date is the maturity
    or, if the deposit was already valued after it, a later one. Enter there the
    withholdings, if any.
+#. To cancel a deposit in UVA before its maturity, click **Cancel early**
+   (accountants), and check the date, the rate and the interest the institution paid.
 #. **Cancel the collection** and **Cancel the term deposit** reverse the documents.
    If the investments were valued in between, reverse that valuation first.
 #. The terms cannot be changed once it is constituted: cancel it and register it

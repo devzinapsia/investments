@@ -19,7 +19,8 @@ DRAFT_FIELDS = {
 }
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {"name", "state", "instrument_id", "purchase_operation_id", "sale_operation_id", "is_notified",
-               "opening_interest", "opening_adjustment", "settled_adjustment", "settled_interest"}
+               "opening_interest", "opening_adjustment", "settled_adjustment", "settled_interest",
+               "is_early"}
 
 
 class InvestmentTermDeposit(models.Model):
@@ -121,6 +122,12 @@ class InvestmentTermDeposit(models.Model):
         string="UVA adjustment at the cut-off date", readonly=True, copy=False,
         help="Accrued before the opening balance. It is not a result of the current period.",
     )
+    early_rate = fields.Float(
+        string="Early cancellation rate (%)", digits=(16, 4), tracking=True, aggregator=None,
+        help="Annual rate the institution pays if a term deposit in UVA is cancelled before its maturity. It replaces "
+             "the adjustment and the interest.",
+    )
+    is_early = fields.Boolean(string="Cancelled before the maturity", readonly=True, copy=False, tracking=True)
     settled_adjustment = fields.Monetary(string="UVA adjustment collected", readonly=True, copy=False)
     settled_interest = fields.Monetary(string="Interest collected", readonly=True, copy=False)
     is_opening = fields.Boolean(string="Opening balance", compute="_compute_is_opening", search="_search_is_opening")
@@ -147,7 +154,7 @@ class InvestmentTermDeposit(models.Model):
         "The capital, the term and the days of the year must be greater than zero.",
     )
     _interest_not_negative = models.Constraint(
-        "CHECK (nominal_rate >= 0 AND interest >= 0)", "The rate and the interest cannot be negative.")
+        "CHECK (nominal_rate >= 0 AND interest >= 0 AND COALESCE(early_rate, 0) >= 0)", "The rate and the interest cannot be negative.")
 
     # ------------------------------------------------------------------
     # Computes
@@ -203,12 +210,14 @@ class InvestmentTermDeposit(models.Model):
             return 0.0
         return self.env["investment.index"]._get_value(self.company_id or self.env.company, "uva", day)
 
-    @api.depends("interest", "start_date", "term_days", "state", "start_index")
+    @api.depends("interest", "start_date", "term_days", "state", "start_index", "settled_adjustment", "settled_interest")
     def _compute_accrued_interest(self):
         today = fields.Date.context_today(self)
         for deposit in self:
-            is_running = deposit.state in (*OPEN_STATES, "collected")
-            amounts = deposit._get_amounts(today) if is_running else (0.0, 0.0)
+            amounts = deposit._get_amounts(today) if deposit.state in OPEN_STATES else (0.0, 0.0)
+            if deposit.state == "collected":
+                # Closed: what it earned does not depend on the index any more.
+                amounts = deposit.settled_adjustment, deposit.settled_interest
             deposit.accrued_adjustment, deposit.accrued_interest = amounts or (0.0, 0.0)
             deposit.is_index_missing = amounts is None
 
@@ -316,7 +325,7 @@ class InvestmentTermDeposit(models.Model):
             raise AccessError(_("The state and the operations are set by the term deposit itself."))
         if DRAFT_FIELDS & set(vals) and any(deposit.state != "draft" for deposit in self):
             raise UserError(_("Only draft term deposits can be changed. Cancel it and register it again."))
-        if {"certificate", "analytic_distribution"} & set(vals) and any(
+        if {"certificate", "analytic_distribution", "early_rate"} & set(vals) and any(
                 deposit.state not in ("draft", *OPEN_STATES) for deposit in self):
             raise UserError(_("Collected and cancelled term deposits cannot be changed."))
         result = super().write(vals)
@@ -523,6 +532,29 @@ class InvestmentTermDeposit(models.Model):
     def _get_settled_amount(self):
         return self.capital + self.settled_adjustment + self.settled_interest
 
+    def _get_early_interest(self, date, rate):
+        """What the institution pays before the maturity: simple interest on
+        the original capital, for the days elapsed."""
+        self.ensure_one()
+        elapsed = max((date - self.start_date).days, 0)
+        return self.currency_id.round(self.capital * rate / 100 * elapsed / self.day_base)
+
+    def _cancel_early(self, date, interest, rate, charges=()):
+        """Sale before the maturity, for the capital and the interest of the
+        early cancellation. What was accrued in excess is reversed.
+
+        :param interest: as the institution paid it
+        """
+        self._lock_deposit(OPEN_STATES)
+        self._check_journal()
+        if self.deposit_type != "uva":
+            raise UserError(_("Only the term deposits in UVA can be cancelled before their maturity."))
+        if not self.start_date < date < self.maturity_date:
+            raise UserError(_("The date must be after the constitution and before the maturity: from then on, collect it."))
+        if interest < 0 or rate < 0:
+            raise UserError(_("The rate and the interest cannot be negative."))
+        self._settle(date, 0.0, interest, charges, is_early=True, early_rate=rate)
+
     def _collect(self, date, charges=(), adjustment=0.0, interest=0.0):
         """Sale for the capital with what it earned.
 
@@ -541,9 +573,14 @@ class InvestmentTermDeposit(models.Model):
             self._check_uva_amounts(self.maturity_date, adjustment, interest)
         else:
             adjustment, interest = self._get_amounts(self.maturity_date)
+        self._settle(date, adjustment, interest, charges)
+
+    def _settle(self, date, adjustment, interest, charges, **vals):
+        """Close the deposit, after the checks of each case."""
         deposit = self._get_flow_record()
         deposit.write({
-            "settled_adjustment": self.currency_id.round(adjustment), "settled_interest": self.currency_id.round(interest)})
+            "settled_adjustment": self.currency_id.round(adjustment), "settled_interest": self.currency_id.round(interest),
+            **vals})
         deposit.sale_operation_id = deposit._create_operation("sell", date, deposit._get_settled_amount(), charges)
         deposit.sale_operation_id._confirm()
         deposit.state = "collected"
@@ -574,7 +611,7 @@ class InvestmentTermDeposit(models.Model):
         if operation == deposit.sale_operation_id:
             deposit.write({
                 "sale_operation_id": False, "state": deposit._get_open_state(), "is_notified": False,
-                "settled_adjustment": 0.0, "settled_interest": 0.0,
+                "settled_adjustment": 0.0, "settled_interest": 0.0, "is_early": False,
             })
         elif operation == deposit.purchase_operation_id:
             deposit.state = "cancelled"

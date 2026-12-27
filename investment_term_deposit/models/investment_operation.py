@@ -59,6 +59,10 @@ class InvestmentOperation(models.Model):
         adjustment = self.company_currency_id.round(deposit.settled_adjustment - deposit._get_booked_adjustment())
         account = profile.index_adjustment_account_id
         gain, loss, name = self._get_sale_result_accounts(profile)
+        if deposit.is_early:
+            # What was accrued in excess goes back to the accounts where it was
+            # booked: it is not a loss. Not validated by an accountant yet.
+            account, loss = account or gain, gain
         return [
             (adjustment, account, account, _("UVA adjustment")),
             (self.company_currency_id.round(self.sale_result - adjustment), gain, loss, name),
@@ -70,6 +74,8 @@ class InvestmentOperation(models.Model):
             return super()._get_asset_line_name()
         if self.operation_type == "buy":
             return _("%(instrument)s: capital", instrument=self.instrument_id.display_name)
+        if deposit.is_early:
+            return _("%(instrument)s: capital and interest, cancelled before the maturity", instrument=self.instrument_id.display_name)
         return _("%(instrument)s: capital and interest", instrument=self.instrument_id.display_name)
 
     def _prepare_move_vals(self, role, move_type, journal):

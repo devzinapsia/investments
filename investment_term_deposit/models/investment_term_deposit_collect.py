@@ -1,9 +1,11 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
 class InvestmentTermDepositCollect(models.TransientModel):
-    """Collection of a term deposit, with its withholdings.
+    """Collection of a term deposit, at its maturity or before, with its withholdings.
 
     The deposit comes from the browser: its values are read with the rights of
     the user, so the ones of another company are never shown.
@@ -23,6 +25,12 @@ class InvestmentTermDepositCollect(models.TransientModel):
     )
     capital = fields.Monetary(related="deposit_id.capital", related_sudo=False)
     deposit_type = fields.Selection(related="deposit_id.deposit_type", related_sudo=False)
+    is_early = fields.Boolean(string="Before the maturity")
+    early_rate = fields.Float(
+        string="Early cancellation rate (%)", digits=(16, 4), compute="_compute_early_rate", compute_sudo=False, store=True,
+        readonly=False, precompute=True,
+        help="Annual rate of the certificate for this case. It is calculated on the original capital, without adjustment.",
+    )
     adjustment = fields.Monetary(
         string="UVA adjustment", compute="_compute_amounts", compute_sudo=False, store=True, readonly=False, precompute=True,
         help="Up to the maturity. It can be changed to match what the institution paid.",
@@ -33,28 +41,43 @@ class InvestmentTermDepositCollect(models.TransientModel):
     )
     is_index_missing = fields.Boolean(compute="_compute_is_index_missing", compute_sudo=False)
     maturity_amount = fields.Monetary(
-        string="Amount at maturity", compute="_compute_maturity_amount", compute_sudo=False)
+        string="Amount to collect", compute="_compute_maturity_amount", compute_sudo=False)
     line_ids = fields.One2many("investment.term.deposit.collect.line", "collect_id", string="Withholdings and charges")
     charge_product_ids = fields.Many2many(
         "product.product", string="Available charge products", compute="_compute_charge_product_ids")
 
-    @api.depends("deposit_id")
+    @api.depends("deposit_id", "is_early")
     def _compute_date(self):
         for wizard in self:
-            wizard.date = wizard.deposit_id._get_default_collection_date() if wizard.deposit_id else False
+            if wizard.is_early:
+                # It can be registered late, once matured.
+                wizard.date = min(fields.Date.context_today(wizard), wizard.deposit_id.maturity_date - timedelta(days=1)) \
+                    if wizard.deposit_id else False
+            else:
+                wizard.date = wizard.deposit_id._get_default_collection_date() if wizard.deposit_id else False
 
     @api.depends("deposit_id")
+    def _compute_early_rate(self):
+        for wizard in self:
+            wizard.early_rate = wizard.deposit_id.early_rate
+
+    @api.depends("deposit_id", "is_early", "early_rate", "date")
     def _compute_amounts(self):
         for wizard in self:
             deposit = wizard.deposit_id
+            if wizard.is_early:
+                wizard.adjustment = 0.0
+                wizard.interest = (
+                    deposit._get_early_interest(wizard.date, wizard.early_rate) if deposit and wizard.date else 0.0)
+                continue
             wizard.adjustment, wizard.interest = (
                 deposit and deposit._get_amounts(deposit.maturity_date) or (0.0, 0.0))
 
-    @api.depends("deposit_id")
+    @api.depends("deposit_id", "is_early")
     def _compute_is_index_missing(self):
         for wizard in self:
             deposit = wizard.deposit_id
-            wizard.is_index_missing = bool(deposit) and deposit._get_amounts(deposit.maturity_date) is None
+            wizard.is_index_missing = bool(deposit) and not wizard.is_early and deposit._get_amounts(deposit.maturity_date) is None
 
     @api.depends("capital", "adjustment", "interest")
     def _compute_maturity_amount(self):
@@ -75,9 +98,12 @@ class InvestmentTermDepositCollect(models.TransientModel):
         deposit._check_accountant()
         if any(line.amount <= 0 for line in self.line_ids):
             raise UserError(_("The withholdings and charges must be greater than zero."))
-        deposit.with_company(deposit.company_id)._collect(self.date, [
-            {"product_id": line.product_id.id, "amount": line.amount} for line in self.line_ids
-        ], adjustment=self.adjustment, interest=self.interest)
+        charges = [{"product_id": line.product_id.id, "amount": line.amount} for line in self.line_ids]
+        deposit = deposit.with_company(deposit.company_id)
+        if self.is_early:
+            deposit._cancel_early(self.date, self.interest, self.early_rate, charges)
+        else:
+            deposit._collect(self.date, charges, adjustment=self.adjustment, interest=self.interest)
         return {"type": "ir.actions.act_window_close"}
 
 

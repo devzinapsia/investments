@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:37+0000\n"
-"PO-Revision-Date: 2026-12-27 11:37+0000\n"
+"POT-Creation-Date: 2026-12-27 12:02+0000\n"
+"PO-Revision-Date: 2026-12-27 12:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -74,6 +74,12 @@ msgstr "%(instrument)s: capital"
 #: code:addons/investment_term_deposit/models/investment_operation.py:0
 msgid "%(instrument)s: capital and interest"
 msgstr "%(instrument)s: capital e intereses"
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid "%(instrument)s: capital and interest, cancelled before the maturity"
+msgstr "%(instrument)s: capital e intereses, precancelado"
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -178,9 +184,13 @@ msgstr "Importe"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_amount
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_amount
 msgid "Amount at maturity"
 msgstr "Importe al vencimiento"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_amount
+msgid "Amount to collect"
+msgstr "Importe a cobrar"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect_line__amount
@@ -196,6 +206,20 @@ msgstr "Precisión analítica"
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__analytic_distribution
 msgid "Analytic distribution"
 msgstr "Distribución analítica"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__early_rate
+msgid ""
+"Annual rate of the certificate for this case. It is calculated on the "
+"original capital, without adjustment."
+msgstr "Tasa anual del certificado para este caso. Se calcula sobre el capital original, sin ajuste."
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__early_rate
+msgid ""
+"Annual rate the institution pays if a term deposit in UVA is cancelled "
+"before its maturity. It replaces the adjustment and the interest."
+msgstr "Tasa anual que paga la entidad si un plazo fijo UVA se precancela. Reemplaza al ajuste y al interés."
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -241,6 +265,11 @@ msgid ""
 msgstr "Banco o ALyC donde están las inversiones. Es el proveedor de las facturas."
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__is_early
+msgid "Before the maturity"
+msgstr "Antes del vencimiento"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__behavior
 msgid "Behavior"
 msgstr "Comportamiento"
@@ -264,6 +293,12 @@ msgid "Can register payment"
 msgstr "Puede registrar pago"
 
 #. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Cancel early"
+msgstr "Precancelar"
+
+#. module: investment_term_deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
 msgid "Cancel the collection"
 msgstr "Anular el cobro"
@@ -274,9 +309,20 @@ msgid "Cancel the term deposit"
 msgstr "Cancelar el plazo fijo"
 
 #. module: investment_term_deposit
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit_early
+msgid "Cancel the term deposit before its maturity"
+msgstr "Precancelar el plazo fijo"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__cancelled
 msgid "Cancelled"
 msgstr "Cancelado"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__is_early
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Cancelled before the maturity"
+msgstr "Precancelado"
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -526,6 +572,19 @@ msgstr "Plazo fijo en borrador"
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_instrument_uniq
 msgid "Each term deposit has its own instrument."
 msgstr "Cada plazo fijo tiene su propio instrumento."
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__early_rate
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__early_rate
+msgid "Early cancellation rate (%)"
+msgstr "Tasa de precancelación (%)"
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid ""
+"Enter the early cancellation rate of the certificate: without it, only the "
+"capital is collected."
+msgstr "Complete la tasa de precancelación del certificado: sin ella se cobra solo el capital."
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__error
@@ -1035,6 +1094,12 @@ msgstr "Solo se pueden borrar los plazos fijos en borrador."
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Only the term deposits in UVA can be cancelled before their maturity."
+msgstr "Solo se pueden precancelar los plazos fijos UVA."
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 msgid "Only the term deposits in UVA have an adjustment."
 msgstr "Solo los plazos fijos UVA tienen ajuste."
@@ -1287,6 +1352,14 @@ msgid "The cut-off date must be between the constitution date and today."
 msgstr "La fecha de corte debe estar entre la fecha de constitución y hoy."
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"The date must be after the constitution and before the maturity: from then "
+"on, collect it."
+msgstr "La fecha debe ser posterior a la constitución y anterior al vencimiento: desde entonces, se cobra."
+
+#. module: investment_term_deposit
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_res_company_investment_deposit_notice_days_not_negative
 msgid "The days of notice cannot be negative."
 msgstr "Los días de aviso no pueden ser negativos."
@@ -1313,6 +1386,13 @@ msgstr "El tipo de cambio de la moneda de la compañía debe ser 1."
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
 msgid "The file is ready to import."
 msgstr "El archivo está listo para importar."
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid ""
+"The institution pays the early cancellation rate on the original capital, "
+"without the UVA adjustment. What was booked in excess is reversed."
+msgstr "La entidad paga la tasa de precancelación sobre el capital original, sin el ajuste UVA. Lo registrado de más se revierte."
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -1366,6 +1446,8 @@ msgid ""
 msgstr "El de esta moneda en la cuenta en entidad. El plazo fijo se paga y se cobra con él."
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_interest_not_negative
 msgid "The rate and the interest cannot be negative."
 msgstr "La tasa y el interés no pueden ser negativos."

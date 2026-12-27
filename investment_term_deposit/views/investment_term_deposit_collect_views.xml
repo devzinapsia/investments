@@ -9,6 +9,13 @@
                 <field name="currency_id" invisible="1"/>
                 <field name="charge_product_ids" invisible="1"/>
                 <field name="is_index_missing" invisible="1"/>
+                <field name="is_early" invisible="1"/>
+                <p class="text-muted" invisible="not is_early">
+                    The institution pays the early cancellation rate on the original capital, without the UVA adjustment. What was booked in excess is reversed.
+                </p>
+                <div class="alert alert-warning" role="alert" invisible="not is_early or early_rate">
+                    Enter the early cancellation rate of the certificate: without it, only the capital is collected.
+                </div>
                 <field name="deposit_type" invisible="1"/>
                 <div class="alert alert-warning" role="alert" invisible="not is_index_missing">
                     The UVA of the date is not loaded. Load it in Prices > UVA and CER indexes, or enter the amounts by hand.
@@ -21,7 +28,8 @@
                     </group>
                     <group>
                         <field name="capital"/>
-                        <field name="adjustment" invisible="deposit_type != 'uva'"/>
+                        <field name="early_rate" invisible="not is_early"/>
+                        <field name="adjustment" invisible="deposit_type != 'uva' or is_early"/>
                         <field name="interest" readonly="deposit_type != 'uva'"/>
                         <field name="maturity_amount"/>
                     </group>
@@ -35,7 +43,8 @@
                     </list>
                 </field>
                 <footer>
-                    <button name="action_collect" type="object" string="Collect" class="btn-primary"/>
+                    <button name="action_collect" type="object" string="Collect" class="btn-primary" invisible="is_early"/>
+                    <button name="action_collect" type="object" string="Cancel early" class="btn-primary" invisible="not is_early"/>
                     <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -44,6 +53,13 @@
 
     <record id="action_investment_term_deposit_collect" model="ir.actions.act_window">
         <field name="name">Collect the term deposit</field>
+        <field name="res_model">investment.term.deposit.collect</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_investment_term_deposit_early" model="ir.actions.act_window">
+        <field name="name">Cancel the term deposit before its maturity</field>
         <field name="res_model">investment.term.deposit.collect</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

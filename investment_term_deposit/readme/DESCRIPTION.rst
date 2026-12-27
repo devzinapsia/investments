@@ -17,12 +17,14 @@ financieras*.
 * **Collection:** creates the vendor credit note of the capital and the interest,
   the entry of the interest not booked yet and, if there are withholdings, their
   bill.
+* **Early cancellation:** only in UVA. The institution pays its own rate on the original
+  capital, and what was accrued in excess goes back to the accounts where it was booked.
 * **Position:** each deposit is its own line, with its maturity and its accrued
   interest, together with the other investments. Two deposits are never averaged.
 * **Maturities:** calendar, filters and an activity for the responsible some days
   before.
 
-The interest is simple. Renewals and early cancellations are not included yet.
+The interest is simple. Renewals are not included yet.
 
 The entries have to be validated by the accountant of each company before using
 them.

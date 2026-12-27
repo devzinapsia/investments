@@ -46,6 +46,10 @@
                     <button name="%(action_investment_term_deposit_collect)d" type="action" string="Collect" class="btn-primary"
                             context="{'default_deposit_id': id}" invisible="state not in ('active', 'matured') or maturity_date &gt; context_today().strftime('%Y-%m-%d')"
                             groups="investment_portfolio.group_investment_accountant"/>
+                    <button name="%(action_investment_term_deposit_early)d" type="action" string="Cancel early"
+                            context="{'default_deposit_id': id, 'default_is_early': True}"
+                            invisible="deposit_type != 'uva' or state not in ('active', 'matured')"
+                            groups="investment_portfolio.group_investment_accountant"/>
                     <button name="action_cancel_collection" type="object" string="Cancel the collection"
                             invisible="state != 'collected'" groups="investment_portfolio.group_investment_accountant"
                             confirm="The documents of the collection will be reversed. Do you want to continue?"/>
@@ -89,6 +93,7 @@
                             <field name="maturity_date" readonly="state != 'draft'"/>
                             <field name="nominal_rate" readonly="state != 'draft'"/>
                             <field name="day_base" readonly="state != 'draft'"/>
+                            <field name="early_rate" readonly="state in ('collected', 'cancelled')" invisible="deposit_type != 'uva'"/>
                         </group>
                     </group>
                     <group>
@@ -98,6 +103,7 @@
                             <field name="accrued_adjustment"
                                    invisible="deposit_type != 'uva' or state not in ('active', 'matured') or is_index_missing"/>
                             <field name="accrued_interest" invisible="state not in ('active', 'matured') or is_index_missing"/>
+                            <field name="is_early" invisible="not is_early"/>
                             <field name="settled_adjustment" invisible="deposit_type != 'uva' or state != 'collected'"/>
                             <field name="settled_interest" invisible="state != 'collected'"/>
                             <field name="opening_adjustment" invisible="deposit_type != 'uva' or not is_opening"/>
@@ -149,6 +155,7 @@
                 <separator/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Collected" name="collected" domain="[('state', '=', 'collected')]"/>
+                <filter string="Cancelled before the maturity" name="early" domain="[('is_early', '=', True)]"/>
                 <separator/>
                 <filter string="UVA" name="uva" domain="[('deposit_type', '=', 'uva')]"/>
                 <filter string="Traditional" name="traditional" domain="[('deposit_type', '=', 'traditional')]"/>

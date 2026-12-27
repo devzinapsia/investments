@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:37+0000\n"
-"PO-Revision-Date: 2026-12-27 11:37+0000\n"
+"POT-Creation-Date: 2026-12-27 12:02+0000\n"
+"PO-Revision-Date: 2026-12-27 12:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -72,6 +72,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_operation.py:0
 msgid "%(instrument)s: capital and interest"
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid "%(instrument)s: capital and interest, cancelled before the maturity"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -177,8 +183,12 @@ msgstr ""
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_amount
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_amount
 msgid "Amount at maturity"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_amount
+msgid "Amount to collect"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -194,6 +204,20 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__analytic_distribution
 msgid "Analytic distribution"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__early_rate
+msgid ""
+"Annual rate of the certificate for this case. It is calculated on the "
+"original capital, without adjustment."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__early_rate
+msgid ""
+"Annual rate the institution pays if a term deposit in UVA is cancelled "
+"before its maturity. It replaces the adjustment and the interest."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -240,6 +264,11 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__is_early
+msgid "Before the maturity"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__behavior
 msgid "Behavior"
 msgstr ""
@@ -263,6 +292,12 @@ msgid "Can register payment"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Cancel early"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
 msgid "Cancel the collection"
 msgstr ""
@@ -273,8 +308,19 @@ msgid "Cancel the term deposit"
 msgstr ""
 
 #. module: investment_term_deposit
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit_early
+msgid "Cancel the term deposit before its maturity"
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__cancelled
 msgid "Cancelled"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__is_early
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Cancelled before the maturity"
 msgstr ""
 
 #. module: investment_term_deposit
@@ -524,6 +570,19 @@ msgstr ""
 #. module: investment_term_deposit
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_instrument_uniq
 msgid "Each term deposit has its own instrument."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__early_rate
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__early_rate
+msgid "Early cancellation rate (%)"
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid ""
+"Enter the early cancellation rate of the certificate: without it, only the "
+"capital is collected."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -1034,6 +1093,12 @@ msgstr ""
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Only the term deposits in UVA can be cancelled before their maturity."
+msgstr ""
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 msgid "Only the term deposits in UVA have an adjustment."
 msgstr ""
@@ -1286,6 +1351,14 @@ msgid "The cut-off date must be between the constitution date and today."
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"The date must be after the constitution and before the maturity: from then "
+"on, collect it."
+msgstr ""
+
+#. module: investment_term_deposit
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_res_company_investment_deposit_notice_days_not_negative
 msgid "The days of notice cannot be negative."
 msgstr ""
@@ -1311,6 +1384,13 @@ msgstr ""
 #. module: investment_term_deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_import_view_form
 msgid "The file is ready to import."
+msgstr ""
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid ""
+"The institution pays the early cancellation rate on the original capital, "
+"without the UVA adjustment. What was booked in excess is reversed."
 msgstr ""
 
 #. module: investment_term_deposit
@@ -1365,6 +1445,8 @@ msgid ""
 msgstr ""
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 #: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_interest_not_negative
 msgid "The rate and the interest cannot be negative."
 msgstr ""

@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 
@@ -186,6 +187,108 @@ class TestTermDepositUva(TermDepositCommon):
             with self.assertRaises(UserError), self.env.cr.savepoint():
                 wizard.action_collect()
         self._assert_books()
+
+    # ------------------------------------------------------------------
+    # Early cancellation
+    # ------------------------------------------------------------------
+    def _early(self, deposit, days, **vals):
+        wizard = self.env["investment.term.deposit.collect"].with_user(self.users["accountant"]).create({
+            "deposit_id": deposit.id, "is_early": True, "date": self.day + timedelta(days=days), **vals})
+        wizard.action_collect()
+        return deposit.sale_operation_id
+
+    def test_e3_22_early_cancellation(self):
+        """What was accrued goes back: only the early interest is left."""
+        for own_account in (True, False):
+            self.profile_a.index_adjustment_account_id = self.uva_account if own_account else False
+            for rate, interest in ((5, 5479.45), (0.1, 109.59), (0, 0)):
+                deposit = self._uva(early_rate=rate)
+                valuation = self._value(30)
+                self._assert_books()
+                sale = self._early(deposit, 40)
+                self.assertEqual((deposit.state, deposit.is_early), ("collected", True))
+                self.assertEqual((deposit.settled_adjustment, deposit.settled_interest), (0, interest))
+                self.assertAlmostEqual(sale.asset_move_id.amount_total, 1000000 + interest, 2)
+                moves = valuation.move_ids | sale.result_move_id
+                self.assertFalse(self._balance(moves, self.profile_a.interest_expense_account_id))
+                self._assert_results(moves, 0, interest)
+                if own_account:
+                    self._assert_results(sale.result_move_id, -20000, interest - 838.36)
+                self.assertEqual(self._pool(self.broker_account, deposit.instrument_id).book_value, 0)
+                self._assert_books()
+                deposit.action_cancel_collection()
+                self.assertEqual((deposit.is_early, deposit.settled_interest), (False, 0))
+                valuation.action_reverse()
+                deposit.action_cancel()
+                self._assert_books()
+
+    def test_early_cancellation_without_valuation(self):
+        """It needs no index, and the rate and the amount can be corrected."""
+        deposit = self._uva()
+        sale = self._early(deposit, 35, early_rate=5, interest=4794.5, line_ids=[])
+        self._assert_results(sale.result_move_id, 0, 4794.5)
+        self.assertEqual(deposit.early_rate, 5)
+        with self.assertRaises(UserError):
+            deposit.early_rate = 6
+        self._assert_books()
+
+    def test_early_cancellation_of_an_opening(self):
+        deposit = self._uva(constitute=False)
+        self._opening(deposit, 30, load=True)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            self._early(deposit, 29, early_rate=5)
+        sale = self._early(deposit, 40, early_rate=5)
+        self._assert_results(sale.result_move_id, -20000, 5479.45 - 838.36)
+        self._assert_books()
+
+    def test_early_cancellation_refused(self):
+        deposit = self._uva(early_rate=5)
+        for days, vals in ((0, {}), (73, {}), (40, {"interest": -1}), (40, {"early_rate": -1, "interest": 0})):
+            with self.assertRaises(UserError), self.env.cr.savepoint():
+                self._early(deposit, days, **vals)
+        with self.assertRaisesRegex(UserError, "UVA"), self.env.cr.savepoint():
+            self._early(self._deposit(), 10)
+        self._set_index(1030, 45)
+        self._value(45)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            self._early(deposit, 40)
+        self._collect(deposit)
+        with self.assertRaises(UserError):
+            self._early(deposit, 50)
+        self._assert_books()
+
+    def test_early_cancellation_registered_late(self):
+        """The deposit has already matured, but the bank cancelled it before."""
+        deposit = self._uva(early_rate=5)
+        self.assertEqual(deposit.state, "matured")
+        self.assertTrue(self._uva(days=5, start_index=1000).is_index_missing)
+        with Form(self.env["investment.term.deposit.collect"].with_context(
+                default_deposit_id=deposit.id, default_is_early=True)) as form:
+            self.assertEqual(form.date, self.day + timedelta(days=72))
+            form.date = self.day + timedelta(days=40)
+        form.record.action_collect()
+        self.assertEqual(deposit.settled_interest, 5479.45)
+        self._assert_books()
+
+    def test_collected_does_not_follow_the_index(self):
+        deposit = self._uva(early_rate=5)
+        self._early(deposit, 40)
+        self.env["investment.index"].search([("value", "=", 1050)]).unlink()
+        self.env.invalidate_all()
+        self.assertEqual((deposit.accrued_adjustment, deposit.accrued_interest, deposit.is_index_missing), (0, 5479.45, False))
+        other = self._deposit()
+        self._collect(other)
+        self.assertEqual((other.accrued_adjustment, other.accrued_interest, other.is_index_missing), (0, 30000, False))
+
+    def test_early_cancellation_form(self):
+        today = fields.Date.context_today(self.env.user)
+        self._set_index(1100, (today - self.day).days - 40)
+        deposit = self._uva(start_date=today - timedelta(days=40), early_rate=5)
+        with Form(self.env["investment.term.deposit.collect"].with_context(
+                default_deposit_id=deposit.id, default_is_early=True)) as form:
+            self.assertEqual((form.date, form.interest, form.maturity_amount), (today, 5479.45, 1005479.45))
+            form.early_rate = 10
+            self.assertEqual(form.interest, 10958.9)
 
     def test_position(self):
         deposit = self._uva()
