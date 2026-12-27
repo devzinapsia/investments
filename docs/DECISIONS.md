@@ -166,3 +166,14 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Plazo fijo UVA | El UVA de constitución queda guardado en el plazo fijo. El ajuste va a la "Cuenta de ajuste por índice" del perfil; vacía, a las de intereses. Al cobrar, ajuste e interés se pueden corregir para coincidir con el banco. Asientos a validar con el contador (D-10) |
 | Falta un valor UVA | No se valúa ni se propone el cobro, salvo que se escriban los importes a mano. Nunca se usa el de otro día |
 | Precancelación | Solo UVA. Interés simple sobre el capital original a la tasa del certificado, sin ajuste. Lo devengado de más vuelve a las cuentas donde se registró, no a intereses perdidos. La reversión va a la fecha de la precancelación, aunque lo devengado sea de un ejercicio anterior o de la carga inicial. No se controla el plazo mínimo. A validar con el contador (D-10) |
+| Registro tardío de la precancelación | Se puede cargar después del vencimiento, con la fecha real. El plazo fijo queda "Cobrado", con la marca "Precancelado" |
+| Migración de UVA | A `19.0.1.17.0` en la base y `19.0.1.3.0` en plazos fijos no hay script. A `19.0.1.2.0` en plazos fijos, el script completa el interés cobrado de los ya cobrados. La plantilla de Excel de plazos fijos suma tres columnas |
+
+**Supuesto a confirmar con un certificado real:** al precancelar, el banco no paga nada del ajuste UVA. El interés se puede corregir a mano.
+
+**Renovación: enfoque técnico propuesto (27/12/2026), sin desarrollar.** Parte del plan aprobado; los asientos se validan con el contador (D-10).
+- Se extiende la ventana de cobro. Cierra el anterior y constituye el nuevo en un solo paso, con la misma fecha y en la misma moneda.
+- "Al vencer" solo propone la opción. Ninguna tarea automática renueva ni registra asientos.
+- Con intereses incluidos, el capital nuevo propuesto es capital más intereses, menos retenciones.
+- La nota de crédito, la factura nueva y la de retenciones se compensan entre sí. Si quedan en borrador, se compensan al publicarse.
+- Para deshacer, primero se cancela el plazo fijo nuevo; el anterior queda cobrado. No se puede anular el cobro del anterior con el nuevo vigente.

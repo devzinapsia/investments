@@ -111,7 +111,7 @@ En moneda extranjera, la variación por tipo de cambio va a diferencia de cambio
 Vencimiento: nota de crédito por capital más intereses, y asiento con el interés que faltaba devengar contra intereses ganados. Las retenciones van en la factura de cargos.
 
 - **Renovación:** cierra el anterior y constituye el nuevo. Los dos documentos se compensan entre sí y solo queda abierto lo que entra o sale del banco.
-- **Precancelación** (UVA): fecha y tasa de precancelación. El devengado de más se revierte contra intereses.
+- **Precancelación** (UVA): fecha y tasa de precancelación. El devengado de más se revierte en las cuentas donde se registró.
 
 ### Inversiones previas (agregado y aprobado el 26/12/2026)
 Una empresa puede empezar a usar el módulo con inversiones vigentes. Todas entran a una **fecha de corte**, con su valor contable a ese día, para que lo ganado antes no aparezca como resultado del período actual.
