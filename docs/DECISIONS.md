@@ -163,3 +163,5 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Importación de plazos fijos | Archivo propio, hasta 300 filas. El certificado es obligatorio y evita cargar dos veces el mismo |
 | Orden de lo que falta | UVA, precancelación (solo UVA) y renovación. Plan aprobado en `etapa-3-diseno.md` |
 | Migración | De `19.0.1.15.0` a `19.0.1.16.0`, y de `19.0.1.0.0` a `19.0.1.1.0` en plazos fijos, no hay script: solo se agregan columnas vacías |
+| Plazo fijo UVA | El UVA de constitución queda guardado en el plazo fijo. El ajuste va a la "Cuenta de ajuste por índice" del perfil; vacía, a las de intereses. Al cobrar, ajuste e interés se pueden corregir para coincidir con el banco. Asientos a validar con el contador (D-10) |
+| Falta un valor UVA | No se valúa ni se propone el cobro, salvo que se escriban los importes a mano. Nunca se usa el de otro día |

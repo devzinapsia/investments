@@ -1,5 +1,5 @@
 <h1>Plazos fijos</h1>
-<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>. Los ajustados por UVA, la renovación y la precancelación todavía no están disponibles.</p>
+<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda, y ajustados por UVA, solo en pesos. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>. La renovación y la precancelación todavía no están disponibles.</p>
 <h2>Antes del primero</h2>
 <ul>
 <li>El tipo de instrumento «Plazo fijo» tiene que tener su <strong>Producto del activo</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>.</li>
@@ -15,6 +15,16 @@
 <li>Controlar el <strong>Interés al vencimiento</strong> con el certificado. Si difiere en centavos, corregirlo.</li>
 <li>Hacer clic en <strong>Constituir</strong> (operador). Después no se pueden cambiar las condiciones.</li>
 </ol>
+<h2>Plazos fijos UVA</h2>
+<p>El capital se ajusta por el valor UVA y el interés se calcula sobre el capital ajustado.</p>
+<ul>
+<li><strong>Antes:</strong> cargar los valores en <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, a mano o con Excel. Para la contabilidad hacen falta los de tres fechas: la constitución, cada cierre de mes y el vencimiento. Para ver el valor de hoy en el plazo fijo o en la posición, también el de hoy.</li>
+<li><strong>Al constituir:</strong> elegir el tipo <strong>UVA</strong>. El UVA de constitución se completa solo, y queda guardado aunque después se corrija el índice.</li>
+<li><strong>En cada valuación</strong> se registran por separado el ajuste y el interés.</li>
+<li><strong>Si falta el valor de una fecha</strong>, no se calcula: nunca se usa el de otro día. En la valuación aparece como «Sin precio válido»: se resuelve cargando el índice, no un precio.</li>
+<li><strong>Al cobrar,</strong> el módulo propone el ajuste y el interés. Se pueden corregir para que coincidan con lo que pagó el banco.</li>
+</ul>
+<p>Ejemplo: 1.000.000 a 73 días con tasa del 1 %, y el UVA pasa de 1.000 a 1.050. El ajuste es 50.000 y el interés 2.100: se cobran 1.052.100.</p>
 <h2>2. Pagar</h2>
 <p>Conciliar el movimiento del banco con la factura, o usar <strong>Registrar pago</strong> (contador). No se acepta un diario de otra moneda. Si el diario bancario no tiene una cuenta de pagos pendientes, la operación pasa a <strong>Liquidada</strong> recién al conciliar el extracto.</p>
 <h2>3. Devengar los intereses</h2>
