@@ -188,6 +188,7 @@ Cotización cada 100 nominales, cronograma de rentas y amortizaciones, valor res
 | 19 | UVA del caso 8 cargado a los 30 días con índice 1.020 | Entra por 1.020.838,36; quedan 30.000 de ajuste y 1.261,64 de interés |
 | 20 | Casos 16 y 18 con "Sin asiento" | Misma posición y mismos resultados, sin asiento de apertura |
 | 21 | Un Operador intenta cargar un saldo inicial | Se rechaza |
+| 22 | UVA del caso 8 con 20.838,36 devengados; se precancela a los 40 días al 5 % | Cobro de 1.005.479,45; en resultados queda solo el interés de 5.479,45; Inversiones en cero |
 
 Después de cada caso: cuenta de Inversiones = valor contable de la posición = libro.
 

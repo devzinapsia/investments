@@ -1,5 +1,5 @@
 <h1>Plazos fijos</h1>
-<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda, y ajustados por UVA, solo en pesos. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>. La renovación y la precancelación todavía no están disponibles.</p>
+<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda, y ajustados por UVA, solo en pesos. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>. La renovación todavía no está disponible.</p>
 <h2>Antes del primero</h2>
 <ul>
 <li>El tipo de instrumento «Plazo fijo» tiene que tener su <strong>Producto del activo</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>.</li>
@@ -36,6 +36,16 @@
 <li>Agregar las retenciones, si hay.</li>
 <li>Confirmar y conciliar la acreditación del banco.</li>
 </ol>
+<h2>Precancelar un plazo fijo UVA</h2>
+<p>Solo para los UVA. El banco no paga el ajuste: paga la <strong>tasa de precancelación</strong> del certificado sobre el capital original, por los días transcurridos.</p>
+<ol>
+<li>Cargar la tasa de precancelación en el plazo fijo. Se puede completar mientras esté vigente.</li>
+<li>Hacer clic en <strong>Precancelar</strong> (contador).</li>
+<li>Revisar la fecha, la tasa y el interés. El interés se puede corregir para que coincida con lo que pagó el banco.</li>
+<li>Agregar las retenciones, si hay, y confirmar.</li>
+</ol>
+<p>Ejemplo: 1.000.000 con tasa de precancelación del 5 %, precancelado a los 40 días. Se cobran 1.005.479,45. Si una valuación ya había registrado 20.000 de ajuste y 838,36 de interés, ese excedente se revierte en las mismas cuentas y en el resultado quedan solo 5.479,45.</p>
+<p>El módulo no controla el plazo mínimo para precancelar: hay que verlo en el certificado.</p>
 <h2>Seguimiento</h2>
 <ul>
 <li>El responsable recibe una actividad antes del vencimiento. Los días de aviso se eligen en los Ajustes.</li>
