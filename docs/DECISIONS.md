@@ -171,9 +171,12 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 
 **Supuesto a confirmar con un certificado real:** al precancelar, el banco no paga nada del ajuste UVA. El interés se puede corregir a mano.
 
-**Renovación: enfoque técnico propuesto (27/12/2026), sin desarrollar.** Parte del plan aprobado; los asientos se validan con el contador (D-10).
-- Se extiende la ventana de cobro. Cierra el anterior y constituye el nuevo en un solo paso, con la misma fecha y en la misma moneda.
+**Renovación (29/12/2026), desarrollada.** Los asientos se validan con el contador (D-10).
+- Se usa la ventana de cobro. Cierra el anterior y constituye el nuevo en un solo paso, con la misma fecha y en la misma moneda.
 - "Al vencer" solo propone la opción. Ninguna tarea automática renueva ni registra asientos.
-- Con intereses incluidos, el capital nuevo propuesto es capital más intereses, menos retenciones.
-- La nota de crédito, la factura nueva y la de retenciones se compensan entre sí. Si quedan en borrador, se compensan al publicarse.
+- Con intereses incluidos, el capital nuevo propuesto es capital más intereses, menos retenciones sin impuestos.
+- La nota de crédito, la factura nueva y la de retenciones se compensan entre sí. Si alguna queda en borrador, se compensa al publicarse. Con alguna en borrador, también la de retenciones que espera su número, no se puede registrar el pago; conciliar desde el extracto sí.
 - Para deshacer, primero se cancela el plazo fijo nuevo; el anterior queda cobrado. No se puede anular el cobro del anterior con el nuevo vigente.
+- A `19.0.1.4.0` en plazos fijos no hay script: solo se agregan columnas.
+
+**Renovación en UVA (decidido por Zinapsia, 29/12/2026):** "renovar capital" es el capital ajustado. El importe se puede cambiar.

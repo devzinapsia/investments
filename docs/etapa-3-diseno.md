@@ -189,6 +189,8 @@ Cotización cada 100 nominales, cronograma de rentas y amortizaciones, valor res
 | 20 | Casos 16 y 18 con "Sin asiento" | Misma posición y mismos resultados, sin asiento de apertura |
 | 21 | Un Operador intenta cargar un saldo inicial | Se rechaza |
 | 22 | UVA del caso 8 con 20.838,36 devengados; se precancela a los 40 días al 5 % | Cobro de 1.005.479,45; en resultados queda solo el interés de 5.479,45; Inversiones en cero |
+| 23 | Caso 6 con retención de 1.500; se renuevan capital e intereses | Nuevo plazo fijo de 1.028.500; no queda nada abierto |
+| 24 | Se deshace el caso 23 | Se cancela el nuevo; el anterior queda cobrado y su cobro se puede anular |
 
 Después de cada caso: cuenta de Inversiones = valor contable de la posición = libro.
 

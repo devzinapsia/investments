@@ -1,5 +1,5 @@
 <h1>Plazos fijos</h1>
-<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda, y ajustados por UVA, solo en pesos. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>. La renovación todavía no está disponible.</p>
+<p>Plazos fijos tradicionales, en pesos, dólares, euros u otra moneda, y ajustados por UVA, solo en pesos. Necesitan el módulo <strong>Inversiones: plazos fijos</strong>.</p>
 <h2>Antes del primero</h2>
 <ul>
 <li>El tipo de instrumento «Plazo fijo» tiene que tener su <strong>Producto del activo</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>.</li>
@@ -36,6 +36,23 @@
 <li>Agregar las retenciones, si hay.</li>
 <li>Confirmar y conciliar la acreditación del banco.</li>
 </ol>
+<h2>Renovar</h2>
+<p>Cobra el plazo fijo vencido y constituye el siguiente en un solo paso, con la misma fecha y en la misma moneda. Nada se renueva solo.</p>
+<ol>
+<li>Opcional: elegir en el plazo fijo qué se propone <strong>Al vencer</strong>.</li>
+<li>Desde el vencimiento, hacer clic en <strong>Renovar</strong> (contador).</li>
+<li>Agregar las retenciones, si hay.</li>
+<li>Elegir <strong>Capital</strong>, o <strong>Capital e intereses</strong>, que descuenta las retenciones. El nuevo capital se puede cambiar.</li>
+<li>Revisar el plazo, la TNA y el interés con el nuevo certificado, y confirmar.</li>
+</ol>
+<p>La ventana muestra cuánto <strong>queda a cobrar</strong> o <strong>a pagar</strong> por el banco. Ejemplo: vence 1.000.000 con 30.000 de interés y se renueva el capital; quedan 30.000 a cobrar, en el plazo fijo anterior. Si se renueva todo con una retención de 1.500, el nuevo es de 1.028.500 y no queda nada pendiente.</p>
+<ul>
+<li><strong>En UVA</strong>, el capital propuesto es el ajustado. Hace falta el valor UVA de la fecha de renovación.</li>
+<li><strong>Con documentos en borrador</strong>, se compensan al publicarlos. Hasta entonces no se puede registrar el pago. También pasa si la factura de retenciones espera su número.</li>
+<li><strong>Si ya se valuó después del vencimiento,</strong> primero hay que revertir esa valuación. Cambiar la fecha solo si el banco renovó otro día: también es la fecha de constitución del nuevo.</li>
+<li><strong>Para deshacer:</strong> cancelar primero el plazo fijo nuevo. El anterior queda cobrado, y ahí se puede anular el cobro.</li>
+<li><strong>Para pasar a otra moneda:</strong> cobrar, cambiar en Contabilidad y constituir uno nuevo.</li>
+</ul>
 <h2>Precancelar un plazo fijo UVA</h2>
 <p>Solo para los UVA. El banco no paga el ajuste: paga la <strong>tasa de precancelación</strong> del certificado sobre el capital original, por los días transcurridos.</p>
 <ol>

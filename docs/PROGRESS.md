@@ -1,6 +1,6 @@
 # Progreso — investments
 
-**Última actualización:** 27/12/2026
+**Última actualización:** 29/12/2026
 
 **Hecho:** análisis funcional (FRD), diseño de la etapa 1, política de seguridad y, de la etapa 1:
 - **Paso 1** (aprobado): estructura, permisos, maestros y herencia de parámetros.
@@ -21,7 +21,9 @@ Parte 2, plazo fijo UVA, desarrollada (base `19.0.1.17.0`, plazos fijos `19.0.1.
 
 Parte 3, precancelación de UVA, desarrollada (plazos fijos `19.0.1.3.0`).
 
-**Siguiente:** paso 5, parte 4: renovación, con el enfoque técnico anotado al final de `docs/DECISIONS.md`. Después, paso 6 (cerrar el instructivo) y paso 7 (diseño de bonos, a aprobar). La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+Parte 4, renovación, desarrollada (plazos fijos `19.0.1.4.0`). Con esto termina el paso 5.
+
+**Siguiente:** paso 6 (cerrar el instructivo) y paso 7 (diseño de bonos, a aprobar). La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
 
 **Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, La hoja contable detalla cuentas, diarios, productos y perfiles. Falta, en el paso 6: dólar por instrumento, esperar el cierre e índices.
 
