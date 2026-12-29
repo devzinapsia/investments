@@ -141,6 +141,7 @@
 <tr><td>Ganancia y pérdida por tenencia</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td></tr>
 <tr><td>Diferencia de cambio</td><td>No hace falta en pesos</td><td>Sí</td><td>Solo fondos en dólares</td><td>Solo en moneda extranjera</td></tr>
 <tr><td>Diferencia por tipo de dólar</td><td>No</td><td>Sí</td><td>No</td><td>No</td></tr>
+<tr><td>Cuenta de ajuste por índice</td><td>No</td><td>No</td><td>No</td><td>Solo para UVA. Opcional: vacía, usa las de intereses</td></tr>
 <tr><td>Ingresos por dividendos</td><td>Sí</td><td>Sí</td><td>No</td><td>No</td></tr>
 <tr><td>Productos de cargos</td><td>Comisión y derechos</td><td>Comisión, derechos y retención</td><td>Los que cobre el fondo</td><td>Retenciones</td></tr>
 </tbody>
@@ -180,6 +181,7 @@
 <tr><td>Inversiones</td><td>Aumento de valor</td><td></td></tr>
 <tr><td>Ganancia por tenencia</td><td></td><td>Parte que viene del precio</td></tr>
 <tr><td>Ganancia por diferencia de cambio</td><td></td><td>Parte que viene del tipo de cambio</td></tr>
+<tr><td>Diferencia por tipo de dólar</td><td></td><td>Solo si la compra se registró a una cotización distinta del dólar del instrumento</td></tr>
 </tbody>
 </table>
 <h3>Dividendo en efectivo</h3>
@@ -202,6 +204,42 @@
 <tr><td>Cobro (nota de crédito)</td><td>Inversiones: plazos fijos</td><td></td><td>Capital más interés</td></tr>
 <tr><td>Cobro (asiento)</td><td>Inversiones: plazos fijos</td><td>Interés que faltaba devengar</td><td></td></tr>
 <tr><td>Cobro (asiento)</td><td>Intereses ganados</td><td></td><td>Interés que faltaba devengar</td></tr>
+</tbody>
+</table>
+<p>Las retenciones van en la factura de cargos.</p>
+<h3>Plazo fijo UVA</h3>
+<p>Los mismos documentos, con una línea más para el ajuste:</p>
+<table class="table table-bordered">
+<thead><tr><th>Momento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Valuación</td><td>Inversiones: plazos fijos</td><td>Ajuste más interés</td><td></td></tr>
+<tr><td>Valuación</td><td>Ajuste UVA</td><td></td><td>Ajuste devengado</td></tr>
+<tr><td>Valuación</td><td>Intereses ganados</td><td></td><td>Interés devengado</td></tr>
+<tr><td>Cobro (asiento)</td><td>Inversiones: plazos fijos</td><td>Lo que faltaba devengar</td><td></td></tr>
+<tr><td>Cobro (asiento)</td><td>Ajuste UVA</td><td></td><td>Ajuste que faltaba</td></tr>
+<tr><td>Cobro (asiento)</td><td>Intereses ganados</td><td></td><td>Interés que faltaba</td></tr>
+</tbody>
+</table>
+<h3>Precancelación de un plazo fijo UVA</h3>
+<p>La nota de crédito es por el capital original más el interés de precancelación. El asiento revierte lo devengado de más en las mismas cuentas donde se registró, con la fecha de la precancelación. Ejemplo: capital de 1.000.000, con 20.000 de ajuste y 838,36 de interés devengados, y un interés de precancelación de 5.479,45:</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Nota de crédito</td><td>Cuenta a pagar de inversiones</td><td>1.005.479,45</td><td></td></tr>
+<tr><td>Nota de crédito</td><td>Inversiones: plazos fijos</td><td></td><td>1.005.479,45</td></tr>
+<tr><td>Asiento</td><td>Ajuste UVA</td><td>20.000,00</td><td></td></tr>
+<tr><td>Asiento</td><td>Intereses ganados</td><td></td><td>4.641,09</td></tr>
+<tr><td>Asiento</td><td>Inversiones: plazos fijos</td><td></td><td>15.358,91</td></tr>
+</tbody>
+</table>
+<h3>Renovación de un plazo fijo</h3>
+<p>Son los documentos del cobro y los de una constitución nueva, con la misma fecha. Se compensan entre sí en la <strong>Cuenta a pagar de inversiones</strong>, sin un asiento adicional. Ejemplo: vencen 1.030.000 y se renueva 1.000.000:</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta a pagar: Debe</th><th>Cuenta a pagar: Haber</th></tr></thead>
+<tbody>
+<tr><td>Nota de crédito del anterior</td><td>1.030.000</td><td></td></tr>
+<tr><td>Factura del nuevo</td><td></td><td>1.000.000</td></tr>
+<tr><td><strong>Queda a cobrar por el banco</strong></td><td><strong>30.000</strong></td><td></td></tr>
 </tbody>
 </table>
 <h3>Sin asiento</h3>

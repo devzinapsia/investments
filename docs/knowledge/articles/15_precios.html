@@ -1,4 +1,4 @@
-<h1>Precios y dólares</h1>
+<h1>Precios, dólares e índices</h1>
 <p>Sin precios se ve el costo, pero no el valor de mercado. <strong>El módulo todavía no los trae solo:</strong> se cargan a mano o con Excel.</p>
 <h2>Precios de los instrumentos</h2>
 <ul>
@@ -9,10 +9,27 @@
 <h2>Antigüedad máxima</h2>
 <p>Un precio se usa hasta 5 días después de su fecha, salvo que se configure otro plazo. Pasado ese tiempo el valor queda <strong>vacío</strong>: nunca se usa cero ni un precio viejo sin avisar.</p>
 <h2>Dólar MEP y CCL</h2>
-<p>El dólar oficial es el de Contabilidad. MEP y CCL tienen su propia tabla y no modifican ninguna factura.</p>
+<p>El dólar oficial es el de Contabilidad. MEP y CCL tienen su propia tabla. Cargarlos no modifica lo ya registrado. Se usan en las operaciones y los precios en dólares de los instrumentos que los eligieron: ver <a href="kt-article:dolar">Dólar oficial, MEP y CCL</a>.</p>
 <ul>
 <li><strong>A mano:</strong> <em>Inversiones &gt; Precios &gt; Dólar MEP y CCL</em>.</li>
 <li><strong>Con Excel:</strong> <em>Inversiones &gt; Precios &gt; Importar dólares</em>.</li>
 <li><strong>Calculados:</strong> <em>Inversiones &gt; Precios &gt; Calcular dólares</em>. Divide el precio en pesos del título de referencia por su precio en dólares. Antes hay que elegir las especies en <em>Inversiones &gt; Configuración &gt; Ajustes</em> y cargar sus precios.</li>
 </ul>
 <p>Para ver el costo en MEP o CCL hace falta la cotización <strong>de la fecha de cada compra</strong>, no solo la de hoy.</p>
+<h2>Índices UVA y CER</h2>
+<p>El UVA hace falta para los <a href="kt-article:plazos_fijos">plazos fijos UVA</a>. El CER queda preparado para los bonos, que todavía no están disponibles.</p>
+<ul>
+<li><strong>A mano:</strong> <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, con índice, fecha y valor.</li>
+<li><strong>Con Excel:</strong> <em>Inversiones &gt; Precios &gt; Importar índices</em>. Una fila por fecha e índice. Volver a importar una fecha actualiza su valor.</li>
+</ul>
+<p>Conviene cargar <strong>todos los días</strong>, también los fines de semana. A diferencia de los precios, solo vale el valor de la fecha exacta: nunca se usa el de otro día. Como se publican por adelantado, se aceptan hasta 60 días hacia adelante.</p>
+<h2>Qué cargar y cuándo</h2>
+<table class="table table-bordered">
+<thead><tr><th>Dato</th><th>Cuándo</th></tr></thead>
+<tbody>
+<tr><td>Dólar oficial, en Contabilidad</td><td>Cada día con operaciones en moneda extranjera, y al cierre de mes</td></tr>
+<tr><td>MEP y CCL</td><td>Cada día con operaciones de los instrumentos que los usan, y al cierre de mes</td></tr>
+<tr><td>Precios</td><td>Al cierre de mes, y cada vez que se quiera ver la posición actualizada</td></tr>
+<tr><td>UVA</td><td>Una vez por mes, con todas las fechas publicadas</td></tr>
+</tbody>
+</table>

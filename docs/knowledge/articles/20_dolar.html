@@ -1,0 +1,45 @@
+<h1>Dólar oficial, MEP y CCL</h1>
+<p>Cada instrumento define con qué dólar se registran sus operaciones y sus precios en dólares.</p>
+<h2>Qué dólar usa cada uno</h2>
+<table class="table table-bordered">
+<thead><tr><th>Instrumento</th><th>Dólar</th></tr></thead>
+<tbody>
+<tr><td>CEDEAR</td><td>Oficial, MEP o CCL. Si no se elige, oficial</td></tr>
+<tr><td>Acción del exterior</td><td>CCL. Se puede cambiar</td></tr>
+<tr><td>Acción argentina, fondo y plazo fijo</td><td>Siempre oficial</td></tr>
+<tr><td>Euros y otras monedas</td><td>Siempre la cotización oficial de Contabilidad</td></tr>
+</tbody>
+</table>
+<h2>Cómo elegirlo</h2>
+<ul>
+<li><strong>Para todos los CEDEARs:</strong> en <em>Inversiones &gt; Configuración &gt; Tipos de instrumento</em>, campo <strong>Dólar</strong> (administrador).</li>
+<li><strong>Para uno solo:</strong> en la solapa <em>Parámetros</em> del instrumento.</li>
+</ul>
+<p>Conviene definirlo antes de operar. La primera operación <strong>fija el dólar</strong> del instrumento. Para cambiarlo después, un administrador usa <em>Inversiones &gt; Configuración &gt; Cambiar el método, el alcance o el dólar</em>, con fecha y motivo. Tiene que haber cotización de los dos dólares en esa fecha.</p>
+<h2>Qué cambia según la moneda de la operación</h2>
+<table class="table table-bordered">
+<thead><tr><th>Situación</th><th>Qué hace el módulo</th></tr></thead>
+<tbody>
+<tr><td>Compra o venta en dólares</td><td>Propone la cotización de ese dólar en la fecha de concertación. La factura y los asientos la usan</td></tr>
+<tr><td>Precio en dólares, en la posición y la valuación</td><td>Lo pasa a pesos con ese dólar</td></tr>
+<tr><td>Compra o venta en pesos</td><td>La contabilidad no cambia. Muestra el importe y el resultado en dólares, solo como información</td></tr>
+</tbody>
+</table>
+<p>Si falta la cotización MEP o CCL, no se reemplaza por la oficial.</p>
+<p><strong>Atención con la fecha.</strong> Si falta la cotización del día, el módulo propone la última válida y muestra su fecha al lado del tipo de cambio. Si no es la de concertación, no confirmar: usar <a href="kt-article:cierre">Esperar cierre</a> o escribir la correcta.</p>
+<h2>Ejemplo: CEDEAR en dólares con CCL</h2>
+<p>Se compran 10 a USD 100 con el CCL a 1.200. A fin de mes valen USD 110 y el CCL está a 1.300.</p>
+<table class="table table-bordered">
+<thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+<tbody>
+<tr><td>Costo (USD 1.000 x 1.200)</td><td>$ 1.200.000</td></tr>
+<tr><td>Valor de mercado (USD 1.100 x 1.300)</td><td>$ 1.430.000</td></tr>
+<tr><td>Resultado por precio (USD 100 x 1.300)</td><td>$ 130.000</td></tr>
+<tr><td>Diferencia de cambio (USD 1.000 x 100)</td><td>$ 100.000</td></tr>
+</tbody>
+</table>
+<h2>Ejemplo: CEDEAR en pesos con CCL</h2>
+<p>Se vende por $ 120.000 y el CCL de ese día es 1.200. La venta se confirma en el momento, en pesos. En el grupo <strong>En dólares</strong> de la operación se ve un importe de USD 100. Si el CCL todavía no está cargado, se completa solo al cargarlo.</p>
+<h2>Si se pagó a otra cotización</h2>
+<p>La diferencia no se mezcla con el resultado por precio: se muestra como <strong>Diferencia por tipo de dólar</strong>. Por ejemplo, una compra de USD 1.000 registrada a 1.000, con el dólar del instrumento a 1.200, muestra $ 200.000 en la valuación.</p>
+<p><strong>A validar con el contador:</strong> usar MEP o CCL en la contabilidad.</p>

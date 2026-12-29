@@ -1,0 +1,33 @@
+<h1>Esperar el cierre de la rueda</h1>
+<p>A veces se vende o se compra y el precio o la cotización se conocen recién al cierre. La operación se puede cargar igual y completar después.</p>
+<h2>¿Hace falta esperar?</h2>
+<table class="table table-bordered">
+<thead><tr><th>Situación</th><th>Qué hacer</th></tr></thead>
+<tbody>
+<tr><td>Venta en pesos, con el precio conocido</td><td><strong>Confirmar</strong>. El resultado en dólares se completa solo al cargar la cotización</td></tr>
+<tr><td>Operación en dólares, sin el MEP o el CCL del día</td><td><strong>Esperar cierre</strong></td></tr>
+<tr><td>Falta el precio, o el valor de cuotaparte de un fondo</td><td><strong>Esperar cierre</strong></td></tr>
+</tbody>
+</table>
+<h2>Paso a paso</h2>
+<ol>
+<li>Cargar la compra o la venta con su cantidad. Dejar vacío el precio si falta. Si el tipo de cambio aparece completo, mirar la fecha que tiene al lado: cuando es de un día anterior, no hace falta borrarlo, porque el módulo lo descarta al esperar.</li>
+<li>Hacer clic en <strong>Esperar cierre</strong> (operador). Queda en estado <strong>Esperando cierre</strong>.</li>
+<li>Al cierre, cargar el precio o la cotización en <a href="kt-article:precios">Precios</a>, <strong>con la fecha de concertación</strong>. La operación los toma sola. También se pueden escribir en la operación, y lo escrito a mano tiene prioridad.</li>
+<li>Abrir la operación, revisarla y hacer clic en <strong>Confirmar</strong>. Nunca se confirma sola.</li>
+</ol>
+<p>Las pendientes se encuentran con el filtro <strong>Esperando cierre</strong> en <em>Inversiones &gt; Operaciones &gt; Todas las operaciones</em>.</p>
+<h2>Mientras espera</h2>
+<ul>
+<li>La posición y la contabilidad no cambian: no hay facturas ni asientos.</li>
+<li>En una venta, la cantidad queda <strong>reservada</strong>: no se puede vender ni transferir dos veces.</li>
+<li>No se pueden confirmar operaciones posteriores de la misma tenencia, porque cambiaría el costo.</li>
+<li>Esa tenencia no se puede valuar a esa fecha. Conviene confirmar todas las pendientes antes del cierre de mes.</li>
+<li>Una cotización de otro día no sirve: no es la del cierre.</li>
+</ul>
+<h2>Fondos</h2>
+<p>Para esperar hace falta la cantidad. En un rescate por cuotapartes se conoce. En una suscripción por importe, las cuotapartes se saben recién cuando la entidad las informa: dejar la operación en borrador hasta entonces.</p>
+<h2>Ejemplo</h2>
+<p>Hay 100 CEDEARs. Se venden 80 en dólares y falta el CCL del día. La operación queda esperando y solo hay 20 disponibles: otra venta de 30 se rechaza. A la noche se carga el CCL, se revisa la venta y se confirma. El asiento es el mismo que el de una venta directa.</p>
+<h2>Si la operación no se hizo o hay un error</h2>
+<p>Hacer clic en <strong>Volver a borrador</strong>. Se libera la cantidad reservada y se puede corregir.</p>

@@ -23,9 +23,11 @@ Parte 3, precancelación de UVA, desarrollada (plazos fijos `19.0.1.3.0`).
 
 Parte 4, renovación, desarrollada (plazos fijos `19.0.1.4.0`). Con esto termina el paso 5.
 
-**Siguiente:** paso 6 (cerrar el instructivo) y paso 7 (diseño de bonos, a aprobar). La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, índices y repaso general (22 hojas).
 
-**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional, La hoja contable detalla cuentas, diarios, productos y perfiles. Falta, en el paso 6: dólar por instrumento, esperar el cierre e índices.
+**Siguiente:** paso 7 (diseño de bonos, a aprobar). La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+
+**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional. La hoja contable detalla cuentas, diarios, productos y perfiles.
 
 **Pendientes**
 - Validar con el contador: cargos y su comprobante (D-01), MEP o CCL en el balance (D-02), asientos de valuación (D-08) y dividendos (D-09) y plazos fijos (D-10).

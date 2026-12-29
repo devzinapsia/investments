@@ -86,6 +86,13 @@
       "body": "articles/11_venta.html"
     },
     {
+      "key": "cierre",
+      "parent": "usuario",
+      "name": "Esperar el cierre de la rueda",
+      "icon": "⏳",
+      "body": "articles/21_cierre.html"
+    },
+    {
       "key": "dividendos",
       "parent": "usuario",
       "name": "Dividendos en efectivo",
@@ -109,9 +116,16 @@
     {
       "key": "precios",
       "parent": "usuario",
-      "name": "Precios y dólares",
+      "name": "Precios, dólares e índices",
       "icon": "💱",
       "body": "articles/15_precios.html"
+    },
+    {
+      "key": "dolar",
+      "parent": "usuario",
+      "name": "Dólar oficial, MEP y CCL",
+      "icon": "💵",
+      "body": "articles/20_dolar.html"
     },
     {
       "key": "posicion",

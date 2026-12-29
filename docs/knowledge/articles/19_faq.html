@@ -15,14 +15,25 @@
 <p>Porque vender un activo financiero no es una venta de la actividad. La nota de crédito baja la inversión y deja el importe a cobrar a la entidad.</p>
 <h3>Me rechaza una operación por la fecha.</h3>
 <p>Hay otra posterior ya confirmada de la misma tenencia, o una valuación de esa fecha o posterior. Hay que cancelar o revertir lo posterior, cargar la que faltaba y volver a cargar el resto.</p>
+<h3>Vendí, pero todavía no sé la cotización.</h3>
+<p>Si la venta es en pesos, confirmarla: el resultado en dólares se completa después. Si es en dólares, usar <strong>Esperar cierre</strong>. Ver <a href="kt-article:cierre">Esperar el cierre de la rueda</a>.</p>
+<h3>Cargué la cotización y la operación sigue esperando.</h3>
+<p>Los valores se completan solos, pero alguien tiene que revisarla y confirmarla. Si siguen vacíos, la cotización o el precio no son de la fecha de concertación, o el dólar cargado no es el del instrumento.</p>
 <h3>No me deja vender.</h3>
-<p>La cantidad supera lo disponible <strong>en esa cuenta</strong>. Si los títulos están en otra, cargar antes la transferencia.</p>
+<p>La cantidad supera lo disponible <strong>en esa cuenta</strong>. Si los títulos están en otra, cargar antes la transferencia. También puede haber una venta que espera el cierre y los tiene reservados.</p>
 <h3>Me equivoqué en una operación confirmada. ¿La edito?</h3>
 <p>No. Se cancela y se carga de nuevo. Ver <a href="kt-article:correcciones">Pagar, corregir y cancelar</a>.</p>
 <h3>¿Por qué la factura de cargos quedó en borrador?</h3>
 <p>Le falta el tipo o el número de comprobante fiscal, o los ajustes publican en borrador.</p>
 <h3>El fondo dice que precio, cuotapartes e importe no coinciden.</h3>
 <p>Revisar la base de precio: si el valor de cuotaparte es cada 1.000, tiene que ser 1.000. Después, controlar cantidad e importe contra el comprobante.</p>
+<h2>Plazos fijos</h2>
+<h3>Venció un plazo fijo y el banco lo renovó. ¿Qué hago?</h3>
+<p>Usar <strong>Renovar</strong>: cobra el anterior y constituye el nuevo en un solo paso. Ver <a href="kt-article:plazos_fijos">Plazos fijos</a>.</p>
+<h3>¿Por qué mi plazo fijo UVA no muestra el valor de hoy?</h3>
+<p>Falta el UVA de hoy. Se carga en <a href="kt-article:precios">Precios</a>.</p>
+<h3>¿Puedo precancelar un plazo fijo?</h3>
+<p>Solo los UVA. Los tradicionales se cobran desde el vencimiento.</p>
 <h2>Costo y resultados</h2>
 <h3>El resultado de la venta es menor que mi ganancia real.</h3>
 <p>Una parte ya se registró en las valuaciones anteriores. La <em>Ganancia sobre el costo original</em> muestra el total. Ver <a href="kt-article:venta">Vender una inversión</a>.</p>
@@ -30,11 +41,11 @@
 <p>Las de compra, solo si el perfil <strong>no</strong> mide a valor razonable y la entidad no las factura aparte. Las de venta son siempre gasto.</p>
 <h2>Posición y valuación</h2>
 <h3>¿Por qué el valor de mercado está vacío?</h3>
-<p>No hay un precio válido: nunca se cargó, es más viejo que el máximo permitido o es anterior a un split.</p>
+<p>No hay un precio válido: nunca se cargó, es más viejo que el máximo permitido o es anterior a un split. También puede faltar la cotización del dólar que usa el instrumento o, en un plazo fijo UVA, el índice de la fecha.</p>
 <h3>¿Por qué no veo el costo en MEP?</h3>
-<p>Falta la cotización MEP de la fecha de alguna compra.</p>
+<p>Falta la cotización MEP de la fecha de alguna compra. El dólar se puede usar hasta la misma cantidad de días que los precios.</p>
 <h3>Cargué el MEP. ¿Cambian mis facturas en dólares?</h3>
-<p>No. Facturas y asientos usan siempre el dólar oficial.</p>
+<p>Las que ya están registradas, no. Las nuevas usan el dólar del instrumento, que puede ser MEP o CCL. Ver <a href="kt-article:dolar">Dólar oficial, MEP y CCL</a>.</p>
 <h3>No puedo confirmar la valuación.</h3>
 <p>Hay una tenencia sin precio o cotización. Cargarlo, o excluirla con un motivo.</p>
 <h3>Ya cargué operaciones de este mes y no valué el anterior. ¿Qué hago?</h3>
