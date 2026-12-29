@@ -9,4 +9,5 @@ from . import investment_price
 from . import investment_valuation
 from . import investment_position_report
 from . import investment_settings
+from . import account_move
 from . import account_payment_register

@@ -51,6 +51,13 @@ msgstr "%(deposit)s vence el %(date)s: no se puede cobrar antes."
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"%(deposit)s was renewed in %(renewal)s. Cancel that term deposit first."
+msgstr "%(deposit)s se renovó en %(renewal)s. Cancele primero ese plazo fijo."
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_operation.py:0
 msgid "%(instrument)s has no term deposit."
 msgstr "%(instrument)s no tiene un plazo fijo."
@@ -95,9 +102,23 @@ msgstr "%(name)s: interés devengado"
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_operation.py:0
+msgid ""
+"%(operation)s belongs to a renewal with draft documents. Post them first: "
+"they compensate each other, and only the difference is paid or collected."
+msgstr "%(operation)s es parte de una renovación con documentos en borrador. Publíquelos primero: se compensan entre sí y solo se paga o se cobra la diferencia."
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid "%(user)s has no access to the company of the term deposit."
 msgstr "%(user)s no tiene acceso a la compañía del plazo fijo."
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit_collect.py:0
+msgid "A term deposit is only renewed at its maturity."
+msgstr "Un plazo fijo solo se renueva a su vencimiento."
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -244,6 +265,11 @@ msgid ""
 msgstr "Se aplica a los cargos y al interés que se registra al cobrar."
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_instruction
+msgid "At maturity"
+msgstr "Al vencer"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_attachment_count
 msgid "Attachment Count"
 msgstr "Número de archivos adjuntos"
@@ -331,8 +357,14 @@ msgstr "Precancelado"
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__capital
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__capital
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__capital
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit_collect__renewal_type__renew_capital
 msgid "Capital"
 msgstr "Capital"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit_collect__renewal_type__renew_all
+msgid "Capital and interest"
+msgstr "Capital e intereses"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__maturity_amount
@@ -340,6 +372,11 @@ msgid ""
 "Capital and interest. In UVA it does not include the adjustment, which is "
 "only known at the maturity."
 msgstr "Capital e interés. En UVA no incluye el ajuste, que recién se conoce al vencimiento."
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__renewal_type
+msgid "Capital and interest: net of the withholdings and charges."
+msgstr "Capital e intereses: menos las retenciones y los cargos."
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -374,6 +411,7 @@ msgstr "Revisado"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__collect_id
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__maturity_instruction__collect
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
 msgid "Collect"
@@ -393,8 +431,8 @@ msgstr "Cobrado"
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
-msgid "Collected and cancelled term deposits cannot be changed."
-msgstr "Los plazos fijos cobrados o cancelados no se pueden modificar."
+msgid "Collected, renewed and cancelled term deposits cannot be changed."
+msgstr "Los plazos fijos cobrados, renovados y cancelados no se pueden modificar."
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__collection_date
@@ -519,6 +557,7 @@ msgid "Discard"
 msgstr "Descartar"
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_account_move__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_account_payment_register__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__display_name
@@ -578,6 +617,12 @@ msgstr "Cada plazo fijo tiene su propio instrumento."
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__early_rate
 msgid "Early cancellation rate (%)"
 msgstr "Tasa de precancelación (%)"
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Enter the capital, the term and the rate of the new term deposit."
+msgstr "Complete el capital, el plazo y la tasa del nuevo plazo fijo."
 
 #. module: investment_term_deposit
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
@@ -649,6 +694,7 @@ msgid "Has Message"
 msgstr "Tiene un mensaje"
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_account_move__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_account_payment_register__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_instrument_type__id
@@ -885,6 +931,22 @@ msgid "Is Index Missing"
 msgstr "Falta el índice"
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__new_interest
+msgid "It can be changed to match the certificate to the cent."
+msgstr "Se puede cambiar para que coincida al centavo con el certificado."
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__new_capital
+msgid ""
+"It can be changed. The difference is collected or paid through the bank."
+msgstr "Se puede cambiar. La diferencia se cobra o se paga por el banco."
+
+#. module: investment_term_deposit
+#: model:ir.model,name:investment_term_deposit.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__write_uid
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__write_uid
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__write_uid
@@ -903,6 +965,16 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__amount_to_collect
+msgid "Left to collect"
+msgstr "Queda a cobrar"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__amount_to_pay
+msgid "Left to pay"
+msgstr "Queda a pagar"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__line_ids
@@ -990,6 +1062,41 @@ msgstr "Mensajes"
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Fecha límite de mi actividad"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_capital
+msgid "New capital"
+msgstr "Nuevo capital"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_certificate
+msgid "New certificate"
+msgstr "Nuevo certificado"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_interest
+msgid "New interest at maturity"
+msgstr "Nuevo interés al vencimiento"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_maturity_date
+msgid "New maturity"
+msgstr "Nuevo vencimiento"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_rate
+msgid "New nominal annual rate (%)"
+msgstr "Nueva TNA (%)"
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid "New term deposit"
+msgstr "Nuevo plazo fijo"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_term_days
+msgid "New term in days"
+msgstr "Nuevo plazo en días"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__activity_date_deadline
@@ -1172,6 +1279,49 @@ msgid ""
 "Register the term deposits in Operations > Term deposits: they create their "
 "own instrument."
 msgstr "Cargue los plazos fijos en Operaciones > Plazos fijos: crean su propio instrumento."
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__renewal_type
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_form
+msgid "Renew"
+msgstr "Renovar"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__maturity_instruction__renew_capital
+msgid "Renew the capital"
+msgstr "Renovar el capital"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__maturity_instruction__renew_all
+msgid "Renew the capital and the interest"
+msgstr "Renovar el capital y los intereses"
+
+#. module: investment_term_deposit
+#: model:ir.actions.act_window,name:investment_term_deposit.action_investment_term_deposit_renew
+msgid "Renew the term deposit"
+msgstr "Renovar el plazo fijo"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__is_renewal
+msgid "Renewal"
+msgstr "Renovación"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields.selection,name:investment_term_deposit.selection__investment_term_deposit__state__renewed
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
+msgid "Renewed"
+msgstr "Renovado"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__renewed_from_id
+msgid "Renewed from"
+msgstr "Renovado desde"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__renewed_to_id
+msgid "Renewed in"
+msgstr "Renovado en"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__user_id
@@ -1378,6 +1528,14 @@ msgstr "Se revertirán los documentos de la constitución. ¿Desea continuar?"
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"The documents of the renewal have different payable accounts, so they cannot"
+" be compensated. Collect the term deposit and constitute the new one apart."
+msgstr "Los documentos de la renovación tienen distintas cuentas a pagar, por eso no se pueden compensar. Cobre el plazo fijo y constituya el nuevo por separado."
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 msgid "The exchange rate of the company currency must be 1."
 msgstr "El tipo de cambio de la moneda de la compañía debe ser 1."
@@ -1457,6 +1615,19 @@ msgstr "La tasa y el interés no pueden ser negativos."
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid "The state and the operations are set by the term deposit itself."
 msgstr "El estado y las operaciones los define el propio plazo fijo."
+
+#. module: investment_term_deposit
+#: model:ir.model.constraint,message:investment_term_deposit.constraint_investment_term_deposit_renewed_from_uniq
+msgid "The term deposit has already been renewed."
+msgstr "El plazo fijo ya se renovó."
+
+#. module: investment_term_deposit
+#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
+msgid ""
+"The term deposit is collected and the new one is constituted with the same "
+"date. Their documents compensate each other: only the difference goes "
+"through the bank."
+msgstr "Se cobra el plazo fijo y se constituye el nuevo con la misma fecha. Los documentos se compensan entre sí: por el banco pasa solo la diferencia."
 
 #. module: investment_term_deposit
 #. odoo-python
@@ -1611,6 +1782,11 @@ msgid ""
 msgstr "UVA de constitución y ajuste: opcionales. Si están vacíos, se calculan con los índices cargados."
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__new_start_index
+msgid "UVA at the renewal"
+msgstr "UVA a la renovación"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__deposit_type
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__deposit_type
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__deposit_type
@@ -1662,6 +1838,13 @@ msgid "Website communication history"
 msgstr "Historial de comunicación del sitio web"
 
 #. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__maturity_instruction
+msgid ""
+"What is proposed when it is renewed. Nothing is collected or renewed by "
+"itself."
+msgstr "Lo que se propone al renovarlo. Nada se cobra ni se renueva solo."
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__line_ids
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_collect_view_form
 msgid "Withholdings and charges"
@@ -1672,6 +1855,12 @@ msgstr "Retenciones y cargos"
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_opening__without_entry
 msgid "Without journal entry"
 msgstr "Sin asiento"
+
+#. module: investment_term_deposit
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__amount_to_collect
+#: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__amount_to_pay
+msgid "Without the taxes of the charges."
+msgstr "Sin los impuestos de los cargos."
 
 #. module: investment_term_deposit
 #. odoo-python

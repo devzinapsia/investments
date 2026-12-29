@@ -12,6 +12,9 @@
 #. From its maturity on, click **Collect** (accountants). The date is the maturity
    or, if the deposit was already valued after it, a later one. Enter there the
    withholdings, if any.
+#. To renew it instead, click **Renew** (accountants), and check the capital, the term
+   and the rate of the new one. What is left to collect or to pay is shown there. To
+   undo it, cancel the new deposit first, and then the collection of the old one.
 #. To cancel a deposit in UVA before its maturity, click **Cancel early**
    (accountants), and check the date, the rate and the interest the institution paid.
 #. **Cancel the collection** and **Cancel the term deposit** reverse the documents.

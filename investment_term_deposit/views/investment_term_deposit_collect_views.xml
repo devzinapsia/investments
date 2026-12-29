@@ -10,6 +10,10 @@
                 <field name="charge_product_ids" invisible="1"/>
                 <field name="is_index_missing" invisible="1"/>
                 <field name="is_early" invisible="1"/>
+                <field name="is_renewal" invisible="1"/>
+                <p class="text-muted" invisible="not is_renewal">
+                    The term deposit is collected and the new one is constituted with the same date. Their documents compensate each other: only the difference goes through the bank.
+                </p>
                 <p class="text-muted" invisible="not is_early">
                     The institution pays the early cancellation rate on the original capital, without the UVA adjustment. What was booked in excess is reversed.
                 </p>
@@ -42,8 +46,25 @@
                         <field name="currency_id" column_invisible="True"/>
                     </list>
                 </field>
+                <group string="New term deposit" invisible="not is_renewal">
+                    <group>
+                        <field name="renewal_type" widget="radio" required="is_renewal"/>
+                        <field name="new_capital"/>
+                        <field name="amount_to_collect" invisible="not amount_to_collect"/>
+                        <field name="amount_to_pay" invisible="not amount_to_pay"/>
+                        <field name="new_certificate"/>
+                    </group>
+                    <group>
+                        <field name="new_term_days"/>
+                        <field name="new_maturity_date"/>
+                        <field name="new_rate"/>
+                        <field name="new_start_index" invisible="deposit_type != 'uva'"/>
+                        <field name="new_interest" invisible="deposit_type == 'uva'"/>
+                    </group>
+                </group>
                 <footer>
-                    <button name="action_collect" type="object" string="Collect" class="btn-primary" invisible="is_early"/>
+                    <button name="action_collect" type="object" string="Collect" class="btn-primary" invisible="is_early or is_renewal"/>
+                    <button name="action_collect" type="object" string="Renew" class="btn-primary" invisible="not is_renewal"/>
                     <button name="action_collect" type="object" string="Cancel early" class="btn-primary" invisible="not is_early"/>
                     <button string="Discard" class="btn-secondary" special="cancel"/>
                 </footer>
@@ -53,6 +74,13 @@
 
     <record id="action_investment_term_deposit_collect" model="ir.actions.act_window">
         <field name="name">Collect the term deposit</field>
+        <field name="res_model">investment.term.deposit.collect</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_investment_term_deposit_renew" model="ir.actions.act_window">
+        <field name="name">Renew the term deposit</field>
         <field name="res_model">investment.term.deposit.collect</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

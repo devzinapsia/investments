@@ -1,7 +1,7 @@
 from odoo import fields, models
 from odoo.tools import SQL
 
-from .investment_term_deposit import OPEN_STATES
+from .investment_term_deposit import CLOSED_STATES, OPEN_STATES
 
 
 class InvestmentPositionReport(models.Model):
@@ -26,7 +26,7 @@ class InvestmentPositionReport(models.Model):
         # sudo: the record rules apply to the lines of the report.
         deposits = self.env["investment.term.deposit"].sudo().search([
             ("deposit_type", "=", "uva"), "|", ("state", "in", OPEN_STATES),
-            "&", ("state", "=", "collected"), ("sale_operation_id.trade_date", ">", day)])
+            "&", ("state", "in", CLOSED_STATES), ("sale_operation_id.trade_date", ">", day)])
         amounts = [(deposit.instrument_id.id, deposit._get_amounts(day)) for deposit in deposits]
         return [(instrument_id, item[0]) for instrument_id, item in amounts if item]
 

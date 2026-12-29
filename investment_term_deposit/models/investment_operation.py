@@ -36,9 +36,41 @@ class InvestmentOperation(models.Model):
             return adjustment, deposit.opening_adjustment + deposit.opening_interest, False
         return adjustment, adjustment_currency, is_mixed
 
-    def _cancel(self):
-        super()._cancel()
+    # ------------------------------------------------------------------
+    # Renewals: the documents of two deposits compensate each other
+    # ------------------------------------------------------------------
+    def _get_renewal(self):
+        """The new deposit of the renewal this operation belongs to."""
         deposit = self._get_term_deposit()
+        if self == deposit.sale_operation_id:
+            return deposit.renewed_to_id
+        return deposit if deposit.renewed_from_id and self == deposit.purchase_operation_id else deposit.browse()
+
+    def _compute_documents(self):
+        super()._compute_documents()
+        for operation in self.filtered("can_register_payment"):
+            if operation._get_renewal()._is_renewal_pending():
+                operation.can_register_payment = False
+
+    def _check_renewal_pending(self):
+        for operation in self:
+            if operation._get_renewal()._is_renewal_pending():
+                raise UserError(_(
+                    "%(operation)s belongs to a renewal with draft documents. Post them first: they compensate each "
+                    "other, and only the difference is paid or collected.", operation=operation.display_name))
+
+    def action_register_payment(self):
+        self.ensure_one()
+        self.check_access("read")
+        # sudo: only the state of the documents. The rights are checked next.
+        self.sudo()._check_renewal_pending()
+        return super().action_register_payment()
+
+    def _cancel(self):
+        deposit = self._get_term_deposit()
+        if deposit:
+            deposit._before_operation_cancelled(self)
+        super()._cancel()
         if deposit:
             deposit._on_operation_cancelled(self)
 

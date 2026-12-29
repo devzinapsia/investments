@@ -23,12 +23,15 @@ financieras*.
   bill.
 * **Early cancellation:** only in UVA. The institution pays its own rate on the original
   capital, and what was accrued in excess goes back to the accounts where it was booked.
+* **Renewal:** collects a deposit and constitutes the next one in one step, with the
+  capital or with its interest too. The documents compensate each other, and only the
+  difference goes through the bank.
 * **Position:** each deposit is its own line, with its maturity and its accrued
   interest, together with the other investments. Two deposits are never averaged.
 * **Maturities:** calendar, filters and an activity for the responsible some days
   before.
 
-The interest is simple. Renewals are not included yet.
+The interest is simple. Nothing is collected or renewed by itself.
 
 The entries have to be validated by the accountant of each company before using
 them.
@@ -70,6 +73,9 @@ Usage
 #. From its maturity on, click **Collect** (accountants). The date is the maturity
    or, if the deposit was already valued after it, a later one. Enter there the
    withholdings, if any.
+#. To renew it instead, click **Renew** (accountants), and check the capital, the term
+   and the rate of the new one. What is left to collect or to pay is shown there. To
+   undo it, cancel the new deposit first, and then the collection of the old one.
 #. To cancel a deposit in UVA before its maturity, click **Cancel early**
    (accountants), and check the date, the rate and the interest the institution paid.
 #. **Cancel the collection** and **Cancel the term deposit** reverse the documents.

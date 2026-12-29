@@ -14,7 +14,9 @@ class AccountPaymentRegister(models.TransientModel):
         self.ensure_one()
         currency = self.journal_id.currency_id or self.journal_id.company_id.currency_id
         # sudo: whoever pays may have no access to the investments.
-        instruments = self.line_ids.move_id.sudo().investment_operation_id.instrument_id
+        operations = self.line_ids.move_id.sudo().investment_operation_id
+        operations._check_renewal_pending()
+        instruments = operations.instrument_id
         for deposit in instruments._get_term_deposits().values():
             if deposit.currency_id != currency:
                 raise UserError(_(

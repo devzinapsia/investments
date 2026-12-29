@@ -12,6 +12,7 @@ SEQUENCE_CODE = "investment.term.deposit"
 INSTRUMENT_TYPE = "investment_term_deposit.instrument_type_term_deposit"
 MATURITY_ACTIVITY = "investment_term_deposit.mail_activity_type_maturity"
 OPEN_STATES = ("active", "matured")
+CLOSED_STATES = ("collected", "renewed")
 # The terms of the certificate: only while it is a draft.
 DRAFT_FIELDS = {
     "account_id", "currency_id", "capital", "start_date", "term_days", "maturity_date", "nominal_rate", "day_base",
@@ -20,7 +21,7 @@ DRAFT_FIELDS = {
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {"name", "state", "instrument_id", "purchase_operation_id", "sale_operation_id", "is_notified",
                "opening_interest", "opening_adjustment", "settled_adjustment", "settled_interest",
-               "is_early"}
+               "is_early", "renewed_from_id"}
 
 
 class InvestmentTermDeposit(models.Model):
@@ -44,7 +45,7 @@ class InvestmentTermDeposit(models.Model):
     name = fields.Char(string="Number", readonly=True, copy=False, index="trigram")
     state = fields.Selection(
         [("draft", "Draft"), ("active", "Active"), ("matured", "Matured"), ("collected", "Collected"),
-         ("cancelled", "Cancelled")],
+         ("renewed", "Renewed"), ("cancelled", "Cancelled")],
         required=True, default="draft", readonly=True, copy=False, tracking=True, index=True,
     )
     account_id = fields.Many2one(
@@ -130,6 +131,15 @@ class InvestmentTermDeposit(models.Model):
     is_early = fields.Boolean(string="Cancelled before the maturity", readonly=True, copy=False, tracking=True)
     settled_adjustment = fields.Monetary(string="UVA adjustment collected", readonly=True, copy=False)
     settled_interest = fields.Monetary(string="Interest collected", readonly=True, copy=False)
+    maturity_instruction = fields.Selection(
+        [("collect", "Collect"), ("renew_capital", "Renew the capital"), ("renew_all", "Renew the capital and the interest")],
+        string="At maturity", required=True, default="collect", tracking=True,
+        help="What is proposed when it is renewed. Nothing is collected or renewed by itself.",
+    )
+    renewed_from_id = fields.Many2one(
+        "investment.term.deposit", string="Renewed from", readonly=True, copy=False, ondelete="restrict", tracking=True)
+    renewed_to_id = fields.Many2one(
+        "investment.term.deposit", string="Renewed in", compute="_compute_renewed_to_id")
     is_opening = fields.Boolean(string="Opening balance", compute="_compute_is_opening", search="_search_is_opening")
     purchase_operation_id = fields.Many2one(
         "investment.operation", string="Constitution operation", readonly=True, copy=False, ondelete="restrict",
@@ -149,6 +159,10 @@ class InvestmentTermDeposit(models.Model):
     )
     _instrument_uniq = models.UniqueIndex(
         "(instrument_id) WHERE instrument_id IS NOT NULL", "Each term deposit has its own instrument.")
+    _renewed_from_uniq = models.UniqueIndex(
+        "(renewed_from_id) WHERE renewed_from_id IS NOT NULL AND state != 'cancelled'",
+        "The term deposit has already been renewed.",
+    )
     _values_positive = models.Constraint(
         "CHECK (capital > 0 AND term_days > 0 AND day_base > 0)",
         "The capital, the term and the days of the year must be greater than zero.",
@@ -215,7 +229,7 @@ class InvestmentTermDeposit(models.Model):
         today = fields.Date.context_today(self)
         for deposit in self:
             amounts = deposit._get_amounts(today) if deposit.state in OPEN_STATES else (0.0, 0.0)
-            if deposit.state == "collected":
+            if deposit.state in CLOSED_STATES:
                 # Closed: what it earned does not depend on the index any more.
                 amounts = deposit.settled_adjustment, deposit.settled_interest
             deposit.accrued_adjustment, deposit.accrued_interest = amounts or (0.0, 0.0)
@@ -265,6 +279,14 @@ class InvestmentTermDeposit(models.Model):
     def _compute_can_register_payment(self):
         for deposit in self:
             deposit.can_register_payment = bool(deposit._get_payable_operation())
+
+    @api.depends("state")
+    def _compute_renewed_to_id(self):
+        renewals = {
+            deposit.renewed_from_id.id: deposit.id for deposit in self.search([
+                ("renewed_from_id", "in", self.ids), ("state", "!=", "cancelled")])}
+        for deposit in self:
+            deposit.renewed_to_id = renewals.get(deposit._origin.id, False)
 
     @api.depends("purchase_operation_id.operation_type")
     def _compute_is_opening(self):
@@ -325,9 +347,9 @@ class InvestmentTermDeposit(models.Model):
             raise AccessError(_("The state and the operations are set by the term deposit itself."))
         if DRAFT_FIELDS & set(vals) and any(deposit.state != "draft" for deposit in self):
             raise UserError(_("Only draft term deposits can be changed. Cancel it and register it again."))
-        if {"certificate", "analytic_distribution", "early_rate"} & set(vals) and any(
+        if {"certificate", "analytic_distribution", "early_rate", "maturity_instruction"} & set(vals) and any(
                 deposit.state not in ("draft", *OPEN_STATES) for deposit in self):
-            raise UserError(_("Collected and cancelled term deposits cannot be changed."))
+            raise UserError(_("Collected, renewed and cancelled term deposits cannot be changed."))
         result = super().write(vals)
         if "account_id" in vals:
             # Record rules are checked before a write, not on its result.
@@ -587,12 +609,97 @@ class InvestmentTermDeposit(models.Model):
         deposit.activity_feedback([MATURITY_ACTIVITY])
 
     # ------------------------------------------------------------------
+    # Renewal
+    # ------------------------------------------------------------------
+    def _get_renewal_capital(self, renewal_type, adjustment, interest, charges):
+        """Capital proposed for the next deposit. In UVA the capital is the
+        adjusted one."""
+        self.ensure_one()
+        capital = self.capital + adjustment
+        if renewal_type == "renew_all":
+            capital += interest - charges
+        return self.currency_id.round(capital)
+
+    def _renew(self, date, terms, charges=(), adjustment=0.0, interest=0.0):
+        """Collect the deposit and constitute the next one, with the same date.
+
+        :param terms: values of the new deposit: capital, term, rate...
+        :return: the new deposit
+        """
+        if terms["capital"] <= 0 or terms["term_days"] <= 0 or terms["nominal_rate"] < 0 or terms.get("interest", 0) < 0:
+            raise UserError(_("Enter the capital, the term and the rate of the new term deposit."))
+        self._collect(date, charges, adjustment=adjustment, interest=interest)
+        flow = self._get_flow_record()
+        # With the rights of the user, but without the context of the browser.
+        renewal = self.with_env(self.env(context=flow.env.context)).create({
+            "account_id": self.account_id.id, "currency_id": self.currency_id.id, "deposit_type": self.deposit_type,
+            "start_date": date, "day_base": self.day_base, "user_id": self.user_id.id,
+            "analytic_distribution": self.analytic_distribution, "maturity_instruction": self.maturity_instruction, **terms,
+        })
+        renewal._get_flow_record().renewed_from_id = flow
+        renewal._constitute()
+        flow.state = "renewed"
+        renewal._reconcile_renewal()
+        return renewal
+
+    def _get_renewal_moves(self):
+        """Credit note of the old deposit, bill of its withholdings and bill
+        of the new one. The first and the last always exist."""
+        self.ensure_one()
+        sale = self.renewed_from_id.sale_operation_id
+        return sale.asset_move_id, sale.charge_move_id, self.purchase_operation_id.asset_move_id
+
+    @api.model
+    def _get_payable_lines(self, moves):
+        return moves.line_ids.filtered(lambda line: line.display_type == "payment_term")
+
+    def _is_renewal_pending(self):
+        """The documents are not compensated yet: paying them now would move
+        more than the difference through the bank. The bill of the
+        withholdings may be waiting for its number."""
+        if not self.renewed_from_id:
+            return False
+        credit, charge, bill = self._get_renewal_moves()
+        return "draft" in (credit | charge | bill).mapped("state")
+
+    def _reconcile_renewal(self):
+        """Compensate the documents that are posted, so only what goes through
+        the bank is left. Running it again changes nothing."""
+        if not self:
+            return
+        renewal = self._get_flow_record()
+        operations = renewal.renewed_from_id.sale_operation_id | renewal.purchase_operation_id
+        if len(operations) != 2 or any(operation.state not in ("confirmed", "settled") for operation in operations):
+            return
+        credit, charge, bill = renewal._get_renewal_moves()
+        if len(self._get_payable_lines(credit | charge | bill).account_id) > 1:
+            raise UserError(_(
+                "The documents of the renewal have different payable accounts, so they cannot be compensated. Collect "
+                "the term deposit and constitute the new one apart."))
+        if operations._get_unreconciled_payments():
+            return
+        # The withholdings first: the difference is left in one document.
+        for move in (charge, bill):
+            lines = self._get_payable_lines(credit | move).filtered(
+                lambda line: line.parent_state == "posted" and not line.reconciled)
+            if lines.move_id == credit | move and move:
+                lines.reconcile()
+
+    def _undo_renewal_reconciliation(self):
+        """Only what the renewal compensated. A payment is left, so it stops
+        the cancellation of its document."""
+        credit, charge, bill = self._get_flow_record()._get_renewal_moves()
+        lines = self._get_payable_lines(credit | charge | bill)
+        (lines.matched_debit_ids | lines.matched_credit_ids).filtered(
+            lambda partial: partial.debit_move_id in lines and partial.credit_move_id in lines).unlink()
+
+    # ------------------------------------------------------------------
     # Cancellation
     # ------------------------------------------------------------------
     def action_cancel_collection(self):
         self._check_accountant()
         for deposit in self:
-            if deposit.state != "collected":
+            if deposit.state not in CLOSED_STATES:
                 raise UserError(_("%(deposit)s is not in the right state for this action.", deposit=deposit.display_name))
             deposit.sale_operation_id.action_cancel()
 
@@ -602,6 +709,18 @@ class InvestmentTermDeposit(models.Model):
             if deposit.state not in OPEN_STATES:
                 raise UserError(_("%(deposit)s is not in the right state for this action.", deposit=deposit.display_name))
             deposit.purchase_operation_id.action_cancel()
+
+    def _before_operation_cancelled(self, operation):
+        """The renewal is undone from its end: first the new deposit."""
+        self.ensure_one()
+        # sudo: the rights on the operation were already checked.
+        deposit = self.sudo()
+        if operation == deposit.sale_operation_id and deposit.renewed_to_id:
+            raise UserError(_(
+                "%(deposit)s was renewed in %(renewal)s. Cancel that term deposit first.",
+                deposit=deposit.display_name, renewal=deposit.renewed_to_id.display_name))
+        if operation == deposit.purchase_operation_id and deposit.renewed_from_id:
+            deposit._undo_renewal_reconciliation()
 
     def _on_operation_cancelled(self, operation):
         """The operation can also be cancelled from its own form."""
@@ -615,6 +734,8 @@ class InvestmentTermDeposit(models.Model):
             })
         elif operation == deposit.purchase_operation_id:
             deposit.state = "cancelled"
+            # Its collection is still in force.
+            deposit.renewed_from_id.state = "collected"
             deposit.activity_unlink([MATURITY_ACTIVITY])
 
     # ------------------------------------------------------------------
