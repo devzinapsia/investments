@@ -147,6 +147,8 @@ Asiento a la fecha de corte:
 Constituir: Operador. Cobrar, renovar, precancelar y cancelar: Contador. Parámetros: Administrador.
 
 ## 4. Parte C: bonos (lineamientos)
+Diseño propio en `etapa-3-bonos-diseno.md`.
+
 Cotización cada 100 nominales, cronograma de rentas y amortizaciones, valor residual, valor razonable o costo amortizado con tasa efectiva, y ajuste por CER. Reutiliza el dólar por instrumento (AL30, AL30D y AL30C) y la tabla de índices.
 
 ## 5. Orden de desarrollo
