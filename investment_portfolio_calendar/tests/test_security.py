@@ -1,5 +1,6 @@
 import ast
 from pathlib import Path
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
@@ -49,6 +50,13 @@ class TestSecurityAttacks(CalendarCommon):
         for role in ("reader", "operator", "accountant"):
             with self.assertRaises(AccessError):
                 settings.with_user(self.users[role]).action_sync_calendar()
+
+    def test_the_group_is_checked(self):
+        """The right on the settings alone is not enough."""
+        settings = self.env["investment.settings"].with_user(self.users["admin"]).create({})
+        with patch.object(type(settings), "check_access", lambda *args: None), \
+                self.assertRaisesRegex(AccessError, "Only investment administrators"):
+            settings.with_user(self.users["operator"]).action_sync_calendar()
 
     def test_other_company(self):
         settings = self.env["investment.settings"].with_user(self.users["admin"]).create({})
