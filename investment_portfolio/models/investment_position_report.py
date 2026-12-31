@@ -204,7 +204,7 @@ class InvestmentPositionReport(models.Model):
                 rate = 1.0 if dollar == "company" else Rate._get_rates(company, dollar, [day]).get(day)
                 display_rates.update(dict.fromkeys(group, rate))
             price_rates = {}
-            fixed_income = self._get_fixed_income_values(instruments, day)
+            fixed_income = self.with_company(company)._get_fixed_income_values(instruments, day)
             for instrument in instruments:
                 price = prices.get(instrument)
                 key = price and (price.currency_id, instrument._get_dollar_type(company, day))
@@ -224,7 +224,7 @@ class InvestmentPositionReport(models.Model):
 
     @api.model
     def _get_fixed_income_values(self, instruments, day):
-        """Extension point: maturity and, per unit, accrued interest and index
+        """Extension point, for the company of the environment: maturity and, per unit, accrued interest and index
         adjustment. Also the residual value and the technical value for the
         price base; the last one gives the parity. What is unknown is left out.
 
