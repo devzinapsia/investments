@@ -5,7 +5,10 @@ class InvestmentPositionReport(models.Model):
     _inherit = "investment.position.report"
     _depends = {
         "investment.bond.payment": ["instrument_id", "payment_date", "income_amount", "amortization_amount"],
-        "investment.instrument": ["issue_date", "maturity_date", "day_base", "is_schedule_complete"],
+        "investment.index": ["company_id", "index_type", "date", "value"],
+        "investment.holiday": ["date"],
+        "investment.instrument": ["issue_date", "maturity_date", "day_base", "is_schedule_complete", "adjustment_index",
+                                  "index_base_value", "index_lag_days"],
     }
 
     effective_rate = fields.Float(

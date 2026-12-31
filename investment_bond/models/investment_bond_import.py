@@ -5,7 +5,8 @@ from odoo.tools import float_round
 from .investment_bond_payment import AMOUNT_DIGITS
 
 # Columns of the file, in order, and their width in the template.
-COLUMNS = [("payment_date", 16), ("record_date", 16), ("nominal_rate", 18), ("income_amount", 16), ("amortization_amount", 18)]
+COLUMNS = [("payment_date", 16), ("record_date", 16), ("nominal_rate", 18), ("income_amount", 16), ("amortization_amount", 18),
+           ("index_date", 16)]
 
 
 class InvestmentBondImport(models.TransientModel):
@@ -18,7 +19,7 @@ class InvestmentBondImport(models.TransientModel):
     _max_rows = 600
     _column_types = {
         "payment_date": ("date", True), "record_date": ("date", False), "nominal_rate": ("amount", False),
-        "income_amount": ("amount", False), "amortization_amount": ("amount", False),
+        "income_amount": ("amount", False), "amortization_amount": ("amount", False), "index_date": ("date", False),
     }
 
     instrument_id = fields.Many2one("investment.instrument", string="Bond", required=True, ondelete="cascade")
@@ -37,8 +38,14 @@ class InvestmentBondImport(models.TransientModel):
         return _("Import the schedule"), _("Bond schedule")
 
     def _get_columns(self):
-        labels = [_("Payment date"), _("Record date"), _("Annual rate (%)"), _("Income"), _("Amortization")]
+        labels = [_("Payment date"), _("Record date"), _("Annual rate (%)"), _("Income"), _("Amortization"),
+                  _("Index date")]
         return [(key, label, width) for (key, width), label in zip(COLUMNS, labels)]
+
+    def _get_valid_headers(self):
+        """The files prepared before the last column was added."""
+        headers = super()._get_valid_headers()
+        return headers | {header[:-1] for header in headers} | {(*header[:-1], "") for header in headers}
 
     def _get_guide(self):
         return [
@@ -48,6 +55,8 @@ class InvestmentBondImport(models.TransientModel):
             _("The amortizations must add up to 100."),
             _("Record date: optional. If empty, the day before the payment."),
             _("Annual rate: optional, only informative."),
+            _("Index date: optional, only for bonds adjusted by CER. If empty, the business days before that the bond says. "
+              "The amounts go without the adjustment."),
             _("The file replaces the whole schedule of the bond."),
         ], []
 
@@ -78,6 +87,8 @@ class InvestmentBondImport(models.TransientModel):
             raise UserError(_("The payments must be after the issue date."))
         if row["record_date"] and row["record_date"] > day:
             raise UserError(_("The record date cannot be after the payment."))
+        if row["index_date"] and row["index_date"] > day:
+            raise UserError(_("The index date cannot be after the payment."))
         if not row["income_amount"] and not row["amortization_amount"]:
             raise UserError(_("Enter an income or an amortization."))
 
@@ -100,4 +111,5 @@ class InvestmentBondImportLine(models.TransientModel):
     nominal_rate = fields.Float(string="Annual rate (%)", digits=(16, 6))
     income_amount = fields.Float(string="Income", digits=(16, AMOUNT_DIGITS))
     amortization_amount = fields.Float(string="Amortization", digits=(16, AMOUNT_DIGITS))
+    index_date = fields.Date(string="Index date")
     error = fields.Char()

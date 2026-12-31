@@ -10,6 +10,11 @@
                 <field name="issue_date" invisible="type_behavior != 'bond'"/>
                 <field name="maturity_date" invisible="type_behavior != 'bond'" readonly="payment_ids"/>
                 <field name="day_base" invisible="type_behavior != 'bond'"/>
+                <field name="adjustment_index" invisible="type_behavior != 'bond'"/>
+                <field name="index_base_date" invisible="type_behavior != 'bond' or not adjustment_index"/>
+                <field name="index_base_value" invisible="type_behavior != 'bond' or not adjustment_index"
+                       required="type_behavior == 'bond' and adjustment_index"/>
+                <field name="index_lag_days" invisible="type_behavior != 'bond' or not adjustment_index"/>
             </field>
             <field name="price_base" position="attributes">
                 <attribute name="readonly">type_behavior == 'bond'</attribute>
@@ -29,10 +34,23 @@
                         The schedule is not complete: the amortizations must add up to 100. Until then, the residual value,
                         the accrued interest and the parity stay empty.
                     </div>
+                    <field name="is_index_missing" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not adjustment_index or not is_index_missing">
+                        Today's index is not loaded, or the bond has no base index: the accrued interest, the technical value and
+                        the parity stay empty.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not missing_holiday_years">
+                        There are no holidays loaded, so the date of the index may be wrong. Load them in Configuration &gt;
+                        Holidays. Years: <field name="missing_holiday_years" class="oe_inline"/>
+                    </div>
+                    <p class="text-muted" invisible="not adjustment_index">
+                        The schedule goes without the adjustment. Each payment is multiplied by its coefficient.
+                    </p>
                     <group invisible="not is_schedule_complete" string="Today, for each 100 original nominals">
                         <group>
                             <field name="residual_value" invisible="not has_residual_value"/>
                             <field name="accrued_interest" invisible="not has_technical_value"/>
+                            <field name="index_ratio" invisible="not adjustment_index or is_index_missing"/>
                         </group>
                         <group>
                             <field name="technical_value" invisible="not has_technical_value"/>
@@ -56,6 +74,8 @@
                             <field name="income_amount" sum="Total income"/>
                             <field name="amortization_amount" sum="Total amortization"/>
                             <field name="residual_after"/>
+                            <field name="index_date" column_invisible="not parent.adjustment_index" optional="hide"/>
+                            <field name="used_index_date" column_invisible="not parent.adjustment_index"/>
                         </list>
                     </field>
                 </page>
@@ -79,6 +99,7 @@
                 <field name="isin" optional="hide"/>
                 <field name="issue_date" optional="hide"/>
                 <field name="day_base" optional="hide"/>
+                <field name="adjustment_index" optional="hide"/>
                 <field name="has_residual_value" column_invisible="True"/>
                 <field name="residual_value" optional="hide" invisible="not has_residual_value"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
@@ -105,10 +126,13 @@
                 <filter string="Mature in the next 12 months" name="next_year"
                         domain="[('maturity_date', '&gt;=', 'today'), ('maturity_date', '&lt;=', 'today +12m')]"/>
                 <separator/>
+                <filter string="Adjusted by CER" name="cer" domain="[('adjustment_index', '=', 'cer')]"/>
+                <separator/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
                 <group>
                     <filter string="Instrument type" name="group_type" context="{'group_by': 'type_id'}"/>
                     <filter string="Issuer" name="group_issuer" context="{'group_by': 'issuer'}"/>
+                    <filter string="Adjustment" name="group_index" context="{'group_by': 'adjustment_index'}"/>
                     <filter string="Main currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
                     <filter string="Maturity year" name="group_maturity" context="{'group_by': 'maturity_date:year'}"/>
                     <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"

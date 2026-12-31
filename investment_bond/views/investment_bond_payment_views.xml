@@ -15,6 +15,8 @@
                 <field name="residual_after" optional="hide"/>
                 <field name="held_quantity"/>
                 <field name="estimated_amount"/>
+                <field name="used_index_date" optional="hide"/>
+                <field name="is_unadjusted" optional="show" invisible="not is_unadjusted"/>
                 <field name="collection_id" optional="hide"/>
                 <field name="status" widget="badge" decoration-danger="status == 'overdue'" decoration-info="status == 'draft'"
                        decoration-success="status == 'collected'"/>
@@ -36,6 +38,10 @@
                             invisible="status != 'collected'"/>
                     <field name="status" widget="statusbar" statusbar_visible="upcoming,overdue,collected"/>
                 </header>
+                <field name="is_unadjusted" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not is_unadjusted">
+                    The index of this payment is not loaded yet: the amount is shown without the adjustment.
+                </div>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="display_name"/></h1>
@@ -54,6 +60,7 @@
                             <field name="held_quantity"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="estimated_amount"/>
+                            <field name="used_index_date" invisible="not used_index_date"/>
                             <field name="collection_id"/>
                         </group>
                     </group>
@@ -72,6 +79,7 @@
                 <field name="currency_id" invisible="1"/>
                 <field name="held_quantity"/>
                 <field name="estimated_amount"/>
+                <field name="is_unadjusted" invisible="not is_unadjusted"/>
                 <field name="status"/>
             </calendar>
         </field>

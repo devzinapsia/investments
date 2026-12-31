@@ -207,6 +207,9 @@ class InvestmentOperation(models.Model):
 
     def _validate_amortized_cost(self, is_waiting):
         bond = self.instrument_id
+        if bond.adjustment_index:
+            raise UserError(_("Bonds adjusted by CER at amortized cost are not available yet. Use an accounting profile at "
+                              "fair value."))
         if not bond.is_schedule_complete:
             raise UserError(_(
                 "The schedule of %(bond)s is not complete: the amortized cost needs every payment until the maturity.",

@@ -12,7 +12,7 @@ from odoo.addons.investment_portfolio.fields import Quantity
 
 # Digits of the amounts for each 100 nominals.
 AMOUNT_DIGITS = 6
-LOGGED_FIELDS = ("payment_date", "record_date", "nominal_rate", "income_amount", "amortization_amount")
+LOGGED_FIELDS = ("payment_date", "record_date", "nominal_rate", "income_amount", "amortization_amount", "index_date")
 
 
 class InvestmentBondPayment(models.Model):
@@ -35,6 +35,11 @@ class InvestmentBondPayment(models.Model):
         string="Record date",
         help="Who holds the bond at the end of this day receives the payment. If empty, the day before the payment.",
     )
+    index_date = fields.Date(
+        string="Index date",
+        help="Date of the index that adjusts this payment. If empty, the business days before that the bond says.")
+    used_index_date = fields.Date(
+        string="Index date used", compute="_compute_used_index_date", help="Only in bonds with an adjustment index.")
     nominal_rate = fields.Float(string="Annual rate (%)", digits=(16, 6), help="Only informative.")
     income_amount = fields.Float(
         string="Income", digits=(16, AMOUNT_DIGITS), help="Interest paid for each 100 original nominals.")
@@ -61,6 +66,9 @@ class InvestmentBondPayment(models.Model):
     estimated_amount = fields.Monetary(
         string="Amount", compute="_compute_status",
         help="Income and amortization of those nominals, without withholdings. Once collected, what was registered.")
+    is_unadjusted = fields.Boolean(
+        string="Without adjustment", compute="_compute_status",
+        help="The index of its date is not loaded yet: the amount is shown without the adjustment.")
 
     _date_uniq = models.Constraint(
         "UNIQUE (instrument_id, payment_date)", "The bond already has a payment on that date.")
@@ -71,6 +79,8 @@ class InvestmentBondPayment(models.Model):
     )
     _record_date_before = models.Constraint(
         "CHECK (record_date <= payment_date)", "The record date cannot be after the payment.")
+    _index_date_before = models.Constraint(
+        "CHECK (index_date <= payment_date)", "The index date cannot be after the payment.")
 
     @api.depends("payment_date", "amortization_amount", "instrument_id.payment_ids.payment_date",
                  "instrument_id.payment_ids.amortization_amount")
@@ -86,6 +96,23 @@ class InvestmentBondPayment(models.Model):
             payment.display_name = _(
                 "%(bond)s, %(date)s", bond=payment.instrument_id.ticker or payment.instrument_id.name,
                 date=format_date(self.env, payment.payment_date))
+
+    @api.depends("payment_date", "index_date", "instrument_id.adjustment_index", "instrument_id.index_lag_days")
+    def _compute_used_index_date(self):
+        for payment in self:
+            payment.used_index_date = payment._get_index_date()
+
+    def _get_index_date(self):
+        """Always calculated, so the holidays loaded later count."""
+        self.ensure_one()
+        if not self.instrument_id.adjustment_index or not self.payment_date:
+            return False
+        return self.index_date or self.instrument_id._get_index_date(self.payment_date)
+
+    def _get_index_ratio(self, company):
+        """See ``investment.instrument._get_index_ratio``."""
+        self.ensure_one()
+        return self.instrument_id._get_index_ratio(company, self._get_index_date())
 
     # ------------------------------------------------------------------
     # What corresponds to each company
@@ -139,7 +166,8 @@ class InvestmentBondPayment(models.Model):
                 result[payment] = held
         return result
 
-    @api.depends("payment_date", "record_date", "income_amount", "amortization_amount", "instrument_id", "collection_ids.state")
+    @api.depends("payment_date", "record_date", "income_amount", "amortization_amount", "instrument_id", "collection_ids.state",
+                 "index_date", "instrument_id.adjustment_index", "instrument_id.index_base_value", "instrument_id.index_lag_days")
     @api.depends_context("company")
     def _compute_status(self):
         company, today = self.env.company, fields.Date.context_today(self)
@@ -150,11 +178,15 @@ class InvestmentBondPayment(models.Model):
         for payment in self:
             collection = by_payment.get(payment._origin, collections.browse())
             quantity = sum(held.get(payment, {}).values())
+            ratio = payment._get_index_ratio(company) if quantity else 1.0
+            is_unadjusted = ratio is None
             amount = payment.currency_id.round(
-                quantity * (payment.income_amount + payment.amortization_amount) / 100) if payment.currency_id else 0.0
+                quantity * (payment.income_amount + payment.amortization_amount) * (ratio or 1.0) / 100
+            ) if payment.currency_id else 0.0
             if collection.state == "confirmed":
                 status, quantity = "collected", sum(collection.line_ids.mapped("quantity"))
                 amount = collection.income_amount + collection.amortization_amount
+                is_unadjusted = False
             elif collection:
                 status = "draft"
             elif not quantity:
@@ -162,7 +194,8 @@ class InvestmentBondPayment(models.Model):
             else:
                 status = "overdue" if payment.payment_date <= today else "upcoming"
             payment.update({
-                "status": status, "collection_id": collection.id, "held_quantity": quantity, "estimated_amount": amount})
+                "status": status, "collection_id": collection.id, "held_quantity": quantity, "estimated_amount": amount,
+                "is_unadjusted": is_unadjusted})
 
     def _search_status(self, operator, value):
         if operator != "in":
@@ -205,11 +238,17 @@ class InvestmentBondPayment(models.Model):
             title = _("Collected: %(bond)s, %(amount)s", **values)
             lines.append(_("Withholdings and charges: %(amount)s", amount=_format(self.collection_id.charges_amount)))
         else:
+            ratio = self._get_index_ratio(self.env.company) or 1.0
             title = _("Payment of %(bond)s, %(amount)s", **values)
+            if self.is_unadjusted:
+                title = _("Payment of %(bond)s, %(amount)s plus CER", **values)
             lines += [
-                _("Income: %(amount)s", amount=_format(self.held_quantity * self.income_amount / 100)),
-                _("Amortization: %(amount)s", amount=_format(self.held_quantity * self.amortization_amount / 100)),
+                _("Income: %(amount)s", amount=_format(self.held_quantity * self.income_amount * ratio / 100)),
+                _("Amortization: %(amount)s", amount=_format(self.held_quantity * self.amortization_amount * ratio / 100)),
                 _("Estimated, without withholdings.")]
+            if self.is_unadjusted:
+                lines.append(_("Without the adjustment: the CER of %(date)s is not loaded yet.",
+                               date=format_date(self.env, self._get_index_date())))
         return {
             "key": "bond-%s-%s" % (self.instrument_id.id, self.payment_date), "record": self.instrument_id,
             "date": self.payment_date, "title": title, "lines": lines, "is_done": is_done}

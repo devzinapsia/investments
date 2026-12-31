@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, format_date
@@ -7,6 +9,9 @@ from .investment_bond_payment import AMOUNT_DIGITS
 DAY_BASES = [("30_360", "30/360"), ("act_365", "Actual/365"), ("act_360", "Actual/360")]
 # The schedule and the prices are for each 100 original nominals.
 PRICE_BASE = 100
+MAX_LAG_DAYS = 60
+# How far ahead a payment warns that the holidays of its year are missing.
+HOLIDAY_NOTICE_DAYS = 60
 
 
 class InvestmentInstrumentType(models.Model):
@@ -49,22 +54,45 @@ class InvestmentInstrument(models.Model):
         DAY_BASES, string="Day base", default="30_360", required=True, tracking=True,
         help="How the days are counted for the accrued interest and to generate the schedule.",
     )
+    adjustment_index = fields.Selection(
+        [("cer", "CER")], string="Adjustment", tracking=True, index="btree_not_null",
+        help="Index that adjusts the capital and the income of the bond. Empty if it has none. Only in company currency.")
+    index_base_value = fields.Float(
+        string="Base index", digits=(16, 6), tracking=True,
+        help="Value of the index at the issue, as the terms of the bond say. Every amount is multiplied by the index of its "
+             "date over this one.")
+    index_base_date = fields.Date(
+        string="Date of the base index", tracking=True, help="Only to propose its value, if that date is loaded.")
+    index_lag_days = fields.Integer(
+        string="Business days before", default=10, required=True, tracking=True,
+        help="Which index each date uses: the one of these business days before. Each bond can have its own terms.")
+    index_ratio = fields.Float(
+        string="Current coefficient", digits=(16, 6), compute="_compute_bond_values",
+        help="Index of today, with the days before of the bond, over the base index.")
+    is_index_missing = fields.Boolean(string="Index missing", compute="_compute_bond_values")
+    missing_holiday_years = fields.Char(string="Years without holidays", compute="_compute_missing_holiday_years")
     payment_ids = fields.One2many("investment.bond.payment", "instrument_id", string="Schedule")
+
+    _index_lag_days_range = models.Constraint(
+        "CHECK (index_lag_days BETWEEN 0 AND 60)", "The business days before must be between 0 and 60.")
+    _index_base_value_positive = models.Constraint(
+        "CHECK (index_base_value >= 0)", "The base index cannot be negative.")
     is_schedule_complete = fields.Boolean(
         string="Complete schedule", compute="_compute_is_schedule_complete", store=True,
         help="The amortizations of the schedule add up to 100.",
     )
     residual_value = fields.Float(
         string="Residual value", digits=(16, AMOUNT_DIGITS), compute="_compute_bond_values",
-        help="Capital not paid back yet, for each 100 original nominals.",
+        help="Capital not paid back yet, for each 100 original nominals. Always without adjustment.",
     )
     accrued_interest = fields.Float(
         string="Accrued interest", digits=(16, AMOUNT_DIGITS), compute="_compute_bond_values",
-        help="Part of the next income for the days elapsed, for each 100 original nominals.",
+        help="Part of the next income for the days elapsed, for each 100 original nominals. With its adjustment, if the bond "
+             "has one.",
     )
     technical_value = fields.Float(
         string="Technical value", digits=(16, AMOUNT_DIGITS), compute="_compute_bond_values",
-        help="Residual value plus accrued interest.",
+        help="Residual value plus accrued interest. With its adjustment, if the bond has one.",
     )
     parity = fields.Float(
         string="% parity", digits=(16, 2), compute="_compute_bond_values",
@@ -107,7 +135,8 @@ class InvestmentInstrument(models.Model):
         return not float_compare(sum(amortizations), 100, precision_digits=AMOUNT_DIGITS)
 
     @api.depends("payment_ids.payment_date", "payment_ids.income_amount", "payment_ids.amortization_amount",
-                 "issue_date", "day_base", "currency_id", "current_price_id")
+                 "issue_date", "day_base", "currency_id", "current_price_id", "adjustment_index", "index_base_value",
+                 "index_lag_days")
     @api.depends_context("company")
     def _compute_bond_values(self):
         day, Report = fields.Date.context_today(self), self.env["investment.position.report"]
@@ -121,7 +150,74 @@ class InvestmentInstrument(models.Model):
                 "residual_value": residual, "accrued_interest": interest, "technical_value": technical, "parity": parity,
                 "has_residual_value": residual is not None, "has_technical_value": technical is not None,
                 "has_parity": parity is not None,
+                "index_ratio": values.get("ratio"),
+                "is_index_missing": bool(instrument.adjustment_index and not instrument._get_index_ratio(
+                    self.env.company, instrument._get_index_date(day))),
             })
+
+    @api.depends("adjustment_index", "index_lag_days", "payment_ids.payment_date", "payment_ids.index_date")
+    def _compute_missing_holiday_years(self):
+        Holiday, today = self.env["investment.holiday"], fields.Date.context_today(self)
+        for instrument in self:
+            years = []
+            if instrument.adjustment_index:
+                periods = [(instrument._get_index_date(today), today)]
+                periods += [
+                    (payment._get_index_date(), payment.payment_date) for payment in instrument.payment_ids
+                    if payment.payment_date and not payment.index_date
+                    and today <= payment.payment_date <= today + timedelta(days=HOLIDAY_NOTICE_DAYS)]
+                years = Holiday._get_missing_years(periods)
+            instrument.missing_holiday_years = ", ".join(map(str, years))
+
+    # ------------------------------------------------------------------
+    # Index
+    # ------------------------------------------------------------------
+    @api.onchange("adjustment_index", "issue_date", "index_lag_days")
+    def _onchange_index_base_date(self):
+        if self.adjustment_index and self.issue_date and 0 <= self.index_lag_days <= MAX_LAG_DAYS:
+            self.index_base_date = self._get_index_date(self.issue_date)
+            self._onchange_index_base_value()
+
+    @api.onchange("index_base_date")
+    def _onchange_index_base_value(self):
+        if self.adjustment_index and self.index_base_date and not self.index_base_value:
+            self.index_base_value = self._get_index_value(self.env.company, self.index_base_date)
+
+    def _get_index_date(self, day):
+        """Date of the index that adjusts the bond on a date."""
+        self.ensure_one()
+        return self.env["investment.holiday"]._go_back(day, self.index_lag_days)
+
+    def _get_index_value(self, company, index_date):
+        return self.env["investment.index"]._get_value(company, self.adjustment_index, index_date)
+
+    def _get_index_ratio(self, company, index_date):
+        """What the amounts of the schedule are multiplied by.
+
+        :return: 1 without adjustment, or None if the index is not loaded
+        """
+        self.ensure_one()
+        if not self.adjustment_index:
+            return 1.0
+        value = self._get_index_value(company, index_date)
+        return value / self.index_base_value if value and self.index_base_value else None
+
+    def _check_index_loaded(self, company, index_date):
+        if self._get_index_ratio(company, index_date) is not None:
+            return
+        if not self.index_base_value:
+            raise UserError(_("%(bond)s has no base index. Enter it in the bond.", bond=self.display_name))
+        raise UserError(_(
+            "There is no CER for %(date)s, the one that adjusts %(bond)s. Load it in Prices > UVA and CER indexes.",
+            date=format_date(self.env, index_date), bond=self.display_name))
+
+    @api.constrains("adjustment_index", "currency_id", "company_id", "type_id")
+    def _check_adjustment_index(self):
+        for instrument in self.filtered("adjustment_index"):
+            if instrument.type_id.behavior != "bond":
+                raise ValidationError(_("Only bonds have an adjustment index."))
+            if instrument.currency_id != (instrument.company_id or self.env.company).currency_id:
+                raise ValidationError(_("The bonds adjusted by CER are only in company currency."))
 
     @api.depends_context("company", "allowed_company_ids")
     def _compute_has_holding(self):
@@ -173,6 +269,12 @@ class InvestmentInstrument(models.Model):
             if changed and self.env["investment.operation"].sudo().search_count(
                     [("instrument_id", "in", changed.ids), ("state", "!=", "draft")], limit=1):
                 raise UserError(_("An instrument with operations cannot become a bond, nor stop being one."))
+        if "adjustment_index" in vals:
+            changed = self.filtered(lambda item: item.adjustment_index != (vals["adjustment_index"] or False))
+            # sudo: only to know if there are any, in any company.
+            if changed and self.env["investment.cost.pool"].sudo().search_count([
+                    ("instrument_id", "in", changed.ids), ("measurement_method", "=", "amortized_cost")], limit=1):
+                raise UserError(_("The adjustment cannot be changed: the bond has operations at amortized cost."))
         return super().write(vals)
 
     # ------------------------------------------------------------------
@@ -212,7 +314,12 @@ class InvestmentInstrument(models.Model):
         new = {
             _key(vals["payment_date"], vals.get("record_date"), [vals.get(name) for name in fields_list])
             for vals in vals_list if vals["payment_date"] <= limit}
-        if current != new:
+        used = {item.payment_date: item._get_index_date() for item in self.payment_ids}
+        # Empty is not a change: the older files do not have that column.
+        is_index_changed = self.adjustment_index and any(
+            vals.get("index_date") and vals["index_date"] != used.get(vals["payment_date"])
+            for vals in vals_list if vals["payment_date"] <= limit)
+        if current != new or is_index_changed:
             raise UserError(_(
                 "%(bond)s has a collection of %(date)s: the payments up to that date must be the same as in the current "
                 "schedule.", bond=self.display_name, date=format_date(self.env, limit)))
@@ -300,10 +407,11 @@ class InvestmentInstrument(models.Model):
 
     def _get_bond_values(self, day):
         """Values for each 100 original nominals, in the currency of the bond.
-        A payment counts from its own date on, collected or not.
+        A payment counts from its own date on, collected or not. The residual
+        value is never adjusted: it is the part of the capital outstanding.
 
-        :return: dict {bond: dict with residual, interest and technical},
-            without what cannot be known
+        :return: dict {bond: dict with residual, interest, technical and the
+            ratio of the index}, without what cannot be known
         """
         result = {}
         for bond in self.filtered(lambda item: item.type_id.behavior == "bond" and item.is_schedule_complete):
@@ -314,9 +422,13 @@ class InvestmentInstrument(models.Model):
             following = (payments - paid).filtered("income_amount")[:1]
             residual = 100 - sum(paid.mapped("amortization_amount"))
             result[bond] = {"residual": residual}
+            ratio = bond._get_index_ratio(self.env.company, bond._get_index_date(day))
+            if ratio is None:
+                continue
+            result[bond]["ratio"] = ratio
             interest = bond._get_accrued_interest(last_income.payment_date or bond.issue_date, day, following)
             if interest is not None:
-                result[bond].update(interest=interest, technical=residual + interest)
+                result[bond].update(interest=interest * ratio, technical=(residual + interest) * ratio)
         return result
 
     def _get_accrued_interest(self, start, day, payment):

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:29+0000\n"
-"PO-Revision-Date: 2026-12-31 17:29+0000\n"
+"POT-Creation-Date: 2026-12-31 18:46+0000\n"
+"PO-Revision-Date: 2026-12-31 18:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -66,6 +66,12 @@ msgstr ""
 msgid ""
 "%(bond)s has a payment of %(date)s that was not registered. Register its "
 "collection before the operations of that date or later."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "%(bond)s has no base index. Enter it in the bond."
 msgstr ""
 
 #. module: investment_bond
@@ -207,6 +213,18 @@ msgid "Actual/365"
 msgstr ""
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Adjusted by CER"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__adjustment_index
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__adjustment_index
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Adjustment"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__sale_result
 msgid ""
 "Against the book value: the original cost plus the holding results already "
@@ -342,6 +360,11 @@ msgid "Available charge products"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__index_base_value
+msgid "Base index"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__behavior
 msgid "Behavior"
 msgstr ""
@@ -386,6 +409,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid ""
+"Bonds adjusted by CER at amortized cost are not available yet. Use an "
+"accounting profile at fair value."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
 "Bonds are not measured at cost. Use an accounting profile at fair value or "
 "at amortized cost."
 msgstr ""
@@ -407,6 +438,16 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__incomplete_bonds
 msgid "Bonds with an incomplete schedule"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__index_lag_days
+msgid "Business days before"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_instrument__adjustment_index__cer
+msgid "CER"
 msgstr ""
 
 #. module: investment_bond
@@ -438,7 +479,9 @@ msgstr ""
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__residual_value
-msgid "Capital not paid back yet, for each 100 original nominals."
+msgid ""
+"Capital not paid back yet, for each 100 original nominals. Always without "
+"adjustment."
 msgstr ""
 
 #. module: investment_bond
@@ -461,6 +504,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__is_checked
 msgid "Checked"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__index_ratio
+msgid "Coefficient"
 msgstr ""
 
 #. module: investment_bond
@@ -583,6 +631,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__create_uid
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__create_uid
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__create_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -596,6 +645,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__create_date
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__create_date
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__create_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__create_date
 msgid "Created on"
 msgstr ""
 
@@ -609,6 +659,11 @@ msgid "Currency"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__index_ratio
+msgid "Current coefficient"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__current_count
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__current_count
 msgid "Current payments"
@@ -619,6 +674,24 @@ msgstr ""
 msgid ""
 "Current price over the technical value. A price in other currency is "
 "converted with the dollar of the bond."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__date
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_holiday_view_search
+msgid "Date"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__index_base_date
+msgid "Date of the base index"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__index_date
+msgid ""
+"Date of the index that adjusts this payment. If empty, the business days "
+"before that the bond says."
 msgstr ""
 
 #. module: investment_bond
@@ -654,6 +727,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_cost_pool__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__display_name
@@ -833,6 +907,12 @@ msgid "Holding changed"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.actions.act_window,name:investment_bond.action_investment_holiday
+#: model:ir.ui.menu,name:investment_bond.menu_investment_holiday
+msgid "Holidays"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__day_base
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__day_base
 msgid ""
@@ -851,6 +931,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_cost_pool__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__id
@@ -956,6 +1037,59 @@ msgid "Incomplete schedule"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__index_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__index_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__index_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__index_date
+msgid "Index date"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__used_index_date
+msgid "Index date used"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid ""
+"Index date: optional, only for bonds adjusted by CER. If empty, the business"
+" days before that the bond says. The amounts go without the adjustment."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__is_index_missing
+msgid "Index missing"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_collection__index_ratio
+msgid ""
+"Index of the date over the base index of the bond. The amounts of the "
+"schedule are multiplied by it."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__index_ratio
+msgid "Index of today, with the days before of the bond, over the base index."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__adjustment_index
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__adjustment_index
+msgid ""
+"Index that adjusts the capital and the income of the bond. Empty if it has "
+"none. Only in company currency."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__index_value
+msgid "Index used"
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
 msgid "Instrument type"
 msgstr ""
@@ -1019,6 +1153,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_cost_pool
 msgid "Investment cost pool"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_holiday
+msgid "Investment holiday"
 msgstr ""
 
 #. module: investment_bond
@@ -1114,6 +1253,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__write_uid
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__write_uid
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__write_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1127,6 +1267,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__write_date
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__write_date
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__write_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -1140,6 +1281,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__line_ids
 msgid "Lines"
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_holiday
+msgid "Load the holidays of the year"
 msgstr ""
 
 #. module: investment_bond
@@ -1358,6 +1504,12 @@ msgstr ""
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "Only bonds have an adjustment index."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid ""
 "Only draft collections can be changed. Cancel it and register it again."
@@ -1376,6 +1528,11 @@ msgid "Only draft operations can be changed. Cancel it and register it again."
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__used_index_date
+msgid "Only in bonds with an adjustment index."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__nominal_rate
 msgid "Only informative."
 msgstr ""
@@ -1384,6 +1541,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid "Only the opening balances of bonds have an original cost."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__index_base_date
+msgid "Only to propose its value, if that date is loaded."
 msgstr ""
 
 #. module: investment_bond
@@ -1421,7 +1583,7 @@ msgstr ""
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__accrued_interest
 msgid ""
 "Part of the next income for the days elapsed, for each 100 original "
-"nominals."
+"nominals. With its adjustment, if the bond has one."
 msgstr ""
 
 #. module: investment_bond
@@ -1457,6 +1619,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "Payment of %(bond)s, %(amount)s"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Payment of %(bond)s, %(amount)s plus CER"
 msgstr ""
 
 #. module: investment_bond
@@ -1535,6 +1703,11 @@ msgid "Quarterly"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__name
+msgid "Reason"
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
 msgid "Recalculate the income"
 msgstr ""
@@ -1608,7 +1781,9 @@ msgstr ""
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__technical_value
-msgid "Residual value plus accrued interest."
+msgid ""
+"Residual value plus accrued interest. With its adjustment, if the bond has "
+"one."
 msgstr ""
 
 #. module: investment_bond
@@ -1714,6 +1889,13 @@ msgstr ""
 #. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_instrument.py:0
+msgid ""
+"The adjustment cannot be changed: the bond has operations at amortized cost."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
 msgid "The amortizations add up to %(total)s: they cannot be more than 100."
 msgstr ""
 
@@ -1732,6 +1914,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__is_schedule_complete
 msgid "The amortizations of the schedule add up to 100."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_instrument_index_base_value_positive
+msgid "The base index cannot be negative."
 msgstr ""
 
 #. module: investment_bond
@@ -1762,6 +1949,17 @@ msgstr ""
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
 msgid "The bond has no issue date: the first period is taken as a whole one."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "The bonds adjusted by CER are only in company currency."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_instrument_index_lag_days_range
+msgid "The business days before must be between 0 and 60."
 msgstr ""
 
 #. module: investment_bond
@@ -1809,24 +2007,59 @@ msgid "The file replaces the whole schedule of the bond."
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_collection.py:0
+msgid ""
+"The holding at the record date is not the one of this draft. Propose the "
+"values again and review them."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection__is_changed
 msgid ""
-"The holding at the record date has changed since the draft was created."
+"The holding at the record date, or the index, has changed since the draft "
+"was created."
 msgstr ""
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
 msgid ""
-"The holding at the record date has changed since this draft was created. "
-"Propose the values again."
+"The holding at the record date, or the index, has changed since this draft was created. Propose the values\n"
+"                    again."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_holiday_date_uniq
+msgid "The holiday is already loaded."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_payment_index_date_before
+msgid "The index date cannot be after the payment."
 msgstr ""
 
 #. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid ""
-"The holding at the record date is not the one of this draft. Propose the "
-"values again and review them."
+"The index is not the one of this draft. Propose the values again and review "
+"them."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__is_unadjusted
+msgid ""
+"The index of its date is not loaded yet: the amount is shown without the "
+"adjustment."
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_form
+msgid ""
+"The index of this payment is not loaded yet: the amount is shown without the"
+" adjustment."
 msgstr ""
 
 #. module: investment_bond
@@ -1976,6 +2209,13 @@ msgstr ""
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
 msgid ""
+"The schedule goes without the adjustment. Each payment is multiplied by its "
+"coefficient."
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid ""
 "The schedule is not complete: the amortizations must add up to 100. Until then, the residual value,\n"
 "                        the accrued interest and the parity stay empty."
 msgstr ""
@@ -2029,6 +2269,20 @@ msgid "There are no collections"
 msgstr ""
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid ""
+"There are no holidays loaded, so the date of the index may be wrong. Load them in Configuration &gt;\n"
+"                        Holidays. Years:"
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
+msgid ""
+"There are no holidays loaded, so the date of the index may be wrong. Load them in Configuration &gt; Holidays\n"
+"                    and propose the values again. Years:"
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond_payment
 msgid "There are no payments"
 msgstr ""
@@ -2042,10 +2296,25 @@ msgid ""
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid ""
+"There is no CER for %(date)s, the one that adjusts %(bond)s. Load it in "
+"Prices > UVA and CER indexes."
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_valuation_view_form
 msgid ""
 "These bonds have an incomplete schedule, so it is not known if a payment is "
 "pending:"
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_holiday
+msgid ""
+"They are used to count the business days of the bonds adjusted by CER. "
+"Saturdays and Sundays are not needed."
 msgstr ""
 
 #. module: investment_bond
@@ -2071,6 +2340,13 @@ msgstr ""
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__status
 msgid ""
 "To collect: the payment date has come and the collection was not registered."
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid ""
+"Today's index is not loaded, or the bond has no base index: the accrued interest, the technical value and\n"
+"                        the parity stay empty."
 msgstr ""
 
 #. module: investment_bond
@@ -2116,6 +2392,13 @@ msgid "Upcoming"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__index_base_value
+msgid ""
+"Value of the index at the issue, as the terms of the bond say. Every amount "
+"is multiplied by the index of its date over this one."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__website_message_ids
 msgid "Website Messages"
 msgstr ""
@@ -2128,6 +2411,13 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__held_quantity
 msgid "When the values were proposed."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__index_lag_days
+msgid ""
+"Which index each date uses: the one of these business days before. Each bond"
+" can have its own terms."
 msgstr ""
 
 #. module: investment_bond
@@ -2172,13 +2462,35 @@ msgid "Withholdings and charges: %(amount)s"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__is_unadjusted
+msgid "Without adjustment"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Without the adjustment: the CER of %(date)s is not loaded yet."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection__net_amount
 msgid "Without the taxes of the charges."
 msgstr ""
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_holiday_view_search
+msgid "Year"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__12
 msgid "Yearly"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__missing_holiday_years
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__missing_holiday_years
+msgid "Years without holidays"
 msgstr ""
 
 #. module: investment_bond

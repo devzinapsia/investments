@@ -15,9 +15,11 @@ PUBLIC_METHODS = {"create", "write", "unlink", "action_generate", "action_recalc
 EDITORS = {"accountant", "admin"}
 MODELS = ("investment.bond.payment", "investment.bond.schedule", "investment.bond.schedule.line",
           "investment.bond.import", "investment.bond.import.line", "investment.bond.collection",
-          "investment.bond.collection.line", "investment.bond.collection.charge", "investment.bond.notice")
+          "investment.bond.collection.line", "investment.bond.collection.charge", "investment.bond.notice", "investment.holiday")
 READABLE = {"investment.bond.payment", "investment.bond.notice", "investment.bond.collection",
-            "investment.bond.collection.line", "investment.bond.collection.charge"}
+            "investment.bond.collection.line", "investment.bond.collection.charge", "investment.holiday"}
+# Public dates, the same for every company.
+WITHOUT_COMPANY = {"investment.holiday"}
 
 
 @tagged("post_install", "-at_install")
@@ -40,7 +42,7 @@ class TestSecurity(BondCommon):
         self.assertEqual(found, PUBLIC_METHODS)
 
     def test_no_empty_company_rule(self):
-        for model in MODELS:
+        for model in set(MODELS) - WITHOUT_COMPANY:
             self.assertTrue(self.env["ir.rule"].search_count([("model_id.model", "=", model)]), model)
 
 

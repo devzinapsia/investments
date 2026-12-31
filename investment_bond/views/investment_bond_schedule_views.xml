@@ -29,6 +29,7 @@
                             <field name="installment_count" invisible="amortization_type != 'installments'"/>
                         </group>
                     </group>
+                    <field name="adjustment_index" invisible="1"/>
                     <div class="alert alert-info" role="alert" invisible="issue_date">
                         The bond has no issue date: the first period is taken as a whole one.
                     </div>
@@ -42,6 +43,7 @@
                             <field name="nominal_rate"/>
                             <field name="income_amount" sum="Total income"/>
                             <field name="amortization_amount" sum="Total amortization"/>
+                            <field name="index_date" column_invisible="not parent.adjustment_index"/>
                         </list>
                     </field>
                 </sheet>

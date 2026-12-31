@@ -1,7 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError
 from odoo.fields import Command
-from odoo.tools import format_date
+from odoo.tools import float_compare, format_date
 
 from odoo.addons.investment_portfolio.fields import Quantity
 
@@ -9,7 +9,8 @@ SEQUENCE_CODE = "investment.bond.collection"
 # What the user enters: only while the collection is a draft.
 DRAFT_FIELDS = {"rate", "external_ref", "analytic_distribution", "line_ids", "charge_ids"}
 # What the flow writes. Never accepted from the user.
-FLOW_FIELDS = {"name", "state", "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date"}
+FLOW_FIELDS = {"name", "state", "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
+               "index_date", "index_value", "index_ratio"}
 
 
 class InvestmentBondCollection(models.Model):
@@ -52,6 +53,14 @@ class InvestmentBondCollection(models.Model):
     rate = fields.Float(
         string="Exchange rate", digits=(16, 6), compute="_compute_rate", store=True, readonly=False, precompute=True,
         tracking=True, help="The same one for every account.")
+    # Copied when the values are proposed: a later change of the index does
+    # not change what was registered.
+    index_date = fields.Date(string="Index date", readonly=True, copy=False)
+    index_value = fields.Float(string="Index used", digits=(16, 6), readonly=True, copy=False, aggregator=None)
+    index_ratio = fields.Float(
+        string="Coefficient", digits=0, readonly=True, copy=False, aggregator=None,
+        help="Index of the date over the base index of the bond. The amounts of the schedule are multiplied by it.")
+    missing_holiday_years = fields.Char(string="Years without holidays", compute="_compute_missing_holiday_years")
     is_foreign = fields.Boolean(compute="_compute_is_foreign")
     external_ref = fields.Char(string="Reference", copy=False, tracking=True, help="Number of the receipt of the institution.")
     line_ids = fields.One2many("investment.bond.collection.line", "collection_id", string="Accounts")
@@ -61,7 +70,8 @@ class InvestmentBondCollection(models.Model):
     charge_product_ids = fields.Many2many(
         "product.product", string="Available charge products", compute="_compute_charge_product_ids")
     is_changed = fields.Boolean(
-        string="Holding changed", compute="_compute_is_changed", help="The holding at the record date has changed since the draft was created.")
+        string="Holding changed", compute="_compute_is_changed",
+        help="The holding at the record date, or the index, has changed since the draft was created.")
 
     income_amount = fields.Monetary(string="Income", compute="_compute_amounts", store=True)
     amortization_amount = fields.Monetary(string="Amortization", compute="_compute_amounts", store=True)
@@ -121,6 +131,15 @@ class InvestmentBondCollection(models.Model):
         for collection in self:
             collection.is_foreign = collection.currency_id != collection.company_id.currency_id
 
+    @api.depends("index_date", "payment_id.index_date", "state")
+    def _compute_missing_holiday_years(self):
+        """Only if the date of the index is calculated with them."""
+        for collection in self:
+            years = []
+            if collection.state == "draft" and collection.index_date and not collection.payment_id.index_date:
+                years = self.env["investment.holiday"]._get_missing_years([(collection.index_date, collection.payment_date)])
+            collection.missing_holiday_years = ", ".join(map(str, years))
+
     @api.depends("line_ids.account_id")
     def _compute_account_ids(self):
         for collection in self:
@@ -136,7 +155,8 @@ class InvestmentBondCollection(models.Model):
     @api.depends("state", "payment_id", "line_ids.held_quantity")
     def _compute_is_changed(self):
         for collection in self:
-            collection.is_changed = collection.state == "draft" and collection._is_holding_changed()
+            collection.is_changed = collection.state == "draft" and (
+                collection._is_holding_changed() or collection._is_index_changed())
 
     @api.depends("line_ids.income_amount", "line_ids.amortization_amount", "charge_ids.amount", "rate")
     def _compute_amounts(self):
@@ -201,6 +221,14 @@ class InvestmentBondCollection(models.Model):
         self.ensure_one()
         return self.payment_id._get_held(self.company_id).get(self.payment_id, {})
 
+    def _is_index_changed(self):
+        self.ensure_one()
+        payment = self.payment_id
+        if not payment:
+            return False
+        ratio = payment._get_index_ratio(self.company_id)
+        return ratio is None or bool(float_compare(ratio, self.index_ratio or 1.0, precision_digits=9))
+
     def _is_holding_changed(self):
         self.ensure_one()
         Pool = self.env["investment.cost.pool"]
@@ -215,6 +243,14 @@ class InvestmentBondCollection(models.Model):
             raise UserError(_(
                 "The company did not hold %(bond)s on %(date)s: there is nothing to collect.",
                 bond=self.instrument_id.display_name, date=format_date(self.env, self.record_date)))
+        payment, bond = self.payment_id, self.instrument_id
+        index_date = payment._get_index_date()
+        bond._check_index_loaded(self.company_id, index_date)
+        # sudo: the index of the collection is only set here, from the bond.
+        self.sudo().write({
+            "index_date": index_date,
+            "index_value": bond._get_index_value(self.company_id, index_date) if bond.adjustment_index else 0.0,
+            "index_ratio": payment._get_index_ratio(self.company_id)})
         # sudo: the account and the holding of each line are only set here,
         # from the ledger of the company of a collection the user can write.
         self.sudo().line_ids = [Command.clear(), *(
@@ -301,6 +337,9 @@ class InvestmentBondCollection(models.Model):
         if self._is_holding_changed():
             raise UserError(_(
                 "The holding at the record date is not the one of this draft. Propose the values again and review them."))
+        self.instrument_id._check_index_loaded(self.company_id, payment._get_index_date())
+        if self._is_index_changed():
+            raise UserError(_("The index is not the one of this draft. Propose the values again and review them."))
         self._check_transfers()
         self._check_last_payment()
         if any(charge.account_id not in self.line_ids.account_id for charge in self.charge_ids):
@@ -418,8 +457,10 @@ class InvestmentBondCollectionLine(models.Model):
             if not payment:
                 line.income_amount, line.amortization_amount = line.income_amount, line.amortization_amount
                 continue
-            line.income_amount = line.currency_id.round(line.quantity * payment.income_amount / 100)
-            line.amortization_amount = line.currency_id.round(line.quantity * payment.amortization_amount / 100)
+            # The one the collection has, not the current one.
+            part = line.quantity * (line.collection_id.index_ratio or 1.0) / 100
+            line.income_amount = line.currency_id.round(part * payment.income_amount)
+            line.amortization_amount = line.currency_id.round(part * payment.amortization_amount)
 
     def _check_flow(self, vals):
         if not self.env.su and {"account_id", "held_quantity", "operation_id"} & set(vals):

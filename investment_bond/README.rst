@@ -35,8 +35,12 @@ financieras*.
   own entry. A collection reduces the value by the amount of the schedule. It is calculated in
   the currency of the bond, with the exchange difference apart. The impairment is not
   calculated.
+* **Bonds adjusted by CER:** at fair value. The schedule goes without the adjustment, and each
+  payment is multiplied by the index of its date over the base index of the bond. The date is
+  some business days before, which the bond sets, and the holidays are loaded by hand. Without
+  the index of that date, nothing is collected.
 
-Not included yet: CER, variable rate, dollar linked and dual bonds.
+Not included yet: CER at amortized cost, variable rate, dollar linked and dual bonds.
 
 After uninstalling the module, the operations of the collections stay, but they can no
 longer be cancelled.
@@ -61,6 +65,9 @@ Accounting is set up first: this module only selects what already exists.
    *Parameters* tab. Its first operation fixes it.
 #. In *Investments > Configuration > Settings*, choose who is notified of the payments and
    how many days before.
+#. For the bonds adjusted by CER, load the holidays of each year in *Investments >
+   Configuration > Holidays* and the index in *Investments > Prices > UVA and CER indexes*.
+   In the bond, choose the adjustment and enter its base index.
 
 Usage
 =====

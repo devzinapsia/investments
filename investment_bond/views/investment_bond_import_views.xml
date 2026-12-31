@@ -41,6 +41,7 @@
                             <field name="nominal_rate" column_invisible="parent.error_count"/>
                             <field name="income_amount" column_invisible="parent.error_count"/>
                             <field name="amortization_amount" column_invisible="parent.error_count"/>
+                            <field name="index_date" column_invisible="parent.error_count" optional="hide"/>
                         </list>
                     </field>
                 </sheet>

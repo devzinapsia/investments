@@ -46,7 +46,12 @@
                 </header>
                 <field name="is_changed" invisible="1"/>
                 <div class="alert alert-warning" role="alert" invisible="not is_changed">
-                    The holding at the record date has changed since this draft was created. Propose the values again.
+                    The holding at the record date, or the index, has changed since this draft was created. Propose the values
+                    again.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not missing_holiday_years">
+                    There are no holidays loaded, so the date of the index may be wrong. Load them in Configuration &gt; Holidays
+                    and propose the values again. Years: <field name="missing_holiday_years" class="oe_inline"/>
                 </div>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
@@ -67,6 +72,9 @@
                             <field name="instrument_id"/>
                             <field name="payment_date"/>
                             <field name="record_date"/>
+                            <field name="index_date" invisible="not index_date"/>
+                            <field name="index_value" invisible="not index_date"/>
+                            <field name="index_ratio" invisible="not index_date" options="{'digits': [16, 6]}"/>
                             <field name="external_ref" readonly="state != 'draft'"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>

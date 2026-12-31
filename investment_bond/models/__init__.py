@@ -1,4 +1,5 @@
 from . import res_company
+from . import investment_holiday
 from . import investment_bond_payment
 from . import investment_bond_collection
 from . import investment_bond_notice

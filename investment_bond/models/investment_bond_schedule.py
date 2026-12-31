@@ -26,6 +26,7 @@ class InvestmentBondSchedule(models.TransientModel):
     instrument_id = fields.Many2one("investment.instrument", string="Bond", required=True, ondelete="cascade")
     issue_date = fields.Date(related="instrument_id.issue_date")
     day_base = fields.Selection(related="instrument_id.day_base")
+    adjustment_index = fields.Selection(related="instrument_id.adjustment_index")
     current_count = fields.Integer(string="Current payments", compute="_compute_current_count")
     first_date = fields.Date(string="First payment", required=True)
     frequency = fields.Selection(FREQUENCIES, required=True, default="6")
@@ -117,8 +118,10 @@ class InvestmentBondSchedule(models.TransientModel):
         # From the first date, not from the previous one: the 31st would be lost after February.
         dates = [self.first_date + relativedelta(months=int(self.frequency) * index) for index in range(self.payment_count)]
         rows = [(day, self.nominal_rate, amortization) for day, amortization in zip(dates, self._get_amortizations())]
+        # The dates of the index entered by hand are kept.
+        index_dates = {payment.payment_date: payment.index_date for payment in self.instrument_id.payment_ids}
         self.line_ids = [Command.clear(), *(Command.create({
-            "payment_date": day, "nominal_rate": rate, "income_amount": income, "amortization_amount": amortization,
+            "payment_date": day, "index_date": index_dates.get(day), "nominal_rate": rate, "income_amount": income, "amortization_amount": amortization,
         }) for (day, rate, amortization), income in zip(rows, self._get_incomes(rows)))]
         return self._reopen()
 
@@ -137,6 +140,7 @@ class InvestmentBondSchedule(models.TransientModel):
         self.instrument_id._replace_schedule([{
             "payment_date": line.payment_date, "record_date": line.record_date, "nominal_rate": line.nominal_rate,
             "income_amount": line.income_amount, "amortization_amount": line.amortization_amount,
+            "index_date": line.index_date,
         } for line in self.line_ids])
         return {"type": "ir.actions.act_window_close"}
 
@@ -152,3 +156,4 @@ class InvestmentBondScheduleLine(models.TransientModel):
     nominal_rate = fields.Float(string="Annual rate (%)", digits=(16, 6))
     income_amount = fields.Float(string="Income", digits=(16, AMOUNT_DIGITS))
     amortization_amount = fields.Float(string="Amortization", digits=(16, AMOUNT_DIGITS))
+    index_date = fields.Date(string="Index date")
