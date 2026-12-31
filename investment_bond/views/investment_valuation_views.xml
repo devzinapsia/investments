@@ -11,6 +11,12 @@
                     <field name="incomplete_bonds" readonly="1"/>
                 </div>
             </sheet>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='price_result']" position="before">
+                <field name="effective_rate" readonly="1" optional="hide" invisible="not effective_rate"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='price']" position="attributes">
+                <attribute name="invisible">issue in ('price', 'waiting', 'payment', 'schedule')</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

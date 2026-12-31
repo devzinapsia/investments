@@ -17,6 +17,13 @@
                        invisible="state != 'draft' or operation_type != 'opening' or behavior != 'bond' or not is_original_cost"/>
                 <field name="remaining_cost" invisible="operation_type != 'opening' or not is_original_cost"/>
             </field>
+            <field name="total_amount" position="after">
+                <field name="has_effective_rate" invisible="1"/>
+                <field name="effective_rate" invisible="not has_effective_rate"/>
+            </field>
+            <xpath expr="//field[@name='sale_result'][2]" position="attributes">
+                <attribute name="string">Amortization result or interest difference</attribute>
+            </xpath>
             <field name="acquisition_date" position="attributes">
                 <attribute name="required">operation_type == 'opening' and is_original_cost</attribute>
             </field>

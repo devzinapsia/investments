@@ -8,6 +8,10 @@
             <field name="maturity_date" position="attributes">
                 <attribute name="optional">show</attribute>
             </field>
+            <field name="parity" position="after">
+                <field name="has_effective_rate" column_invisible="True"/>
+                <field name="effective_rate" optional="hide" invisible="not has_effective_rate"/>
+            </field>
         </field>
     </record>
 

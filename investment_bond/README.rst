@@ -28,9 +28,15 @@ financieras*.
 * **Bonds bought before using the module:** the opening balance takes what is left of the
   cost, or calculates it from the original one. The payments up to that date are taken as
   collected.
-* **Measurement:** only fair value for now.
+* **Measurement:** at fair value or at amortized cost, by bond and company.
+* **Amortized cost:** the effective annual rate makes the payments still to come equal to the
+  book value. With the average there is one for the holding; with FIFO, one for each lot. The
+  valuations book the interest, and every operation books it first up to its own date, in its
+  own entry. A collection reduces the value by the amount of the schedule. It is calculated in
+  the currency of the bond, with the exchange difference apart. The impairment is not
+  calculated.
 
-Not included yet: amortized cost, CER, variable rate, dollar linked and dual bonds.
+Not included yet: CER, variable rate, dollar linked and dual bonds.
 
 After uninstalling the module, the operations of the collections stay, but they can no
 longer be cancelled.
@@ -47,7 +53,10 @@ Accounting is set up first: this module only selects what already exists.
    of the bonds, and set it in *Investments > Configuration > Instrument types*, in the
    types of bond that will be used: sovereign bond, provincial bond, corporate bond and
    treasury bill.
-#. Set there an accounting profile measured at **fair value**, if the default one is not.
+#. Set there an accounting profile measured at **fair value**, if the default one is not. For
+   the bonds that will be held to maturity, create another one at **amortized cost**, with its
+   interest accounts, and set it in the *Parameters* tab of each bond. The first operation
+   fixes the method.
 #. The types start with the official dollar. Each bond can use MEP or CCL instead, in the
    *Parameters* tab. Its first operation fixes it.
 #. In *Investments > Configuration > Settings*, choose who is notified of the payments and
@@ -73,8 +82,11 @@ Usage
 #. To load a bond bought before using the module, register an opening balance with its original
    nominals. The cost is what is left at the cut-off date, or the original one: in that case
    mark it, enter the original purchase date, and what was amortized since then is taken from it.
+#. At amortized cost, complete the schedule before buying. The purchase shows the effective
+   rate. Value it each month as the others: it needs no price. In an opening balance, the book
+   value has to be the amortized cost at the cut-off date.
 #. In the position, the filter **Bonds** and the optional columns show the maturity, the
-   accrued interest, the residual value and the parity.
+   accrued interest, the residual value, the parity and the effective rate.
 
 Bug Tracker
 ===========

@@ -2,6 +2,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date
 
+from odoo.addons.investment_portfolio.models.investment_cost_pool import AMOUNT_FIELDS
+
 
 class InvestmentOperation(models.Model):
     _inherit = "investment.operation"
@@ -17,6 +19,11 @@ class InvestmentOperation(models.Model):
     opening_residual_value = fields.Float(
         string="Residual value at the cut-off date", digits=(16, 6), compute="_compute_opening_bond")
     remaining_cost = fields.Monetary(string="Remaining cost", compute="_compute_opening_bond")
+    effective_rate = fields.Float(
+        string="Effective annual rate (%)", digits=(16, 4), compute="_compute_effective_rate",
+        help="At amortized cost, the one that makes the payments of the schedule equal to what was paid, with the purchase "
+             "charges, over 365 days.")
+    has_effective_rate = fields.Boolean(string="Has effective rate", compute="_compute_effective_rate")
     missed_payment_date = fields.Date(
         string="Payment in progress", compute="_compute_opening_bond")
 
@@ -111,8 +118,29 @@ class InvestmentOperation(models.Model):
         """What is bought, sold or moved from the payment date on would take
         part of a value that the payment has already returned."""
         super()._prepare_holding(pools)
-        if self.instrument_id.type_id.behavior != "bond" or self.operation_type == "payment":
+        if self.instrument_id.type_id.behavior != "bond":
             return
+        if self.operation_type != "payment":
+            self._check_payments_in_order()
+        self._book_interest(pools)
+
+    def _book_interest(self, pools):
+        """At amortized cost, what was earned until today is not part of the
+        result of the operation. The exchange difference is not booked here:
+        the valuation, the sale and the collection already tell it apart."""
+        for pool in pools:
+            if (not pool._is_amortized_cost() or pool._compare_quantity(pool.quantity, 0) <= 0
+                    or pool._get_booked_date() >= self.trade_date):
+                continue
+            items = pool._get_accrued_interest(self.trade_date)
+            if items is None:
+                raise UserError(_(
+                    "The interest of %(bond)s until %(date)s cannot be calculated. Review its schedule of payments and the "
+                    "exchange rate of that date.",
+                    bond=self.instrument_id.display_name, date=format_date(self.env, self.trade_date)))
+            self._book_accrual(pool, items)
+
+    def _check_payments_in_order(self):
         pending = self.instrument_id._get_pending_payments(self.company_id, self.trade_date).sorted("payment_date")
         if pending:
             raise UserError(_(
@@ -139,7 +167,173 @@ class InvestmentOperation(models.Model):
         # sudo: as the rest of the confirmation. Only the method of the holding is read.
         method = self.env["investment.cost.pool"].sudo()._get_measurement(self.company_id, self.instrument_id, profile)
         if method == "cost":
-            raise UserError(_("Bonds are not measured at cost. Use an accounting profile at fair value."))
-        if method != "fair_value":
-            # TODO: step 4 of docs/etapa-3-bonos-diseno.md.
-            raise UserError(_("Bonds at amortized cost are not available yet. Use an accounting profile at fair value."))
+            raise UserError(_("Bonds are not measured at cost. Use an accounting profile at fair value or at amortized cost."))
+        if method == "amortized_cost":
+            self._validate_amortized_cost(is_waiting)
+
+    # ------------------------------------------------------------------
+    # Amortized cost
+    # ------------------------------------------------------------------
+    def _is_amortized_cost(self):
+        self.ensure_one()
+        if self.behavior != "bond" or not self.company_id:
+            return False
+        # sudo: only the method of the holding, of the company of the operation.
+        return self.env["investment.cost.pool"].sudo()._get_measurement(
+            self.company_id, self.instrument_id, self.profile_id.sudo()) == "amortized_cost"
+
+    def _get_bond_currency_rate(self):
+        """Company currency per unit of the currency of the bond on the trade
+        date, with the dollar of the bond, or None."""
+        bond = self.instrument_id
+        return self.env["investment.position.report"]._get_instrument_rate(
+            bond, bond.currency_id, self.company_id, self.trade_date)
+
+    def _check_bond_currency_rate(self):
+        rate = self._get_bond_currency_rate()
+        if not rate:
+            raise UserError(_(
+                "There is no %(currency)s rate of %(date)s with the dollar of %(bond)s. Load it first: its value is kept in "
+                "that currency.", currency=self.instrument_id.currency_id.name, date=format_date(self.env, self.trade_date),
+                bond=self.instrument_id.display_name))
+        return rate
+
+    def _get_entitled_payments(self):
+        """Payments that what is bought or loaded will receive."""
+        self.ensure_one()
+        start = self.acquisition_date if self.operation_type == "opening" and self.acquisition_date else self.trade_date
+        return self.instrument_id.payment_ids.filtered(
+            lambda item: item.payment_date and item.payment_date > self.trade_date and item._get_record_date() >= start)
+
+    def _validate_amortized_cost(self, is_waiting):
+        bond = self.instrument_id
+        if not bond.is_schedule_complete:
+            raise UserError(_(
+                "The schedule of %(bond)s is not complete: the amortized cost needs every payment until the maturity.",
+                bond=bond.display_name))
+        if self.operation_type not in ("buy", "opening"):
+            return
+        if not self._get_entitled_payments():
+            raise UserError(_("%(bond)s has no payments left for what is bought or loaded on that date.", bond=bond.display_name))
+        if self.operation_type == "opening" and self.currency_id != bond.currency_id:
+            raise UserError(_(
+                "The opening balance of a bond at amortized cost is loaded in its currency, %(currency)s.",
+                currency=bond.currency_id.name))
+        if not is_waiting:
+            self._check_bond_currency_rate()
+
+    def _get_lot_values(self, cost, amount_currency):
+        """The effective rate is in the currency of the bond: what was paid in
+        other one is converted with the dollar of the bond."""
+        bond = self.instrument_id
+        if self.currency_id == bond.currency_id or not self._is_amortized_cost():
+            return super()._get_lot_values(cost, amount_currency)
+        rate = self._check_bond_currency_rate()
+        return bond.currency_id, bond.currency_id.round(cost / rate), rate, 0.0
+
+    def _get_opening_adjustment(self, cost):
+        """The book value is the amortized cost at the rate of the cut-off
+        date, so its amount in the currency of the bond is known."""
+        adjustment, adjustment_currency, is_mixed = super()._get_opening_adjustment(cost)
+        if (self.operation_type != "opening" or not self.is_foreign or not self.opening_book_value
+                or not self._is_amortized_cost()):
+            return adjustment, adjustment_currency, is_mixed
+        value = self.currency_id.round(self.opening_book_value / self._check_bond_currency_rate())
+        return adjustment, self.currency_id.round(value - self.gross_amount), False
+
+    def _is_income_in_value(self):
+        return self._is_amortized_cost() or super()._is_income_in_value()
+
+    def _get_payment_value(self, pool, own, previous, total):
+        """At amortized cost the value goes down by the payment of the
+        schedule, whatever was collected. The cost goes down with the capital,
+        and the rest is interest that was already booked."""
+        if not self._is_amortized_cost():
+            return super()._get_payment_value(pool, own, previous, total)
+        payment = self.instrument_id.payment_ids.filtered(lambda item: item.payment_date == self.trade_date)
+        selected, taken = pool._get_amortized_cost(
+            own, payment._get_amortization_ratio(), previous, self.record_date, total, self.trade_date)
+        currency, company_currency = pool.currency_id, pool.company_currency_id
+        amount = sum(currency.round(own * value / 100) for value in (payment.income_amount, payment.amortization_amount))
+
+        def _set_value(item, value, holding, names):
+            """:param holding: pool or lot, whose value in both currencies gives the rate of the part"""
+            cost, amount_currency, adjustment, adjustment_currency = (holding[name] for name in names)
+            company_value = company_currency.round(
+                value * (cost + adjustment) / ((amount_currency + adjustment_currency) or 1.0))
+            item.update(
+                adjustment=company_currency.round(company_value - item["cost"]),
+                adjustment_currency=currency.round(value - item["amount_currency"]))
+
+        if pool.cost_method != "fifo":
+            _set_value(taken, amount, pool, AMOUNT_FIELDS)
+            return selected, taken
+        # Each lot, the part of its units. A sale may have taken the lots of
+        # other account: what they no longer have is a result.
+        held = sum(item["lot"].remaining_quantity for item in selected)
+        whole = max(held, total)
+        pending = currency.round(amount * held / whole) if pool._compare_quantity(whole, 0) > 0 else 0.0
+        for item in selected:
+            value = pending
+            if item is not selected[-1]:
+                value = currency.round(amount * item["lot"].remaining_quantity / whole)
+            pending = currency.round(pending - value)
+            _set_value(item, value, item["lot"], ["remaining_%s" % name for name in AMOUNT_FIELDS])
+        return selected, pool._get_disposal_cost(0.0, selected)
+
+    def _get_sale_result_accounts(self, profile):
+        if self.operation_type == "payment" and self._is_amortized_cost():
+            return profile.interest_income_account_id, profile.interest_expense_account_id, _("Interest difference")
+        return super()._get_sale_result_accounts(profile)
+
+    def _get_dated_journals(self, profile):
+        journals = super()._get_dated_journals(profile)
+        return journals | profile.misc_journal_id if self._is_amortized_cost() else journals
+
+    def _compute_preview(self):
+        """The estimated result does not include the interest until the sale."""
+        super()._compute_preview()
+        for operation in self:
+            if operation.operation_type != "sell" or not operation.estimated_cost or not operation._is_amortized_cost():
+                continue
+            pool = self.env["investment.cost.pool"]._find(
+                operation.company_id, operation.instrument_id, operation.account_id)
+            items = operation.trade_date and operation.trade_date > pool._get_booked_date() and pool._get_accrued_interest(
+                operation.trade_date)
+            if not items:
+                continue
+            if pool.cost_method == "fifo":
+                interest = {item["lot"]: item["adjustment"] for item in items}
+                amount = sum(
+                    interest.get(item["lot"], 0.0) * item["quantity"] / item["lot"].remaining_quantity
+                    for item in pool._select_lots(operation.quantity))
+            else:
+                amount = items[0]["adjustment"] * operation.quantity / pool.quantity
+            amount = operation.company_currency_id.round(amount)
+            operation.estimated_adjustment += amount
+            operation.estimated_result -= amount
+
+    @api.depends("operation_type", "instrument_id.payment_ids", "account_id", "quantity", "gross_amount", "charges_amount", "rate",
+                 "trade_date", "acquisition_date", "opening_book_value", "state", "currency_id")
+    def _compute_effective_rate(self):
+        """Of what is bought or loaded, on its own."""
+        Pool = self.env["investment.cost.pool"]
+        for operation in self:
+            operation.effective_rate = operation.has_effective_rate = False
+            bond = operation.instrument_id
+            if (operation.operation_type not in ("buy", "opening") or not operation.trade_date or operation.quantity <= 0
+                    or not bond.is_schedule_complete or not operation._is_amortized_cost()):
+                continue
+            value, rate = operation.gross_amount, operation._get_bond_currency_rate()
+            if operation.operation_type == "opening" and operation.opening_book_value:
+                value = operation.opening_book_value / rate if rate else 0.0
+            else:
+                profile = operation.profile_id or bond._get_effective_parameter("profile_id", operation.company_id)[0]
+                if operation._are_charges_in_cost(profile):
+                    value += operation.charges_amount
+                if operation.currency_id != bond.currency_id:
+                    value = value * operation.rate / rate if rate else 0.0
+            percent = Pool._get_annual_percent(Pool._solve_rate(value, [
+                payment._get_flow(operation.trade_date, operation.quantity)
+                for payment in operation._get_entitled_payments()]))
+            operation.update({"effective_rate": percent or 0.0, "has_effective_rate": percent is not None})

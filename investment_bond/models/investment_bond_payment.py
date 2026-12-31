@@ -183,6 +183,11 @@ class InvestmentBondPayment(models.Model):
             return 1.0
         return self.amortization_amount / (self.residual_after + self.amortization_amount)
 
+    def _get_flow(self, start, quantity):
+        """Years from a date and amount for some nominals, to calculate a rate."""
+        self.ensure_one()
+        return (self.payment_date - start).days / 365, quantity * (self.income_amount + self.amortization_amount) / 100
+
     def _prepare_due_date(self):
         """See ``res.company._get_investment_due_dates``. By its date: a
         schedule that is loaded again has other rows for the same payments."""

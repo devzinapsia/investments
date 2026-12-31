@@ -1,4 +1,4 @@
-from odoo import api, models
+from odoo import api, fields, models
 
 
 class InvestmentPositionReport(models.Model):
@@ -7,6 +7,23 @@ class InvestmentPositionReport(models.Model):
         "investment.bond.payment": ["instrument_id", "payment_date", "income_amount", "amortization_amount"],
         "investment.instrument": ["issue_date", "maturity_date", "day_base", "is_schedule_complete"],
     }
+
+    effective_rate = fields.Float(
+        string="Effective annual rate (%)", digits=(16, 4), compute="_compute_effective_rate",
+        help="Of the bonds at amortized cost, from their current book value. Only in the current position.")
+    has_effective_rate = fields.Boolean(string="Has effective rate", compute="_compute_effective_rate")
+
+    @api.depends("pool_id")
+    @api.depends_context("investment_position_date")
+    def _compute_effective_rate(self):
+        # sudo: pools the user can already see in the lines of the report.
+        rates = {pool: pool._get_effective_rate() for pool in self.sudo().pool_id if pool._is_amortized_cost()}
+        for line in self:
+            pool = line.sudo().pool_id
+            rate = rates.get(pool)
+            if rate is not None and line.position_date < pool._get_booked_date():
+                rate = None
+            line.update({"effective_rate": rate or 0.0, "has_effective_rate": rate is not None})
 
     @api.model
     def _get_fixed_income_values(self, instruments, day):

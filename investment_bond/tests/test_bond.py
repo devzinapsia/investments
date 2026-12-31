@@ -161,14 +161,13 @@ class TestBond(BondCommon):
         self.assertAlmostEqual(line.parity, 60, 6)
         self.assertAlmostEqual(self._position(currency="mep").parity, 60, 6)
 
-    def test_only_at_fair_value(self):
+    def test_not_at_cost(self):
         bond = self._bond()
-        for method in ("cost", "amortized_cost"):
-            self.profile_a.measurement_method = method
-            for kind, vals in (("buy", {}), ("opening", {})):
-                operation = self._operation(kind, 100, 80, confirm=False, instrument_id=bond.id, **vals)
-                with self.assertRaisesRegex(UserError, "fair value"), self.env.cr.savepoint():
-                    operation.action_confirm()
+        self.profile_a.measurement_method = "cost"
+        for kind in ("buy", "opening"):
+            operation = self._operation(kind, 100, 80, confirm=False, instrument_id=bond.id)
+            with self.assertRaisesRegex(UserError, "not measured at cost"), self.env.cr.savepoint():
+                operation.action_confirm()
         self.assertFalse(self._pool(self.broker_account, bond))
         self.profile_a.measurement_method = "fair_value"
         self._operation("opening", 100, 80, instrument_id=bond.id)

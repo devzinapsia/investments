@@ -24,9 +24,15 @@ financieras*.
 * **Bonds bought before using the module:** the opening balance takes what is left of the
   cost, or calculates it from the original one. The payments up to that date are taken as
   collected.
-* **Measurement:** only fair value for now.
+* **Measurement:** at fair value or at amortized cost, by bond and company.
+* **Amortized cost:** the effective annual rate makes the payments still to come equal to the
+  book value. With the average there is one for the holding; with FIFO, one for each lot. The
+  valuations book the interest, and every operation books it first up to its own date, in its
+  own entry. A collection reduces the value by the amount of the schedule. It is calculated in
+  the currency of the bond, with the exchange difference apart. The impairment is not
+  calculated.
 
-Not included yet: amortized cost, CER, variable rate, dollar linked and dual bonds.
+Not included yet: CER, variable rate, dollar linked and dual bonds.
 
 After uninstalling the module, the operations of the collections stay, but they can no
 longer be cancelled.

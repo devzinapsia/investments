@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 16:08+0000\n"
-"PO-Revision-Date: 2026-12-31 16:08+0000\n"
+"POT-Creation-Date: 2026-12-31 17:29+0000\n"
+"PO-Revision-Date: 2026-12-31 17:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -70,6 +70,13 @@ msgstr ""
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"%(bond)s has no payments left for what is bought or loaded on that date."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_instrument.py:0
 msgid "%(bond)s has no payments to collect."
 msgstr ""
@@ -111,6 +118,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "%(date)s: income %(income)s, amortization %(amortization)s"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_valuation.py:0
+msgid "%(name)s: accrued interest"
 msgstr ""
 
 #. module: investment_bond
@@ -234,6 +247,11 @@ msgid "Amortization result"
 msgstr ""
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+msgid "Amortization result or interest difference"
+msgstr ""
+
+#. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "Amortization: %(amount)s"
@@ -302,6 +320,13 @@ msgid "Archived"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_operation__effective_rate
+msgid ""
+"At amortized cost, the one that makes the payments of the schedule equal to "
+"what was paid, with the purchase charges, over 365 days."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
@@ -361,15 +386,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid ""
-"Bonds are not measured at cost. Use an accounting profile at fair value."
-msgstr ""
-
-#. module: investment_bond
-#. odoo-python
-#: code:addons/investment_bond/models/investment_operation.py:0
-msgid ""
-"Bonds at amortized cost are not available yet. Use an accounting profile at "
-"fair value."
+"Bonds are not measured at cost. Use an accounting profile at fair value or "
+"at amortized cost."
 msgstr ""
 
 #. module: investment_bond
@@ -635,6 +653,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_cost_pool__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__display_name
@@ -643,6 +662,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_res_company__display_name
 msgid "Display Name"
 msgstr ""
@@ -686,6 +706,13 @@ msgstr ""
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid ""
 "Each withholding or charge needs one of the accounts of the collection."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__effective_rate
+#: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__effective_rate
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation_line__effective_rate
+msgid "Effective annual rate (%)"
 msgstr ""
 
 #. module: investment_bond
@@ -780,6 +807,12 @@ msgid "Has Message"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__has_effective_rate
+#: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__has_effective_rate
+msgid "Has effective rate"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__has_parity
 msgid "Has parity"
 msgstr ""
@@ -817,6 +850,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_cost_pool__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__id
@@ -825,6 +859,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_res_company__id
 msgid "ID"
 msgstr ""
@@ -926,6 +961,12 @@ msgid "Instrument type"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid "Interest difference"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__income_amount
 msgid "Interest paid for each 100 original nominals."
 msgstr ""
@@ -976,6 +1017,11 @@ msgid "Investment bond schedule import line"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_cost_pool
+msgid "Investment cost pool"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_instrument
 msgid "Investment instrument"
 msgstr ""
@@ -1013,6 +1059,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_valuation
 msgid "Investment valuation"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_valuation_line
+msgid "Investment valuation line"
 msgstr ""
 
 #. module: investment_bond
@@ -1273,6 +1324,13 @@ msgid "Number of the receipt of the institution."
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_position_report__effective_rate
+msgid ""
+"Of the bonds at amortized cost, from their current book value. Only in the "
+"current position."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_charge__product_id
 msgid ""
 "One of the charge products of the accounting profile. It sets the expense "
@@ -1438,6 +1496,17 @@ msgid "Payments to collect"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__price_result
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation_line__price_result
+msgid "Price or interest result"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation_line__issue
+msgid "Problem"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection_charge__product_id
 msgid "Product"
 msgstr ""
@@ -1582,6 +1651,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__payment_ids
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
 msgid "Schedule"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_valuation_line__issue__schedule
+msgid "Schedule not complete"
 msgstr ""
 
 #. module: investment_bond
@@ -1756,6 +1830,14 @@ msgid ""
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"The interest of %(bond)s until %(date)s cannot be calculated. Review its "
+"schedule of payments and the exchange rate of that date."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__issue_date
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__issue_date
 msgid "The interest of the first payment accrues from this date."
@@ -1796,6 +1878,14 @@ msgstr ""
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__held_quantity
 msgid ""
 "The ones of the company at the record date, or today if it has not come yet."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"The opening balance of a bond at amortized cost is loaded in its currency, "
+"%(currency)s."
 msgstr ""
 
 #. module: investment_bond
@@ -1902,6 +1992,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid ""
+"The schedule of %(bond)s is not complete: the amortized cost needs every "
+"payment until the maturity."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
 "The schedule of %(bond)s is not complete: what is left of the original cost "
 "cannot be calculated. Complete it, or enter the remaining cost."
 msgstr ""
@@ -1933,6 +2031,14 @@ msgstr ""
 #. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond_payment
 msgid "There are no payments"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"There is no %(currency)s rate of %(date)s with the dollar of %(bond)s. Load "
+"it first: its value is kept in that currency."
 msgstr ""
 
 #. module: investment_bond
