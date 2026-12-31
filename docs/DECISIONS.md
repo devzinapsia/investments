@@ -6,7 +6,7 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 
 | ID | Decisión | Responde | Bloquea |
 |---|---|---|---|
-| D-11 | Bonos, solo lo que falta desarrollar: tasa efectiva, CER, dólar de una compra en pesos, desvalorización y cambio de cronograma (`etapa-3-bonos-diseno.md`, sección 11) | Contador | Pasos 4 y 5 en producción |
+| D-11 | Bonos, solo lo que falta desarrollar: CER y desvalorización (`etapa-3-bonos-diseno.md`, sección 11) | Contador | Paso 5 en producción |
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
@@ -195,7 +195,7 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - 30/360 es la variante europea: el día 31 cuenta como 30. En el generador, un período entero vale siempre lo mismo, aunque termine en febrero.
 - El generador y el Excel reemplazan todo el cronograma, solo si las amortizaciones suman 100. A mano puede quedar incompleto: los valores calculados quedan vacíos.
 - Paridad: un precio en otra moneda se convierte con el dólar del bono. Sin cotización, queda vacía.
-- Los bonos solo se operan a valor razonable. El costo amortizado se habilita en el paso 4 y el CER, en el 5.
+- Los bonos se operaban solo a valor razonable. El costo amortizado se habilitó en el paso 4; el CER, en el 5.
 - La posición calcula la paridad en la base, para cualquier instrumento que informe su valor técnico.
 
 **Bonos, paso 3 (31/12/2026), desarrollado.**
@@ -220,6 +220,21 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - Límites de Odoo: la alarma de un día antes de un evento de todo el día empieza a las 5 en Argentina, y el buscador encuentra eventos privados de otros por el texto del título.
 - Los pagos de bonos se identifican por bono y fecha: recargar el cronograma conserva los eventos. Si cambia la fecha de un pago, se crea otro evento, aunque la persona hubiera borrado el anterior.
 - Al desinstalar, se borran sus eventos.
+
+**Bonos, paso 4, costo amortizado (decidido por Zinapsia, 31/12/2026), desarrollado.** El contador de cada cliente lo valida antes de producción.
+- **Tasa efectiva:** anual sobre 365 días, con los gastos de compra incluidos. Los que la entidad factura aparte no se conocen al comprar: van a gasto y no entran en la tasa.
+- **Varias compras:** con PPP, una sola tasa que se recalcula en cada compra; con FIFO, una por lote.
+- **Bono en USD pagado en pesos:** el costo pasa a USD con el dólar del bono de la fecha de compra. Sin cotización no se confirma.
+- **Interés en moneda extranjera:** al tipo de cambio de la fecha. La diferencia de cambio va aparte.
+- **Cambio de cronograma:** no se toca lo registrado y la tasa se recalcula desde el último valor registrado (última valuación u operación), no desde el día en que se edita. Confirmado por Zinapsia el 31/12/2026. Para que rija desde ese día, valuar antes.
+- **Desvalorización:** fuera de este paso. El contador la registra a mano y no se refleja en la posición. Se sugiere una cuenta regularizadora aparte.
+- La tasa no se guarda: se calcula desde el valor contable y los pagos que faltan. Así una anulación no tiene nada más que restaurar.
+- El interés previo a una operación es un movimiento del libro marcado como interés devengado, con su propio asiento con fecha de la operación. Se revierte con ella. Con un período cerrado, la operación se rechaza.
+- Las transferencias y los cambios de costo también devengan.
+- La diferencia entre lo cobrado y el cronograma, y la renta de lo vendido después del corte, van a intereses.
+- La tasa de la posición es la actual: a una fecha pasada queda vacía.
+- **Defecto conocido, anterior a este paso:** con 1.000 millones de nominales o más, el redondeo de Odoo con 6 decimales puede rechazar un cobro por diferencia de tenencia. Se corrige aparte.
+- Sin script de migración: columnas nuevas y dos restricciones que Odoo actualiza.
 
 **Criterios contables (decididos por Zinapsia, 31/12/2026).** Cierran D-01, D-02, D-08, D-09, D-10 y la parte de D-11 ya desarrollada. El contador de cada cliente revisa las cuentas elegidas antes de usarlo en producción.
 - **MEP y CCL (D-02):** queda como está. La contabilidad se lleva en la moneda de la compañía; el dólar de cada instrumento solo convierte a esa moneda lo que cotiza en dólares. No se agrega nada más.

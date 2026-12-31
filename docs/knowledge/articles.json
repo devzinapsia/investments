@@ -142,6 +142,13 @@
       "body": "articles/22_bonos.html"
     },
     {
+      "key": "costo_amortizado",
+      "parent": "usuario",
+      "name": "Bonos a costo amortizado",
+      "icon": "📈",
+      "body": "articles/33_costo_amortizado.html"
+    },
+    {
       "key": "venta",
       "parent": "usuario",
       "name": "Vender una inversión",

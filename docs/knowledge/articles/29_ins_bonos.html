@@ -3,7 +3,8 @@
 <h2>Cómo se implementa</h2>
 <ol>
 <li>Instalar el módulo <strong>Inversiones: bonos</strong>.</li>
-<li>Crear las cuentas, el producto y el perfil <strong>Bonos</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>. Por ahora, solo a valor razonable.</li>
+<li>Crear las cuentas, el producto y el perfil <strong>Bonos</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>. Se mide a valor razonable.</li>
+<li>Si hay bonos que se van a mantener hasta el vencimiento, crear otro perfil a costo amortizado y elegirlo en cada uno. Ver <a href="kt-article:costo_amortizado">Bonos a costo amortizado</a>.</li>
 <li>En el tipo de instrumento <strong>Bono soberano</strong>, elegir el producto del activo y el perfil. Repetir en los demás tipos que se usen.</li>
 <li>Crear cada bono con su <a href="kt-article:bonos">cronograma</a> y controlarlo con las condiciones de emisión.</li>
 <li>Elegir el <a href="kt-article:dolar">dólar</a> de los que cotizan en dólares.</li>
@@ -23,6 +24,7 @@
 <p><img class="img-fluid" src="kt-image:bono" alt="Bono con su cronograma y sus valores de hoy"/></p>
 <p><em>Bono con su cronograma y sus valores de hoy</em></p>
 <h2>Cómo se registra el resultado</h2>
+<p>Depende del método del perfil. A <strong>costo amortizado</strong>, el interés se registra todos los meses con una tasa fija: ver <a href="kt-article:costo_amortizado">Bonos a costo amortizado</a>. Lo que sigue es a <strong>valor razonable</strong>.</p>
 <p>El precio de mercado ya incluye el interés corrido. Por eso el interés <strong>no se devenga con un asiento propio</strong>: queda dentro del resultado por tenencia de la valuación. La renta es ingreso al cobrarla. La posición muestra el interés corrido solo como información.</p>
 <p><strong>Ejemplo:</strong> 100.000 nominales a 62, o sea 62.000. A fin de mes valen 66.000: se registran 4.000. Después pagan 2 de renta y 10 de amortización cada 100: entran 12.000. La renta suma 2.000 de ingreso. La amortización baja el 10 % del valor contable, 6.600, y deja 3.400 de resultado.</p>
 <p>Como el precio baja después del pago, la valuación siguiente suele compensar parte de la renta. El total del período es el correcto.</p>

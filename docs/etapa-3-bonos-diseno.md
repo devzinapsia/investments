@@ -1,6 +1,6 @@
 # Etapa 3, parte C: bonos
 
-Estado: **aprobado por Zinapsia el 30/12/2026**. Pasos 1, 2, 3 y 6 desarrollados. Los puntos marcados **[contador]** se validan con el contador (D-11).
+Estado: **aprobado por Zinapsia el 30/12/2026**. Pasos 1, 2, 3, 4 y 6 desarrollados. Los puntos marcados **[contador]** se validan con el contador (D-11).
 
 ## 1. Alcance
 
@@ -196,7 +196,7 @@ Con pausa y aprobación al final de cada paso.
 1. **Base:** campos compartidos, movimiento de amortización, método de medición fijo y valor propio en la valuación. Sin cambios visibles.
 2. **Bono y cronograma:** módulo nuevo, tipos, ficha, generador, Excel, residual, interés corrido y paridad. Compra, venta y valuación a mercado.
 3. **Cobros** a valor razonable, avisos y control en la valuación.
-4. **Costo amortizado** en pesos y en moneda extranjera.
+4. **Costo amortizado** en pesos y en moneda extranjera. Desarrollado, sin desvalorización (`DECISIONS.md`, 31/12/2026).
 5. **CER.**
 6. **Bonos previos** (carga inicial). Desarrollado.
 7. **Catálogo** e instructivo.

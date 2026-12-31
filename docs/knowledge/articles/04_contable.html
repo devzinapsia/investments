@@ -65,7 +65,20 @@
 <tr><td>Resultado por tenencia de bonos, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por tenencia</td></tr>
 </tbody>
 </table>
-<p>Tiene que medir a <strong>Valor razonable</strong>: con otro método, las operaciones de bonos no se confirman. En lo demás se completa como el de CEDEARs, sin la cuenta de dividendos.</p>
+<p>Mide a <strong>Valor razonable</strong> y se completa como el de CEDEARs, sin la cuenta de dividendos. Necesita además la de intereses ganados, para la renta.</p>
+<h3>Perfil «Bonos a vencimiento»</h3>
+<p>Solo si hay bonos que se van a cobrar hasta el final. Mide a <strong>Costo amortizado</strong>. Los bonos no aceptan el método <strong>Costo</strong>.</p>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Dónde se carga</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: bonos a vencimiento</td><td>Activo corriente, o no corriente según el contador</td><td>Cuenta de gastos de un producto propio. Se elige en cada bono</td></tr>
+<tr><td>Intereses ganados</td><td>Otros ingresos</td><td>Cuenta de intereses ganados</td></tr>
+<tr><td>Intereses perdidos</td><td>Gastos</td><td>Cuenta de intereses perdidos</td></tr>
+<tr><td>Resultado por venta de bonos, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por venta</td></tr>
+<tr><td>Diferencia de cambio, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de diferencia de cambio, si el bono es en dólares</td></tr>
+</tbody>
+</table>
+<p>Las cuentas de tenencia no se usan. Los asientos están en <a href="kt-article:costo_amortizado">Bonos a costo amortizado</a>.</p>
 <h3>¿Cuántos perfiles hacen falta?</h3>
 <p>Alcanza con uno solo si todas las inversiones comparten las cuentas de resultado y el método de medición. La cuenta de <strong>Inversiones</strong> no depende del perfil: sale del producto, así que puede haber una por tipo aun con un solo perfil. Crear un perfil por tipo cuando el contador quiera ver los resultados separados.</p>
 <p>El <strong>método de medición</strong> queda fijo para cada instrumento con su primera operación, igual que el método de costo. Si se cambia en el perfil, el cambio vale para los instrumentos que todavía no tienen operaciones; los demás conservan el suyo.</p>
@@ -166,7 +179,7 @@
 <li>Los demás, en el <strong>Perfil contable</strong> de cada tipo de instrumento.</li>
 <li>Controlar en la lista de tipos que la columna <strong>Perfil contable</strong> muestre el que corresponde.</li>
 </ol>
-<p><strong>Valor razonable</strong> actualiza a precio de mercado y toma como gasto los cargos de compra. Con <strong>Costo</strong> o <strong>Costo amortizado</strong> no se ajusta a mercado y esos cargos forman parte del costo. El interés de los plazos fijos se devenga con cualquiera de los tres.</p>
+<p><strong>Valor razonable</strong> actualiza a precio de mercado y toma como gasto los cargos de compra. Con <strong>Costo</strong> o <strong>Costo amortizado</strong> no se ajusta a mercado y esos cargos forman parte del costo. El interés de los plazos fijos se devenga con cualquiera de los tres; el de los bonos, solo a costo amortizado.</p>
 <h2>5. Qué asientos se generan</h2>
 <p>Esta sección muestra la forma de cada asiento. Los ejemplos con importes, mes a mes, están en <a href="kt-article:devengamientos">Devengamientos y resultados</a>.</p>
 <h3>Compra</h3>

@@ -29,16 +29,18 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 
 **Criterios contables** (base `19.0.1.21.0`, plazos fijos `19.0.1.6.0`, se actualizan juntos): diario de cargos y contrapartida de carga inicial en Ajustes, diario de cargos por cuenta en entidad, y retenciones en su propio documento.
 
-**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía visual, guía del implementador, guía del usuario y guía por instrumento (33 hojas). Los textos están en `docs/knowledge/articles/` y las imágenes, de una empresa ficticia, en `docs/knowledge/images/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional. La hoja contable detalla cuentas, diarios, productos y perfiles.
+**Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía visual, guía del implementador, guía del usuario y guía por instrumento (34 hojas). Los textos están en `docs/knowledge/articles/` y las imágenes, de una empresa ficticia, en `docs/knowledge/images/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional. La hoja contable detalla cuentas, diarios, productos y perfiles.
 
 **Paso 6 de bonos, bonos previos** (base `19.0.1.22.0`, bonos `19.0.1.2.0`, se actualizan juntos), desarrollado: costo original o restante, pagos anteriores y en curso, y columna nueva en el Excel. Se hizo antes que el calendario y los pasos 4 y 5.
 
 **Calendario** (módulo nuevo `investment_portfolio_calendar` `19.0.1.0.0`, base `19.0.1.23.0`, plazos fijos `19.0.1.7.0`, bonos `19.0.1.3.0`, se actualizan juntos), desarrollado: eventos privados con alarma para las personas elegidas en Ajustes. En una base que ya tiene Inversiones y Calendario, después de actualizar hay que instalarlo desde Aplicaciones.
 
-**Siguiente:** pasos 4 (costo amortizado) y 5 (CER) de bonos, que esperan los puntos pendientes de D-11, y paso 7.
+**Paso 4 de bonos, costo amortizado** (base `19.0.1.24.0`, bonos `19.0.1.4.0`, se actualizan juntos), desarrollado: tasa efectiva, interés en la valuación y antes de cada operación, cobros, moneda extranjera y carga inicial. Sin desvalorización. Hoja nueva en el instructivo.
+
+**Siguiente:** paso 5 (CER) de bonos, que espera su punto de D-11, y paso 7.
 
 **Pendientes**
-- Los criterios contables están decididos (`docs/DECISIONS.md`, 31/12/2026). De los bonos (D-11) falta lo de los pasos 4 y 5. El contador de cada cliente revisa las cuentas antes de producción.
+- Los criterios contables están decididos (`docs/DECISIONS.md`, 31/12/2026). De los bonos (D-11) falta el CER, paso 5. El contador de cada cliente revisa las cuentas antes de producción.
 
 **Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-3-diseno.md`, `docs/etapa-3-bonos-diseno.md` y `docs/DECISIONS.md`.
 

@@ -1,0 +1,76 @@
+<h1>Bonos a costo amortizado</h1>
+<p>Es la forma de medir un bono que la empresa piensa <strong>cobrar hasta el vencimiento</strong>. El valor contable no sigue al mercado: crece con el interés de cada día, a una tasa que se conoce desde la compra.</p>
+<h2>Cuándo usar cada método</h2>
+<table class="table table-bordered">
+<thead><tr><th></th><th>Valor razonable</th><th>Costo amortizado</th></tr></thead>
+<tbody>
+<tr><td>Intención</td><td>Vender cuando convenga</td><td>Cobrar todos los pagos</td></tr>
+<tr><td>Qué se registra a fin de mes</td><td>La variación del precio</td><td>El interés ganado</td></tr>
+<tr><td>Necesita precio de mercado</td><td>Sí</td><td>No. Si está cargado, se ve en la posición</td></tr>
+<tr><td>Gastos de compra</td><td>Gasto del período</td><td>Parte del costo, si se facturan con cada operación</td></tr>
+<tr><td>Cuentas de resultado</td><td>Resultado por tenencia</td><td>Intereses ganados</td></tr>
+<tr><td>Cronograma</td><td>Puede quedar incompleto</td><td>Tiene que estar completo</td></tr>
+</tbody>
+</table>
+<p>Cada bono usa un solo método en cada compañía, y queda <strong>fijo desde la primera operación</strong>. Una misma empresa puede tener unos bonos de una forma y otros de la otra. La elección la hace el contador.</p>
+<h2>Configurarlo</h2>
+<ol>
+<li>En Contabilidad, tener las cuentas <strong>Intereses ganados</strong> y <strong>Intereses perdidos</strong>. Si el bono es en dólares, también las de diferencia de cambio.</li>
+<li>En <em>Inversiones &gt; Configuración &gt; Perfiles contables</em>, crear un perfil, por ejemplo «Bonos a vencimiento», con método de medición <strong>Costo amortizado</strong>. Completar las cuentas de interés ganado y perdido, y las de venta por si alguna vez se vende antes.</li>
+<li>En cada bono, elegir ese perfil en la solapa <strong>Parámetros</strong>, antes de la primera operación.</li>
+<li>Completar el <a href="kt-article:bonos">cronograma</a> hasta el vencimiento.</li>
+</ol>
+<h2>Qué hace el módulo</h2>
+<table class="table table-bordered">
+<thead><tr><th>Momento</th><th>Qué pasa</th></tr></thead>
+<tbody>
+<tr><td>Compra</td><td>Calcula la <strong>tasa efectiva anual</strong>: la que iguala lo pagado con los pagos que faltan. Se ve en la operación</td></tr>
+<tr><td>Cierre de mes</td><td>La <a href="kt-article:valuacion">valuación</a> registra el interés ganado desde la anterior</td></tr>
+<tr><td>Otra compra, venta, transferencia o cambio de costo</td><td>Primero registra el interés hasta ese día, en un asiento propio. Así no se mezcla con el resultado de la venta</td></tr>
+<tr><td>Cobro</td><td>También registra primero el interés. Después baja el valor contable por el importe del cronograma, sin otro resultado</td></tr>
+<tr><td>Anulación</td><td>Revierte la operación y su asiento de interés</td></tr>
+</tbody>
+</table>
+<p>Con <strong>PPP</strong> hay una tasa para toda la tenencia, que cambia con cada compra. Con <strong>FIFO</strong>, cada compra conserva la suya.</p>
+<h2>Ejemplo con asientos</h2>
+<p>El 31/10/2026 se compran 100.000 nominales a 96. Cada 100 nominales, el bono paga 2 de renta y 10 de amortización el 15/12/2026, y 2 de renta y 90 de amortización el 15/06/2027. La tasa efectiva es 15,29 % anual.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>31/10. Factura</td><td>Inversiones: bonos</td><td>96.000,00</td><td></td></tr>
+<tr><td>31/10. Factura</td><td>Inversiones a pagar</td><td></td><td>96.000,00</td></tr>
+<tr><td>30/11. Valuación</td><td>Inversiones: bonos</td><td>1.129,29</td><td></td></tr>
+<tr><td>30/11. Valuación</td><td>Intereses ganados</td><td></td><td>1.129,29</td></tr>
+<tr><td>15/12. Asiento de interés</td><td>Inversiones: bonos</td><td>569,62</td><td></td></tr>
+<tr><td>15/12. Asiento de interés</td><td>Intereses ganados</td><td></td><td>569,62</td></tr>
+<tr><td>15/12. Nota de crédito</td><td>Inversiones a pagar</td><td>12.000,00</td><td></td></tr>
+<tr><td>15/12. Nota de crédito</td><td>Inversiones: bonos</td><td></td><td>12.000,00</td></tr>
+<tr><td>31/12. Valuación</td><td>Inversiones: bonos</td><td>536,19</td><td></td></tr>
+<tr><td>31/12. Valuación</td><td>Intereses ganados</td><td></td><td>536,19</td></tr>
+</tbody>
+</table>
+<p>El valor contable al 31/12 es 86.235,10. Hasta el 15/06 se ganan otros 5.764,90 y se cobran 92.000: la tenencia queda en cero. El interés total es 8.000: lo cobrado, 104.000, menos lo pagado, 96.000.</p>
+<p><strong>La renta no es un ingreso al cobrarla.</strong> Su interés ya se registró día por día.</p>
+<h2>Casos especiales</h2>
+<table class="table table-bordered">
+<thead><tr><th>Caso</th><th>Qué hace el módulo</th></tr></thead>
+<tbody>
+<tr><td>La entidad paga otro importe</td><td>El valor contable baja por el del cronograma. La diferencia va a intereses ganados o perdidos</td></tr>
+<tr><td>Bono en dólares</td><td>Todo se calcula en dólares. El interés se pasa a pesos con el <a href="kt-article:dolar">dólar del bono</a> de la fecha. La diferencia de cambio va aparte, en la valuación, la venta o el cobro</td></tr>
+<tr><td>Bono en dólares pagado en pesos</td><td>El costo en dólares es lo pagado dividido por el dólar del bono de ese día. Si falta la cotización, no se confirma</td></tr>
+<tr><td>Bono en dólares vendido en pesos</td><td>El resultado de la venta incluye la diferencia de cambio desde la última valuación</td></tr>
+<tr><td>Bono comprado antes de usar el módulo</td><td>En la <a href="kt-article:carga_inicial">carga inicial</a>, el valor contable tiene que ser el costo amortizado a la fecha de corte. Desde ahí se calcula la tasa. Se carga en la moneda del bono</td></tr>
+<tr><td>Cambia el cronograma</td><td>Lo registrado no se toca. La tasa nueva se aplica desde el último valor registrado: la última valuación u operación</td></tr>
+<tr><td>Se compra por más de lo que se va a cobrar</td><td>La tasa es negativa y va a intereses perdidos</td></tr>
+<tr><td>El emisor puede no pagar</td><td>El módulo no calcula la desvalorización. El contador la registra a mano en Contabilidad, y <strong>no se ve</strong> en la posición de Inversiones. Se sugiere una cuenta aparte, para que la de Inversiones siga coincidiendo con el módulo</td></tr>
+<tr><td>Bono con CER</td><td>Todavía no está disponible</td></tr>
+</tbody>
+</table>
+<p><strong>Si cambia el cronograma,</strong> conviene hacer antes una valuación a la fecha del cambio. Así la tasa nueva se aplica desde ese día.</p>
+<h2>Dónde ver la tasa</h2>
+<ul>
+<li>En la compra y en la carga inicial, también en borrador.</li>
+<li>En cada línea de la valuación, como columna opcional.</li>
+<li>En la <a href="kt-article:posicion">posición</a>, como columna opcional, junto con el valor contable. En una posición a una fecha pasada queda vacía.</li>
+</ul>
+<p>Antes de usarlo con bonos reales, el contador tiene que validar estos asientos.</p>
