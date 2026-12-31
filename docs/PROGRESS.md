@@ -13,7 +13,7 @@
 
 **Etapa 3** (`docs/etapa-3-diseno.md`, aprobado): paso 1, dólar por instrumento, desarrollado (`19.0.1.11.0`). Paso 2, esperar el cierre y resultado en dólares, desarrollado (`19.0.1.12.0`). Paso 3, índices UVA y CER, desarrollado (`19.0.1.13.0`). Paso 4, plazo fijo tradicional, desarrollado: módulo nuevo `investment_term_deposit` (`19.0.1.0.0`) y puntos de extensión en la base (`19.0.1.14.0`). La misma versión de la base separa acciones argentinas y del exterior, y muestra en cada tipo los valores que hereda.
 
-**Catálogo de mercado** (`19.0.1.15.0`): desarrollado. 73 acciones, 420 CEDEARs y 4.348 fondos de 61 sociedades gerentes, en `data/investment.market.catalog.csv`. Es una foto del 23/12/2026: hay que actualizarla con cada versión.
+**Catálogo de mercado** (`19.0.1.15.0`): desarrollado. 73 acciones, 420 CEDEARs y 4.348 fondos de 61 sociedades gerentes, en `data/investment.market.catalog.csv`. La lista inicial es del 23/12/2026; los nuevos se buscan con un botón.
 
 **Paso 5** (aprobado, en curso): parte 1, inversiones previas, desarrollada (base `19.0.1.16.0`, plazos fijos `19.0.1.1.0`): valor contable en la carga inicial, y plazos fijos vigentes de a uno o por Excel.
 
@@ -44,6 +44,8 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 **Revisión del código** (base `19.0.1.26.1`, plazos fijos `19.0.1.7.1`, bonos `19.0.1.6.1`, se actualizan juntos): código repetido llevado a la base, archivos grandes divididos y más pruebas. Detalle en `docs/DECISIONS.md`.
 
 **Paso 5 de bonos, CER, parte B** (base `19.0.1.27.0`, bonos `19.0.1.7.0`, se actualizan juntos), desarrollado: costo amortizado con tasa real, ajuste e interés por separado, carga inicial, posición e instructivo.
+
+**Fuentes públicas y catálogo editable** (base `19.0.1.28.0`, bonos `19.0.1.8.0`, se actualizan juntos), desarrollado: UVA y CER del BCRA con tarea diaria, feriados, búsqueda de instrumentos nuevos y edición del catálogo. Detalle en `docs/DECISIONS.md`.
 
 **Siguiente:** paso 7, catálogo de bonos (falta una fuente de datos que se pueda usar).
 

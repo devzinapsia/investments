@@ -46,9 +46,9 @@
 <p>El capital y la renta se multiplican por un <strong>coeficiente</strong>: el CER de cada fecha dividido por el CER base del bono.</p>
 <h3>Preparación</h3>
 <ol>
-<li>En <em>Inversiones &gt; Configuración &gt; Feriados</em>, cargar todos los feriados bancarios de cada año (contador). Valen para todas las compañías. No hacen falta los sábados ni los domingos.</li>
-<li>En <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, cargar el CER.</li>
-<li>En el bono, elegir <strong>Ajuste: CER</strong> y completar el <strong>Índice base</strong> con el de las condiciones de emisión.</li>
+<li>En <em>Inversiones &gt; Configuración &gt; Feriados</em>, botón <strong>Obtener feriados</strong> (contador). Trae el año anterior, el actual y el siguiente, si ya se publicó. También se pueden cargar a mano. Valen para todas las compañías. No hacen falta los sábados ni los domingos.</li>
+<li>En <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, controlar que esté el CER. Se carga solo una vez por día.</li>
+<li>En el bono, elegir <strong>Ajuste: CER</strong> y completar el <strong>Índice base</strong> con el de las condiciones de emisión. Con la fecha de emisión se propone solo, pero únicamente si están los feriados de ese año. Si no, guardar el bono, usar <strong>Obtener feriados</strong> y volver a escribir la fecha de emisión.</li>
 <li>Revisar los <strong>Días hábiles de anticipación</strong>. Inicial: 10, lo habitual en los bonos del Tesoro.</li>
 <li>Cargar el cronograma <strong>sin el ajuste</strong>. Si un pago usa otra fecha de CER, escribirla en su <strong>Fecha del índice</strong>.</li>
 </ol>
@@ -68,6 +68,8 @@
 <li><strong>Valores calculados:</strong> el valor residual se muestra sin ajustar. El interés corrido y el valor técnico ya incluyen el CER. Por ejemplo, con residual 90, interés corrido de 0,15 sin ajustar y coeficiente 1,52, el valor técnico es 137,03.</li>
 <li><strong>Si falta el CER de la fecha,</strong> no se puede registrar el cobro. Nunca se usa el de otro día.</li>
 <li><strong>Si faltan los feriados del año,</strong> el bono y el cobro lo avisan: la fecha del CER puede estar mal. El aviso desaparece con el primer feriado cargado de ese año, así que conviene cargarlos todos juntos.</li>
+<li><strong>Fuente de los feriados:</strong> se elige en <em>Inversiones &gt; Configuración &gt; Ajustes</em>. <em>Ministerio del Interior</em> trae los feriados nacionales; <em>Banco Central</em>, los bancarios. Pueden diferir: el 10/11/2026 fue feriado bancario en todo el país, y el calendario nacional lo muestra solo como feriado de Córdoba y la Ciudad de Buenos Aires. El 11/07/2025 también está solo en el Banco Central. Un día de diferencia cambia la fecha del CER, así que conviene definirla con el contador.</li>
+<li><strong>Si un feriado se traslada o se agrega,</strong> volver a usar el botón. Agrega los que faltan y avisa cuáles de los cargados no están en la fuente, para revisarlos.</li>
 <li><strong>Pagos futuros:</strong> hasta que se carga su CER, el importe se muestra sin ajustar y con esa aclaración.</li>
 <li><strong>Si después se corrige un CER,</strong> los cobros ya confirmados no cambian. Un borrador pide proponer los valores de nuevo.</li>
 <li><strong>Posición:</strong> la columna opcional <strong>Ajuste por índice</strong> muestra cuánto creció el capital por el CER <strong>desde la emisión</strong>, no desde la compra.</li>

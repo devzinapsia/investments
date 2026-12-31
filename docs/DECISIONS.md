@@ -144,7 +144,7 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | Parámetros del tipo | Se siguen heredando. El tipo muestra el valor en uso de método, alcance y perfil |
 | Plazos fijos | Siempre dólar oficial, en cualquier moneda, contra el diario bancario de esa moneda |
 | Desinstalar plazos fijos | Las tenencias y sus documentos quedan en la base como instrumentos comunes |
-| Catálogo de instrumentos | Zinapsia decidió incluir en el módulo la lista completa de acciones argentinas, CEDEARs y fondos, con su sociedad gerente. Para bonos se aplica el mismo criterio. Se carga lo que elige el usuario: nada se crea al instalar |
+| Catálogo de instrumentos | Zinapsia decidió incluir en el módulo la lista completa de acciones argentinas, CEDEARs y fondos, con su sociedad gerente. Para bonos se aplica el mismo criterio. Se carga lo que elige el usuario: ningún instrumento se crea al instalar. Desde el 31/12/2026 se edita y se busca lo nuevo (ver al final) |
 | Fuentes del catálogo | Datos del 23/12/2026. Códigos: BYMA. Nombres de CEDEARs: listados públicos de EE. UU. Fondos: planilla diaria de CAFCI. Los términos de BYMA prohíben reproducir su contenido y piden licencia para redistribuir datos; Zinapsia lo sabía al decidir. No se encontraron los de CAFCI |
 | Qué queda afuera del catálogo | Variantes de plazo, derechos de suscripción, códigos sin cotización confirmada, códigos que hoy son de otra empresa y fondos en liquidación. Se pueden crear a mano |
 | `account_payment_authorization_payment_pro` | No se tiene en cuenta: sin adaptaciones ni pruebas con ese módulo. Instalado, borra el vínculo entre el pago y la factura, y el control de doble pago no funciona si el diario no tiene cuenta de pagos pendientes |
@@ -290,3 +290,23 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - El asiento de interés previo a una operación lleva una línea más, la del ajuste. Sin cuenta de ajuste usa las de intereses, según el signo.
 - La operación y la valuación en borrador también avisan si faltan los feriados del año.
 - Sin script de migración: las columnas nuevas del libro quedan vacías en los movimientos anteriores y nadie las lee. El índice guardado solo se usa en bonos CER a costo amortizado, que antes no se podían operar.
+
+**Fuentes públicas y catálogo editable (31/12/2026), desarrollado.** Base `19.0.1.28.0`, bonos `19.0.1.8.0`, se actualizan juntos.
+- **La fuente la elige el usuario** en Ajustes, por compañía. Vacía, no se busca nada. Para sumar otra: un adaptador en `sources/` y su valor en la selección.
+
+| Dato | Fuentes | Inicial | Cuándo |
+|---|---|---|---|
+| UVA y CER | BCRA, API de estadísticas monetarias v4.0 (series 31 y 30) | BCRA | Botón y tarea diaria |
+| Fondos del catálogo | CAFCI, planilla diaria | CAFCI | Botón |
+| Acciones y CEDEARs | BYMA | Vacía | Botón |
+| Feriados | Ministerio del Interior (nacionales) o BCRA (bancarios) | Ministerio del Interior | Botón |
+
+- **BYMA** arranca vacía: sus términos prohíben usar su contenido sin autorización y piden licencia para uso comercial. La elige quien la tenga. Las bases neutralizadas la pierden. No es una API documentada y no se probó en vivo desde el módulo.
+- **Feriados:** el 10/11/2026 fue feriado bancario según el BCRA, y local según el calendario nacional. Para el CER, el BCRA es más preciso; el valor inicial es el que pidió Zinapsia. Abierto: que el contador confirme cuál usar.
+- Otra evidencia a favor del BCRA: el 11/07/2025 está solo ahí, y el archivo nacional de 2024 no existe, mientras que el BCRA tiene páginas desde 2016.
+- El índice base de un bono se propone solo si están los feriados del año de emisión: con toda la serie cargada, un día equivocado también tendría valor.
+- Del calendario nacional no se toman los días no laborables de algunas religiones ni los feriados locales. El Jueves Santo sí. Solo cuentan las fechas del año pedido: el archivo trae el 1° de enero siguiente, y daría ese año por cargado.
+- **Índices:** lo cargado a mano o con Excel tiene prioridad y nunca se pisa. La primera vez se trae toda la serie (unos 13.000 valores por compañía) y después los últimos 30 días. Un salto diario mayor al 5 % rechaza la respuesta entera. La tarea es solo para compañías en pesos.
+- Se eliminó el asistente **Importar índices**: queda la importación estándar de Odoo en la lista.
+- **Catálogo:** se puede crear, editar y archivar (contador) y eliminar (administrador). Es común a todas las compañías. Ya no se carga en cada actualización, que pisaba los cambios: solo al instalar. Una versión que agregue filas las tiene que sumar en su propio script de migración.
+- Toda conexión es de solo lectura, a direcciones fijas en el código, con certificado, tiempo y tamaño límite, sin redirecciones y sin credenciales.

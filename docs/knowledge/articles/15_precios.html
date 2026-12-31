@@ -1,5 +1,5 @@
 <h1>Precios, dólares e índices</h1>
-<p>Sin precios se ve el costo, pero no el valor de mercado. <strong>El módulo todavía no los trae solo:</strong> se cargan a mano o con Excel.</p>
+<p>Sin precios se ve el costo, pero no el valor de mercado. <strong>Los precios, MEP y CCL todavía no se traen solos:</strong> se cargan a mano o con Excel. El UVA y el CER, sí.</p>
 <h2>Precios de los instrumentos</h2>
 <ul>
 <li><strong>A mano:</strong> <em>Inversiones &gt; Precios &gt; Precios de los instrumentos</em>, con especie, fecha y precio.</li>
@@ -19,10 +19,16 @@
 <h2>Índices UVA y CER</h2>
 <p>El UVA hace falta para los <a href="kt-article:plazos_fijos">plazos fijos UVA</a>. El CER, para los <a href="kt-article:bonos">bonos ajustados por CER</a>.</p>
 <ul>
-<li><strong>A mano:</strong> <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, con índice, fecha y valor.</li>
-<li><strong>Con Excel:</strong> <em>Inversiones &gt; Precios &gt; Importar índices</em>. Una fila por fecha e índice. Volver a importar una fecha actualiza su valor.</li>
+<li><strong>Automático:</strong> una vez por día se agregan los valores nuevos que publica el Banco Central (BCRA), para las compañías con moneda peso argentino. La primera vez trae toda la historia.</li>
+<li><strong>En el momento:</strong> <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, botón <strong>Obtener índices</strong>.</li>
+<li><strong>A mano o con Excel:</strong> en la misma lista, con <strong>Nuevo</strong> o con la opción <em>Importar registros</em> de Odoo. Columnas: fecha, índice y valor.</li>
 </ul>
-<p>Conviene cargar <strong>todos los días</strong>, también los fines de semana. A diferencia de los precios, solo vale el valor de la fecha exacta: nunca se usa el de otro día. Como se publican por adelantado, se aceptan hasta 60 días hacia adelante.</p>
+<ul>
+<li>Un valor cargado a mano <strong>tiene prioridad</strong> sobre el del Banco Central y nunca se modifica. Si son distintos, el botón lo avisa.</li>
+<li>Si el Banco Central corrige un valor de los últimos 30 días, se actualiza solo.</li>
+<li>La fuente se elige en <em>Inversiones &gt; Configuración &gt; Ajustes</em>. Vacía, no se busca nada.</li>
+</ul>
+<p>A diferencia de los precios, solo vale el valor de la fecha exacta: nunca se usa el de otro día. Como se publican por adelantado, se aceptan hasta 60 días hacia adelante.</p>
 <h2>Qué cargar y cuándo</h2>
 <table class="table table-bordered">
 <thead><tr><th>Dato</th><th>Cuándo</th></tr></thead>
@@ -30,6 +36,6 @@
 <tr><td>Dólar oficial, en Contabilidad</td><td>Cada día con operaciones en moneda extranjera, y al cierre de mes</td></tr>
 <tr><td>MEP y CCL</td><td>Cada día con operaciones de los instrumentos que los usan, y al cierre de mes</td></tr>
 <tr><td>Precios</td><td>Al cierre de mes, y cada vez que se quiera ver la posición actualizada</td></tr>
-<tr><td>UVA</td><td>Una vez por mes, con todas las fechas publicadas</td></tr>
+<tr><td>UVA y CER</td><td>Se cargan solos. Al cierre de mes, controlar que esté el valor de la fecha</td></tr>
 </tbody>
 </table>
