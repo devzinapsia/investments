@@ -39,6 +39,14 @@ class ResCompany(models.Model):
     investment_ccl_listing_id = fields.Many2one(
         "investment.instrument.listing", string="Reference CCL listing", ondelete="restrict", tracking=True)
 
+    # Public lists. If empty, nothing is searched.
+    investment_index_source = fields.Selection(
+        [("bcra", "Central bank")], string="Source of the UVA and CER indexes", default="bcra", tracking=True)
+    investment_fund_source = fields.Selection(
+        [("cafci", "CAFCI")], string="Source of the mutual funds", default="cafci", tracking=True)
+    investment_stock_source = fields.Selection(
+        [("byma", "BYMA")], string="Source of the stocks and CEDEARs", tracking=True)
+
     # Used when the account at the institution and the profile have none.
     investment_charges_journal_id = fields.Many2one(
         "account.journal", string="Investment charges journal", ondelete="restrict", tracking=True,

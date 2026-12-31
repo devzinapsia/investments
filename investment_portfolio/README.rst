@@ -8,6 +8,7 @@ Financial investments of the company: master data, operations and their cost.
   and listings. They can belong to one company or be shared.
 * **Market catalog:** Argentine stocks, CEDEARs and mutual funds to choose from,
   with the manager of each fund. Nothing is created until a user loads it.
+  It can be edited, and a button searches for the new ones.
 * **Accounts at institutions:** the accounts of the company at banks and
   brokers, with one bank journal per currency.
 * **Accounting profiles:** journals, accounts and measurement method used to
@@ -106,6 +107,10 @@ Then:
    account and its VAT, and add them to the accounting profile. In the ones for
    withholdings, check **Withholding of investments**: they get their own document,
    without taxes nor fiscal number, apart from the bill of the commissions.
+#. In *Configuration > Settings*, choose the public lists where the button and the daily
+   task search: the central bank for the UVA and CER indexes, CAFCI for the mutual funds
+   and, only if the company is authorized by BYMA, BYMA for the stocks and CEDEARs. If
+   empty, nothing is searched.
 #. *Configuration > Settings* tells whether the internal transfer account and
    its reconciliation model are ready. They are set up in Accounting.
 

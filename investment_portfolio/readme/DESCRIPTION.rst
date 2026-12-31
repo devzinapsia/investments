@@ -4,6 +4,7 @@ Financial investments of the company: master data, operations and their cost.
   and listings. They can belong to one company or be shared.
 * **Market catalog:** Argentine stocks, CEDEARs and mutual funds to choose from,
   with the manager of each fund. Nothing is created until a user loads it.
+  It can be edited, and a button searches for the new ones.
 * **Accounts at institutions:** the accounts of the company at banks and
   brokers, with one bank journal per currency.
 * **Accounting profiles:** journals, accounts and measurement method used to

@@ -18,6 +18,9 @@ COMPANY_FIELDS = {
     "charges_journal_id": "investment_charges_journal_id",
     "withholding_journal_id": "investment_withholding_journal_id",
     "opening_account_id": "investment_opening_account_id",
+    "index_source": "investment_index_source",
+    "fund_source": "investment_fund_source",
+    "stock_source": "investment_stock_source",
 }
 
 
@@ -59,6 +62,10 @@ class InvestmentSettings(models.TransientModel):
         domain="[('type', '=', 'purchase')]")
     opening_account_id = fields.Many2one(
         "account.account", string="Opening balance counterpart", check_company=True, ondelete="cascade")
+
+    index_source = fields.Selection([("bcra", "Central bank")], string="Source of the UVA and CER indexes")
+    fund_source = fields.Selection([("cafci", "CAFCI")], string="Source of the mutual funds")
+    stock_source = fields.Selection([("byma", "BYMA")], string="Source of the stocks and CEDEARs")
 
     is_transfer_account_missing = fields.Boolean(
         string="Transfer account missing", compute="_compute_transfer_setup")

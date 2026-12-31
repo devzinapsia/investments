@@ -16,6 +16,7 @@ from . import test_position
 from . import test_position_value
 from . import test_prices
 from . import test_security
+from . import test_sources
 from . import test_valuation
 from . import test_waiting
 from . import test_security_attacks

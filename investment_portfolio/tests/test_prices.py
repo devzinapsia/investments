@@ -294,39 +294,31 @@ class TestPrices(InvestmentCommon):
             with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
                 self._index(value)
 
-    def test_import_indexes(self):
-        model = "investment.index.import"
-        future = fields.Date.today() + timedelta(days=20)
-        for value in (1050.25, 1050.31):
-            self._wizard(model, [[self.day, "uva", value], [self.day, "CER", 480.123456], [future, "UVA", 1100]]).action_import()
-        indexes = self.env["investment.index"].search([("company_id", "=", self.company_a.id)], order="date, index_type desc")
-        self.assertRecordValues(indexes, [
-            {"index_type": "uva", "value": 1050.31, "source": "excel"},
-            {"index_type": "cer", "value": 480.123456, "source": "excel"},
-            {"index_type": "uva", "value": 1100, "source": "excel"}])
-        for row, message in (
-            ([self.day, "UVI", 1], "UVA or CER"), ([None, "UVA", 1], "date format"), ([self.day, "UVA", -1], "greater"),
-            ([fields.Date.today() + timedelta(days=90), "UVA", 1], "days ahead"),
-        ):
-            self.assertIn(message, self._error(model, row))
-        with self.assertRaisesRegex(UserError, "two values"):
-            self._wizard(model, [[self.day, "UVA", 1], [self.day, "uva", 2]]).action_import()
+    def test_standard_import(self):
+        """The import of Odoo, in the list of the indexes."""
+        result = self.env["investment.index"].with_user(self.operator).load(
+            ["date", "index_type", "value"], [[str(self.day), "UVA", "1050.25"], [str(self.day), "CER", "480.123456"]])
+        self.assertFalse(result["messages"])
+        self.assertRecordValues(self.env["investment.index"].browse(result["ids"]), [
+            {"index_type": "uva", "value": 1050.25, "source": "manual", "company_id": self.company_a.id},
+            {"index_type": "cer", "value": 480.123456, "source": "manual", "company_id": self.company_a.id}])
+        with mute_logger("odoo.sql_db"):
+            result = self.env["investment.index"].load(["date", "index_type", "value"], [[str(self.day), "UVA", "2"]])
+        self.assertTrue(result["messages"])
 
     # ------------------------------------------------------------------
     # Rights
     # ------------------------------------------------------------------
     def test_access(self):
         wizards = ("investment.price.import", "investment.price.import.line", "investment.fx.rate.import",
-                   "investment.fx.rate.import.line", "investment.fx.rate.calculate", "investment.index.import",
-                   "investment.index.import.line")
+                   "investment.fx.rate.import.line", "investment.fx.rate.calculate")
         for role, user in [*self.users.items(), ("plain", self.plain_user)]:
             for model in wizards:
                 self.assertEqual(self.env[model].with_user(user).has_access("create"), role not in ("reader", "plain"))
         wizard = self._wizard("investment.price.import", [["SHRD", None, self.day, 1]])
-        indexes = self._wizard("investment.index.import", [[self.day, "UVA", 1]])
         rates = self.env["investment.fx.rate.calculate"].with_user(self.operator).create({})
         for user in (self.users["reader"], self.plain_user, self.users["admin"]):
-            for record, method in ((wizard, "action_import"), (wizard, "action_check"), (indexes, "action_import"), (rates, "action_calculate")):
+            for record, method in ((wizard, "action_import"), (wizard, "action_check"), (rates, "action_calculate")):
                 with self.assertRaises(AccessError):
                     getattr(record.with_user(user), method)()
 

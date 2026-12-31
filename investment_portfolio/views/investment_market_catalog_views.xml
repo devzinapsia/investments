@@ -4,8 +4,10 @@
         <field name="name">investment.market.catalog.list</field>
         <field name="model">investment.market.catalog</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0" delete="0" import="0" decoration-muted="is_loaded">
+            <list duplicate="0" decoration-muted="is_loaded">
                 <header>
+                    <button name="action_search_new" type="object" string="Search for new ones" display="always"
+                            groups="investment_portfolio.group_investment_accountant"/>
                     <button name="action_load" type="object" string="Load as instruments" class="btn-primary"/>
                 </header>
                 <field name="kind"/>
@@ -15,7 +17,45 @@
                 <field name="fund_depositary" optional="hide"/>
                 <field name="currency_id"/>
                 <field name="is_loaded"/>
+                <field name="source" optional="hide"/>
+                <field name="create_date" string="Added on" widget="date" optional="hide"/>
             </list>
+        </field>
+    </record>
+
+    <record id="investment_market_catalog_view_form" model="ir.ui.view">
+        <field name="name">investment.market.catalog.form</field>
+        <field name="model">investment.market.catalog</field>
+        <field name="arch" type="xml">
+            <form duplicate="0">
+                <header>
+                    <button name="action_load" type="object" string="Load as instrument" class="btn-primary"
+                            invisible="not id or is_loaded or not active"
+                            groups="investment_portfolio.group_investment_accountant"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Example Company S.A."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="code"/>
+                            <field name="currency_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="fund_manager" invisible="kind != 'fund'"/>
+                            <field name="fund_depositary" invisible="kind != 'fund'"/>
+                            <field name="source"/>
+                            <field name="is_loaded"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
         </field>
     </record>
 
@@ -34,11 +74,17 @@
                 <filter string="Mutual funds" name="funds" domain="[('kind', '=', 'fund')]"/>
                 <separator/>
                 <filter string="Not loaded" name="not_loaded" domain="[('is_loaded', '=', False)]"/>
+                <separator/>
+                <filter string="Added by a search" name="searched" domain="[('source', 'in', ('cafci', 'byma'))]"/>
+                <filter string="Added by hand" name="manual" domain="[('source', '=', 'manual')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
                 <group>
                     <filter string="Kind" name="group_kind" context="{'group_by': 'kind'}"/>
                     <filter string="Fund manager" name="group_fund_manager" context="{'group_by': 'fund_manager'}"/>
                     <filter string="Depositary" name="group_fund_depositary" context="{'group_by': 'fund_depositary'}"/>
                     <filter string="Currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
+                    <filter string="Source" name="group_source" context="{'group_by': 'source'}"/>
                 </group>
             </search>
         </field>
@@ -47,7 +93,7 @@
     <record id="action_investment_market_catalog" model="ir.actions.act_window">
         <field name="name">Market catalog</field>
         <field name="res_model">investment.market.catalog</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="context">{'search_default_group_kind': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">There are no instruments with these filters</p>

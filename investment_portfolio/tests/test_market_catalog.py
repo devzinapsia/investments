@@ -116,12 +116,45 @@ class TestMarketCatalog(InvestmentCommon):
         for user in [self.plain_user, *(self.users[role] for role in ("reader", "operator"))]:
             with self.assertRaises(AccessError):
                 self.stock.with_user(user).action_load()
-        for role in self.users:
-            row = self.stock.with_user(self.users[role])
-            self.assertEqual(row.name, "Test stock")
-            with self.assertRaises(AccessError):
-                row.write({"name": "Changed"})
-            with self.assertRaises(AccessError):
-                row.unlink()
-            with self.assertRaises(AccessError):
-                row.create({"kind": "stock", "code": "X", "name": "X", "currency_id": self.stock.currency_id.id})
+        for role, user in {**self.users, "plain": self.plain_user}.items():
+            rows = self.Catalog.with_user(user)
+            for operation in ("create", "write"):
+                self.assertEqual(rows.has_access(operation), role in ("accountant", "admin"), (role, operation))
+            self.assertEqual(rows.has_access("unlink"), role == "admin", role)
+            self.assertEqual(rows.has_access("read"), role != "plain", role)
+            if role not in ("accountant", "admin"):
+                with self.assertRaises(AccessError):
+                    rows.action_search_new()
+
+    def test_edit_archive_and_delete(self):
+        """The instruments already loaded stay as they are."""
+        self.cr.flush()  # the rows are created in this transaction: close their tracking
+        instruments = self._load(self.stock | self.cedear)
+        row = self.stock.with_user(self.users["accountant"]).with_context(tracking_disable=False, mail_notrack=False)
+        before = len(row.message_ids)
+        row.write({"name": "Other name", "code": " zzt9 "})
+        self.cr.flush()
+        row.invalidate_recordset(["message_ids"])
+        self.assertEqual((row.code, row.is_loaded), ("ZZT9", False))
+        self.assertGreater(len(row.message_ids), before)
+        row.active = False
+        self.cedear.with_user(self.users["admin"]).unlink()
+        self.assertEqual(set(instruments.mapped("name")), {"Test stock", "Test CEDEAR"})
+        self.assertNotIn(row, self.Catalog.search([]))
+        # Archived, it is still found by the filter of the loaded ones.
+        row.code = "ZZTS"
+        self.assertIn(row.with_env(self.env), self.Catalog.with_context(active_test=False).search([("is_loaded", "=", True)]))
+        new = self.Catalog.with_user(self.users["accountant"]).create({
+            "kind": "stock", "code": "zznew", "name": "New", "currency_id": self.env.ref("base.ARS").id})
+        self.assertEqual((new.code, new.source), ("ZZNEW", "manual"))
+
+    def test_shipped_rows_are_added_once(self):
+        """They never undo what the users have changed."""
+        rows = self.Catalog.with_context(active_test=False)
+        self.Catalog._load_shipped_rows()
+        row = rows.search([("kind", "=", "stock"), ("code", "=", "GGAL")])
+        row.write({"name": "My own name", "active": False})
+        self.assertFalse(self.Catalog._load_shipped_rows())
+        self.assertEqual((row.name, row.active), ("My own name", False))
+        self.assertFalse(self.env["ir.model.data"].search_count([
+            ("model", "=", "investment.market.catalog"), ("noupdate", "=", False)]))

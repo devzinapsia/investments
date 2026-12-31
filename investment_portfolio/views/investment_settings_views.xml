@@ -65,6 +65,10 @@
                                  help="Days a price or a dollar rate can be used after its date. An older one is never used.">
                             <field name="price_max_age"/>
                         </setting>
+                        <setting id="investment_index_source" string="Source of the UVA and CER indexes"
+                                 help="The values are added once a day, and with the button of the indexes. The ones loaded by hand are used first. If empty, they are loaded by hand.">
+                            <field name="index_source"/>
+                        </setting>
                         <setting id="investment_reference" string="Reference bond for MEP and CCL"
                                  help="Listings of one bond, e.g. AL30, AL30D and AL30C, to calculate the dollars from their prices.">
                             <div class="content-group">
@@ -81,6 +85,16 @@
                                     <field name="ccl_listing_id" options="{'no_create': True}"/>
                                 </div>
                             </div>
+                        </setting>
+                    </block>
+                    <block title="Market catalog" name="market_catalog">
+                        <setting id="investment_fund_source" string="Source of the mutual funds"
+                                 help="Public list where the new ones are searched. If empty, they are not searched.">
+                            <field name="fund_source"/>
+                        </setting>
+                        <setting id="investment_stock_source" string="Source of the stocks and CEDEARs"
+                                 help="BYMA forbids using its content without its authorization, and asks for a licence for commercial use. Choose it only if the company has it.">
+                            <field name="stock_source"/>
                         </setting>
                     </block>
                 </app>

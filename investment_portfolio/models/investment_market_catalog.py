@@ -1,6 +1,16 @@
+import csv
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
+from odoo.tools import file_open
+
+from ..sources import BymaSource, CafciSource, SourceError
+
+_logger = logging.getLogger(__name__)
+
+SHIPPED_FILE = "investment_portfolio/data/investment.market.catalog.csv"
 
 INSTRUMENT_TYPES = {
     "stock": "investment_portfolio.instrument_type_stock",
@@ -10,24 +20,29 @@ INSTRUMENT_TYPES = {
 
 
 class InvestmentMarketCatalog(models.Model):
-    """Instruments of the market, shipped with the module.
+    """Instruments of the market, shared by all the companies.
 
-    It is only a list to choose from: nobody can change it, and it does not
-    create any instrument until a user loads the chosen ones.
+    It is only a list to choose from: it does not create any instrument until
+    a user loads the chosen ones, and changing it never changes them.
     """
 
     _name = "investment.market.catalog"
     _description = "Investment market catalog"
+    _inherit = ["mail.thread", "investment.source.mixin"]
     _order = "kind, fund_manager, name, id"
     _rec_names_search = ["name", "code", "fund_manager"]
 
     kind = fields.Selection(
-        [("stock", "Argentine stock"), ("cedear", "CEDEAR"), ("fund", "Mutual fund")], required=True, readonly=True)
-    code = fields.Char(required=True, readonly=True, help="Ticker, or CAFCI code of the mutual funds.")
-    name = fields.Char(required=True, readonly=True)
-    currency_id = fields.Many2one("res.currency", required=True, readonly=True)
-    fund_manager = fields.Char(readonly=True, index=True)
-    fund_depositary = fields.Char(string="Depositary", readonly=True)
+        [("stock", "Argentine stock"), ("cedear", "CEDEAR"), ("fund", "Mutual fund")], required=True, tracking=True)
+    code = fields.Char(required=True, copy=False, tracking=True, help="Ticker, or CAFCI code of the mutual funds.")
+    name = fields.Char(required=True, tracking=True)
+    currency_id = fields.Many2one("res.currency", required=True, tracking=True)
+    fund_manager = fields.Char(index=True, tracking=True)
+    fund_depositary = fields.Char(string="Depositary", tracking=True)
+    active = fields.Boolean(default=True, tracking=True)
+    source = fields.Selection(
+        [("module", "Module"), ("manual", "Manual"), ("cafci", "CAFCI"), ("byma", "BYMA")],
+        default="manual", readonly=True, copy=False, help="Where it was taken from.")
     is_loaded = fields.Boolean(
         string="Loaded", compute="_compute_is_loaded", search="_search_is_loaded",
         help="There is already an instrument for it, active or archived.",
@@ -35,6 +50,21 @@ class InvestmentMarketCatalog(models.Model):
 
     _code_uniq = models.Constraint("UNIQUE (kind, code)", "The code must be unique in the catalog.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([self._normalize_vals(vals) for vals in vals_list])
+
+    def write(self, vals):
+        return super().write(self._normalize_vals(vals))
+
+    @api.model
+    def _normalize_vals(self, vals):
+        """The code is compared with the ticker of the instruments."""
+        if isinstance(vals.get("code"), str):
+            return {**vals, "code": vals["code"].strip().upper()}
+        return vals
+
+    @api.depends("kind", "code", "name")
     @api.depends_context("company")
     def _compute_is_loaded(self):
         loaded = self._filter_loaded()
@@ -44,7 +74,7 @@ class InvestmentMarketCatalog(models.Model):
     def _search_is_loaded(self, operator, value):
         if operator != "in":
             return NotImplemented
-        loaded = Domain("id", "in", self.search([])._filter_loaded().ids)
+        loaded = Domain("id", "in", self.with_context(active_test=False).search([])._filter_loaded().ids)
         return loaded if True in value else ~loaded
 
     @api.model
@@ -73,6 +103,89 @@ class InvestmentMarketCatalog(models.Model):
         return self.filtered(
             lambda item: (item.kind, item.code) in codes
             or item.kind == "fund" and self._get_text_key(item.name) in names)
+
+    # ------------------------------------------------------------------
+    # New rows
+    # ------------------------------------------------------------------
+    @api.model
+    def _get_known_codes(self):
+        """Archived ones included, so they are not added again."""
+        return {(item.kind, item.code) for item in self.with_context(active_test=False).search_fetch([], ["kind", "code"])}
+
+    @api.model
+    def _add_rows(self, rows, source):
+        """Create the ones the catalog does not have. The others are not changed.
+
+        :param rows: list of dicts, as ``MarketSource.fetch`` returns them
+        """
+        known = self._get_known_codes()
+        currencies = {
+            currency.name: currency.id
+            for currency in self.env["res.currency"].with_context(active_test=False).search([])}
+        vals_list = []
+        for row in rows:
+            key = (row["kind"], row["code"])
+            if key in known:
+                continue
+            known.add(key)
+            vals_list.append({
+                "kind": row["kind"], "code": row["code"], "name": row["name"],
+                "currency_id": currencies[row["currency"]], "source": source,
+                "fund_manager": row.get("fund_manager"), "fund_depositary": row.get("fund_depositary"),
+            })
+        # They can be thousands: the source and the date are in the record.
+        return self.with_context(tracking_disable=True).create(vals_list).with_env(self.env)
+
+    @api.model
+    def _load_shipped_rows(self):
+        with file_open(SHIPPED_FILE, "r", filter_ext=(".csv",)) as file:
+            rows = [{**row, "currency": row["currency_id:id"].partition(".")[2]} for row in csv.DictReader(file)]
+        return self._add_rows(rows, "module")
+
+    @api.model
+    def _get_sources(self):
+        """Lists chosen in the settings: {value of the field ``source``: adapter}.
+        Extension point, with the selections of the company."""
+        company, adapters = self.env.company, {"cafci": CafciSource, "byma": BymaSource}
+        return {
+            source: adapters[source]() for source in (company.investment_fund_source, company.investment_stock_source)
+            if source in adapters}
+
+    def action_search_new(self):
+        """Add to the catalog the instruments of the public lists it does not
+        have, and show them. Nothing else is changed."""
+        if not self.env.user.has_group("investment_portfolio.group_investment_accountant"):
+            raise AccessError(_("Only accountants can search for new instruments."))
+        sources = self._get_sources()
+        if not sources:
+            raise UserError(_("Choose where to search in Configuration > Settings."))
+        self._lock_search()
+        labels = dict(self._fields["source"]._description_selection(self.env))
+        known, added, errors, unknown = self._get_known_codes(), self.browse(), [], []
+        for key, source in sources.items():
+            try:
+                rows, left_out = source.fetch(known)
+            except SourceError as error:
+                _logger.warning("Investment catalog: %s failed (%s)", key, error.reason)
+                errors.append(self._get_source_error(labels[key], error.reason))
+                continue
+            added |= self._add_rows(rows, key)
+            unknown += left_out
+        if len(errors) == len(sources):
+            raise UserError("\n".join(errors))
+        messages = [_("%(count)s new instruments were added.", count=len(added)) if added
+                    else _("There are no new instruments.")]
+        messages += errors
+        if unknown:
+            messages.append(_(
+                "%(count)s codes could not be identified: %(codes)s. Search again or add them by hand.",
+                count=len(unknown), codes=", ".join(sorted(unknown)[:10])))
+        company = self.env.company
+        if not company.investment_fund_source:
+            messages.append(_("Mutual funds were not searched: they have no source in the settings."))
+        if not company.investment_stock_source:
+            messages.append(_("Stocks and CEDEARs were not searched: they have no source in the settings."))
+        return added._notify_search(_("New in the catalog"), messages, not errors and not unknown)
 
     def action_load(self):
         """Create the instruments of the chosen rows. The ones that already

@@ -180,18 +180,6 @@
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 
-    <record id="investment_index_import_own_rule" model="ir.rule">
-        <field name="name">investment.index.import: own records</field>
-        <field name="model_id" ref="model_investment_index_import"/>
-        <field name="domain_force">[('create_uid', '=', user.id)]</field>
-    </record>
-
-    <record id="investment_index_import_line_own_rule" model="ir.rule">
-        <field name="name">investment.index.import.line: own records</field>
-        <field name="model_id" ref="model_investment_index_import_line"/>
-        <field name="domain_force">[('create_uid', '=', user.id)]</field>
-    </record>
-
     <record id="investment_valuation_company_rule" model="ir.rule">
         <field name="name">Investment valuation: multi-company</field>
         <field name="model_id" ref="model_investment_valuation"/>

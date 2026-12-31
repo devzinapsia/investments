@@ -37,5 +37,9 @@ Then:
    account and its VAT, and add them to the accounting profile. In the ones for
    withholdings, check **Withholding of investments**: they get their own document,
    without taxes nor fiscal number, apart from the bill of the commissions.
+#. In *Configuration > Settings*, choose the public lists where the button and the daily
+   task search: the central bank for the UVA and CER indexes, CAFCI for the mutual funds
+   and, only if the company is authorized by BYMA, BYMA for the stocks and CEDEARs. If
+   empty, nothing is searched.
 #. *Configuration > Settings* tells whether the internal transfer account and
    its reconciliation model are ready. They are set up in Accounting.

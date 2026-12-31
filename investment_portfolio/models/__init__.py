@@ -1,4 +1,5 @@
 from . import investment_record_mixin
+from . import investment_source_mixin
 from . import investment_accounting_profile
 from . import res_company
 from . import investment_parameter_mixin
