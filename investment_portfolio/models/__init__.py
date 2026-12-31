@@ -24,5 +24,6 @@ from . import investment_index
 from . import investment_position_report
 from . import investment_opening_import
 from . import account_move
+from . import product_template
 from . import product_product
 from . import res_currency_rate

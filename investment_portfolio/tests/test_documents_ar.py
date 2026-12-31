@@ -1,5 +1,5 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import InvestmentCommon
@@ -62,6 +62,28 @@ class TestDocumentsArgentina(InvestmentCommon):
         domain = report.get_options({})["forced_domain"]
         moves = self.env["account.move.line"].search([*domain, ("move_id", "in", buy.move_ids.ids)]).move_id
         self.assertEqual(moves, buy.charge_move_id)
+
+    def test_withholdings_without_fiscal_document(self):
+        """The commission waits for its number; the withholding does not, and
+        it is not in the VAT book."""
+        product = self._new_service(self.asset_account.copy({"code": "TWH1"}), is_investment_withholding=True)
+        self.profile_a.charge_product_ids += product
+        self._operation("buy", 100, 1000)
+        sale = self._operation("sell", 10, 1000, days=1, charge_ids=[
+            *self._charges(50)["charge_ids"], (0, 0, {"product_id": product.id, "amount": 100})])
+        charge, withholding = sale.charge_move_id, sale.withholding_move_id
+        self.assertEqual((charge.state, withholding.state), ("draft", "posted"))
+        self.assertTrue(charge.l10n_latam_use_documents)
+        self.assertFalse(withholding.l10n_latam_use_documents or withholding.amount_tax)
+        self.assertTrue(sale.is_charge_number_pending)
+        with self.assertRaisesRegex(ValidationError, "fiscal documents"), self.env.cr.savepoint():
+            self.company_a.investment_withholding_journal_id = self.profile_a.charges_journal_id
+        if "account.ar.vat.line" in self.env:
+            self._complete(charge)
+            self.env.flush_all()
+            lines = self.env["account.ar.vat.line"].search([("move_id", "in", sale.move_ids.ids)])
+            self.assertEqual(lines.move_id, charge)
+        self._assert_books()
 
     def test_cancel_with_fiscal_charges(self):
         buy = self._operation("buy", 100, 1000, **self._charges(500))

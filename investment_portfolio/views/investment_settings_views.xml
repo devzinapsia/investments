@@ -33,6 +33,18 @@
                                  help="Review each valuation before confirming it, or confirm it when it is calculated without missing prices.">
                             <field name="valuation_mode"/>
                         </setting>
+                        <setting id="investment_charges_journal" string="Journal of the charges"
+                                 help="For the bills of commissions and fees, with fiscal documents or without them. The account at the institution and the accounting profile can have their own.">
+                            <field name="charges_journal_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="investment_withholding_journal" string="Journal of the withholdings"
+                                 help="Purchase journal without fiscal documents. If empty, the one of the assets of the accounting profile.">
+                            <field name="withholding_journal_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="investment_opening_account" string="Opening balance counterpart"
+                                 help="Account for the investments the company already had. The accounting profile can have its own.">
+                            <field name="opening_account_id" options="{'no_create': True}"/>
+                        </setting>
                         <setting id="investment_transfers" string="Internal transfers"
                                  help="Funds are moved between the bank and the broker with the standard internal transfers of Odoo.">
                             <field name="is_transfer_account_missing" invisible="1"/>

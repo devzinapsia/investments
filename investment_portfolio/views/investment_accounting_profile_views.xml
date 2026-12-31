@@ -35,13 +35,13 @@
                         <group string="General">
                             <field name="measurement_method"/>
                             <field name="payable_account_id" options="{'no_create': True}"/>
-                            <field name="opening_account_id" options="{'no_create': True}"/>
+                            <field name="opening_account_id" options="{'no_create': True}" placeholder="Of the settings"/>
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"
                                    readonly="id"/>
                         </group>
                         <group string="Journals">
                             <field name="asset_journal_id" options="{'no_create': True}"/>
-                            <field name="charges_journal_id" options="{'no_create': True}"/>
+                            <field name="charges_journal_id" options="{'no_create': True}" placeholder="Of the settings"/>
                             <field name="misc_journal_id" options="{'no_create': True}"/>
                         </group>
                     </group>

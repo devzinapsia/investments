@@ -44,7 +44,8 @@ class InvestmentAccountingProfile(models.Model):
     charges_journal_id = fields.Many2one(
         "account.journal", string="Charges purchase journal", check_company=True, tracking=True,
         ondelete="restrict", domain="[('type', '=', 'purchase')]",
-        help="Fiscal purchase journal, for the bills of commissions, fees and VAT.",
+        help="For the bills of commissions, fees and VAT, with fiscal documents or without them. The one of the account at "
+             "the institution goes first. If both are empty, the one of the settings.",
     )
     charge_product_ids = fields.Many2many(
         "product.product", string="Charge products", check_company=True, tracking=True,
@@ -64,7 +65,7 @@ class InvestmentAccountingProfile(models.Model):
     opening_account_id = fields.Many2one(
         "account.account", string="Opening balance counterpart", check_company=True, tracking=True,
         ondelete="restrict",
-        help="Counterpart of the opening balance entries of the investments.",
+        help="Counterpart of the opening balance entries of the investments. If empty, the one of the settings.",
     )
     interest_income_account_id = fields.Many2one(
         "account.account", string="Interest income account", required=True, check_company=True, tracking=True,

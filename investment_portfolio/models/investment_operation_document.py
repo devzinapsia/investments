@@ -26,6 +26,10 @@ class InvestmentOperation(models.Model):
         "account.move", string="Charges bill", readonly=True, copy=False, ondelete="restrict",
         index="btree_not_null",
     )
+    withholding_move_id = fields.Many2one(
+        "account.move", string="Withholdings document", readonly=True, copy=False, ondelete="restrict",
+        index="btree_not_null",
+    )
     result_move_id = fields.Many2one(
         "account.move", string="Result or opening entry", readonly=True, copy=False, ondelete="restrict",
         index="btree_not_null",
@@ -59,10 +63,10 @@ class InvestmentOperation(models.Model):
 
     def _get_current_moves(self):
         """The documents in force, without the reversals."""
-        return self.asset_move_id | self.charge_move_id | self.result_move_id
+        return self.asset_move_id | self.charge_move_id | self.withholding_move_id | self.result_move_id
 
     def _get_payable_moves(self):
-        return (self.asset_move_id | self.charge_move_id).filtered(
+        return (self.asset_move_id | self.charge_move_id | self.withholding_move_id).filtered(
             lambda move: move.state == "posted" and not move.currency_id.is_zero(move.amount_residual))
 
     def _get_unreconciled_payments(self):
@@ -83,11 +87,35 @@ class InvestmentOperation(models.Model):
     # Validation
     # ------------------------------------------------------------------
     def _get_billed_charges(self):
-        """Charges that get a bill with the operation."""
+        """Charges that get a bill with the operation. The withholdings have
+        their own document."""
         self.ensure_one()
         if self.operation_type not in CHARGE_TYPES or self.account_id.charges_mode != "per_operation":
             return self.charge_ids.browse()
-        return self.charge_ids.filtered(lambda charge: not self.currency_id.is_zero(charge.amount))
+        return self.charge_ids.filtered(
+            lambda charge: not self.currency_id.is_zero(charge.amount)) - self._get_withholdings()
+
+    def _get_withholdings(self):
+        """What the institution takes from the payment as a tax. It is known
+        with the operation, also if its commissions are billed apart."""
+        self.ensure_one()
+        return self.charge_ids.filtered(
+            lambda charge: charge.product_id.is_investment_withholding and not self.currency_id.is_zero(charge.amount))
+
+    def _get_charges_journal(self, profile):
+        """Each institution issues its own kind of document."""
+        # sudo: operators cannot read the journals.
+        operation = self.sudo()
+        return (operation.account_id.charges_journal_id or profile.sudo().charges_journal_id
+                or operation.company_id.investment_charges_journal_id)
+
+    def _get_withholding_journal(self, profile):
+        # sudo: as above. The one of the assets never has fiscal documents.
+        return self.sudo().company_id.investment_withholding_journal_id or profile.sudo().asset_journal_id
+
+    def _get_opening_account(self, profile):
+        # sudo: operators cannot read every account.
+        return profile.sudo().opening_account_id or self.sudo().company_id.investment_opening_account_id
 
     def _validate_operation(self, profile, is_waiting=False):
         super()._validate_operation(profile, is_waiting)
@@ -98,22 +126,42 @@ class InvestmentOperation(models.Model):
                 "The journal %(journal)s uses fiscal documents. The assets need a purchase journal without them.",
                 journal=profile.asset_journal_id.display_name,
             ))
-        if self.operation_type == "opening" and not self.opening_without_entry and not profile.opening_account_id:
+        if self.operation_type == "opening" and not self.opening_without_entry and not self._get_opening_account(profile):
             raise UserError(_(
-                "The accounting profile %(profile)s has no counterpart for the opening balances.",
+                "There is no counterpart for the opening balances. Set it in the accounting profile %(profile)s or in the settings.",
                 profile=profile.display_name,
             ))
         charges = self._get_billed_charges()
-        if charges and not profile.charges_journal_id:
+        if charges and not self._get_charges_journal(profile):
             raise UserError(_(
-                "The accounting profile %(profile)s has no journal for the charges.", profile=profile.display_name))
-        for charge in charges:
+                "There is no journal for the charges. Set it in the account at the institution, in the accounting profile "
+                "%(profile)s or in the settings.", profile=profile.display_name))
+        withholdings = self._get_withholdings()
+        if withholdings:
+            self._validate_withholdings(withholdings, profile)
+        for charge in charges | withholdings:
             if not charge.product_id or charge.product_id not in profile.charge_product_ids:
                 raise UserError(_(
                     "Choose for the charge %(charge)s one of the products of the accounting profile.",
                     charge=charge.name,
                 ))
-        self._validate_analytic(profile, charges)
+        self._validate_analytic(profile, charges | withholdings)
+
+    def _validate_withholdings(self, withholdings, profile):
+        if self.operation_type not in INCOME_TYPES:
+            raise UserError(_("The withholdings are taken from what the institution pays: a purchase has none."))
+        if withholdings.tax_ids:
+            raise UserError(_("The withholdings have no taxes."))
+        journal = self._get_withholding_journal(profile)
+        if self._uses_fiscal_documents(journal):
+            raise UserError(_(
+                "The journal %(journal)s uses fiscal documents. The withholdings need a purchase journal without them.",
+                journal=journal.display_name))
+        for product in withholdings.product_id:
+            # sudo: operators cannot read every account. Only to validate it.
+            account = product.sudo().with_company(self.company_id).product_tmpl_id.get_product_accounts()["expense"]
+            if not account:
+                raise UserError(_("The product %(product)s has no expense account.", product=product.display_name))
 
     def _validate_analytic(self, profile, charges):
         """The distribution comes from the browser, and Odoo only checks the
@@ -206,8 +254,8 @@ class InvestmentOperation(models.Model):
         }
 
     def _prepare_dividend_move_vals(self, profile):
-        """Vendor credit note, so it is reconciled with the collection. Not
-        validated by an accountant yet: it is only decided here."""
+        """Vendor credit note, so it is reconciled with the collection.
+        Decision D-09: it is only decided here."""
         return {
             **self._prepare_move_vals("dividend", "in_refund", profile.asset_journal_id),
             "invoice_line_ids": [Command.create({
@@ -225,8 +273,8 @@ class InvestmentOperation(models.Model):
     def _prepare_payment_move_vals(self, profile):
         """Vendor credit note of the income and the amortization, so it is
         reconciled with the collection. The income is a result, as in the
-        dividends, and ``_process_payment`` leaves it out of the holding. Not
-        validated by an accountant yet: both have to change together."""
+        dividends, and ``_process_payment`` leaves it out of the holding.
+        Decision D-11: both have to change together."""
         product = self.instrument_id._get_effective_parameter("product_id", self.company_id)[0]
         name = self.instrument_id.display_name
         lines = [
@@ -259,7 +307,24 @@ class InvestmentOperation(models.Model):
                 "analytic_distribution": False if in_cost else self.analytic_distribution,
             }))
         return {
-            **self._prepare_move_vals("charges", "in_invoice", profile.charges_journal_id),
+            **self._prepare_move_vals("charges", "in_invoice", self._get_charges_journal(profile)),
+            "invoice_line_ids": lines,
+        }
+
+    def _prepare_withholding_move_vals(self, profile, withholdings):
+        """Owed to the institution, so it is netted with what it pays. Not a
+        purchase: its journal has no fiscal documents."""
+        lines = []
+        for charge in withholdings:
+            account = charge.product_id.product_tmpl_id.get_product_accounts()["expense"]
+            is_result = account.internal_group in ("income", "expense")
+            lines.append(Command.create({
+                "product_id": charge.product_id.id, "name": charge.name, "account_id": account.id, "quantity": 1.0,
+                "price_unit": charge.amount, "tax_ids": [Command.clear()],
+                "analytic_distribution": self.analytic_distribution if is_result else False,
+            }))
+        return {
+            **self._prepare_move_vals("withholding", "in_invoice", self._get_withholding_journal(profile)),
             "invoice_line_ids": lines,
         }
 
@@ -320,7 +385,7 @@ class InvestmentOperation(models.Model):
                     "balance": sign * balance,
                     "tax_ids": [Command.clear()], "analytic_distribution": False,
                 })
-                for account, sign in ((self.asset_account_id, 1), (profile.opening_account_id, -1))
+                for account, sign in ((self.asset_account_id, 1), (self._get_opening_account(profile), -1))
             ],
         }
 
@@ -333,7 +398,7 @@ class InvestmentOperation(models.Model):
         operation = self.with_env(self._get_document_env())
         profile = operation.profile_id
         Move = operation.env["account.move"]
-        asset = charge = entry = Move
+        asset = charge = withholding = entry = Move
         charges = operation._get_billed_charges()
         if operation.operation_type in ("buy", "sell"):
             asset = Move.create(operation._prepare_asset_move_vals(profile))
@@ -343,12 +408,16 @@ class InvestmentOperation(models.Model):
             asset = Move.create(operation._prepare_payment_move_vals(profile))
         if charges:
             charge = Move.create(operation._prepare_charge_move_vals(profile, charges))
+        withholdings = operation._get_withholdings()
+        if withholdings:
+            withholding = Move.create(operation._prepare_withholding_move_vals(profile, withholdings))
         if operation.operation_type in ("sell", "payment"):
             vals = operation._prepare_result_move_vals(profile)
             entry = Move.create(vals) if vals else Move
         elif operation.operation_type == "opening" and not operation.opening_without_entry:
             entry = Move.create(operation._prepare_opening_move_vals(profile))
-        vals = {"asset_move_id": asset.id, "charge_move_id": charge.id, "result_move_id": entry.id}
+        vals = {"asset_move_id": asset.id, "charge_move_id": charge.id, "withholding_move_id": withholding.id,
+                "result_move_id": entry.id}
         if charge:
             # From the bill: Odoo may round the taxes per line or per document.
             sign = -1 if operation.operation_type in INCOME_TYPES else 1
@@ -357,7 +426,7 @@ class InvestmentOperation(models.Model):
         operation.write(vals)
         operation._check_documents()
         if operation.company_id.investment_posting_mode == "auto":
-            to_post = asset | entry
+            to_post = asset | withholding | entry
             # The number of a fiscal document is known when it arrives.
             if charge and not self._uses_fiscal_documents(charge.journal_id):
                 to_post |= charge
@@ -369,13 +438,17 @@ class InvestmentOperation(models.Model):
         self.ensure_one()
         asset, charge, entry = self.asset_move_id, self.charge_move_id, self.result_move_id
         currency, company_currency = self.currency_id, self.company_currency_id
-        moves = asset | charge | entry
-        ok = all(move.date == self.trade_date for move in asset | entry)
+        withholding = self.withholding_move_id
+        moves = asset | charge | withholding | entry
+        ok = all(move.date == self.trade_date for move in asset | withholding | entry)
         if asset:
             ok = ok and not asset.amount_tax and not currency.compare_amounts(asset.amount_total, self.gross_amount)
         if charge:
             billed = sum(self._get_billed_charges().mapped("amount"))
             ok = ok and not currency.compare_amounts(charge.amount_untaxed, billed)
+        if withholding:
+            withheld = sum(self._get_withholdings().mapped("amount"))
+            ok = ok and not currency.compare_amounts(withholding.amount_total, withheld)
         if moves:
             balance = sum(moves.line_ids.filtered(
                 lambda line: line.account_id == self.asset_account_id).mapped("balance"))

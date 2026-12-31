@@ -42,7 +42,8 @@ FLOW_FIELDS = {
     "dollar_gap_result", "old_dollar", "is_price_pending", "is_rate_pending",
     "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
     "lot_ids", "consumption_ids", "ledger_ids", "old_cost_method", "old_cost_scope",
-    "asset_account_id", "asset_move_id", "charge_move_id", "result_move_id", "move_ids",
+    "asset_account_id", "asset_move_id", "charge_move_id", "withholding_move_id",
+    "result_move_id", "move_ids",
 }
 FLOW_LISTS = {"lot_ids", "consumption_ids", "ledger_ids", "move_ids"}
 # Calculated and stored, and calculated again on confirmation.
@@ -771,6 +772,8 @@ class InvestmentOperation(models.Model):
             **dict.fromkeys(COMPANY_TYPES, profile.misc_journal_id.browse()),
             **dict.fromkeys(("sell", "payment"), profile.asset_journal_id | profile.misc_journal_id),
         }.get(self.operation_type, profile.misc_journal_id)
+        if self._get_withholdings():
+            journals |= self._get_withholding_journal(profile)
         self.company_id._check_investment_lock_dates(self.trade_date, journals)
 
     def _check_chronology(self, pools):
@@ -1249,6 +1252,9 @@ class InvestmentOperationCharge(models.Model):
     @api.depends("product_id")
     def _compute_tax_ids(self):
         for charge in self:
+            if charge.product_id.is_investment_withholding:
+                charge.tax_ids = False
+                continue
             company = charge.operation_id.company_id or self.env.company
             # sudo: the product can have taxes of companies the user cannot read.
             taxes = charge.product_id.sudo().supplier_taxes_id._filter_taxes_by_company(company)

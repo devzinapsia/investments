@@ -411,6 +411,14 @@ msgid ""
 msgstr "Un cambio de la regla de costo se aplica a todas las cuentas: no lleva cuenta, cantidad ni precio."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid ""
+"A journal or an account of the investment settings belongs to another "
+"company."
+msgstr "Un diario o una cuenta de los ajustes de inversiones pertenece a otra compañía."
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_ledger_origin_required
 msgid "A movement comes from an operation of an account or from a valuation."
 msgstr "Un movimiento viene de una operación de una cuenta o de una valuación."
@@ -469,6 +477,13 @@ msgstr "Un valor ya importado para la misma fecha se actualiza."
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Account"
 msgstr "Cuenta"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"Account for the investments the company already had. The accounting profile "
+"can have its own."
+msgstr "Cuenta para las inversiones que la compañía ya tenía. El perfil contable puede tener la suya."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -1139,11 +1154,17 @@ msgid "Charges document pending"
 msgstr "Comprobante de cargos pendiente"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__charges_journal_id
+msgid "Charges journal"
+msgstr "Diario de cargos"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__charges_mode
 msgid "Charges mode"
 msgstr "Modo de los cargos"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__charges_journal_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__charges_journal_id
 msgid "Charges purchase journal"
 msgstr "Diario de compras de cargos"
@@ -1439,8 +1460,10 @@ msgstr "Origen del alcance del costo"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__opening_account_id
-msgid "Counterpart of the opening balance entries of the investments."
-msgstr "Contrapartida de los asientos de carga inicial de las inversiones."
+msgid ""
+"Counterpart of the opening balance entries of the investments. If empty, the"
+" one of the settings."
+msgstr "Contrapartida de los asientos de carga inicial de las inversiones. Vacía, usa la de los ajustes."
 
 #. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_account
@@ -1747,6 +1770,7 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_template__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_currency_rate__display_name
 msgid "Display Name"
@@ -2137,11 +2161,6 @@ msgid "Fill in the optional accounts to show each result separately."
 msgstr "Complete las cuentas opcionales para exponer cada resultado por separado."
 
 #. module: investment_portfolio
-#: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__charges_journal_id
-msgid "Fiscal purchase journal, for the bills of commissions, fees and VAT."
-msgstr "Diario de compras fiscal, para las facturas de comisiones, derechos e IVA."
-
-#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar_source__operations
@@ -2188,6 +2207,30 @@ msgstr "Seguidores (contactos)"
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Icono de Font Awesome, por ejemplo, fa-tasks"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"For the bills of commissions and fees, with fiscal documents or without "
+"them. The account at the institution and the accounting profile can have "
+"their own."
+msgstr "Para las facturas de comisiones y derechos, con documentos fiscales o sin ellos. La cuenta en entidad y el perfil contable pueden tener el suyo."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__charges_journal_id
+msgid ""
+"For the bills of commissions, fees and VAT, with fiscal documents or without"
+" them. The one of the account at the institution goes first. If both are "
+"empty, the one of the settings."
+msgstr "Para las facturas de comisiones, derechos e IVA, con documentos fiscales o sin ellos. Primero se usa el de la cuenta en entidad. Si los dos están vacíos, el de los ajustes."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_account__charges_journal_id
+msgid ""
+"For what this institution issues: a journal with fiscal documents, or one "
+"without them. If empty, the one of the accounting profile or of the "
+"settings."
+msgstr "Según lo que emite esta entidad: un diario con documentos fiscales o uno sin ellos. Vacío, usa el del perfil contable o el de los ajustes."
 
 #. module: investment_portfolio
 #: model:investment.instrument.type,name:investment_portfolio.instrument_type_stock_foreign
@@ -2473,6 +2516,7 @@ msgstr "Cómo se miden las tenencias. A valor razonable, los cargos de la compra
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_template__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_currency_rate__id
 msgid "ID"
@@ -2833,6 +2877,11 @@ msgid "Investment accounting profile"
 msgstr "Perfil contable de inversiones"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_charges_journal_id
+msgid "Investment charges journal"
+msgstr "Diario de cargos de inversiones"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_cost_method
 msgid "Investment cost method"
 msgstr "Método de costo de inversiones"
@@ -2932,6 +2981,11 @@ msgstr "Consumo de lote de inversión"
 #: model:ir.model,name:investment_portfolio.model_investment_market_catalog
 msgid "Investment market catalog"
 msgstr "Catálogo de mercado de inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_opening_account_id
+msgid "Investment opening balance counterpart"
+msgstr "Contrapartida de carga inicial de inversiones"
 
 #. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_opening_import
@@ -3046,10 +3100,16 @@ msgid "Investment valuations confirmation"
 msgstr "Confirmación de valuaciones de inversiones"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_withholding_journal_id
+msgid "Investment withholdings journal"
+msgstr "Diario de retenciones de inversiones"
+
+#. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_root
 #: model:res.groups.privilege,name:investment_portfolio.res_groups_privilege_investment
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.account_move_view_bill_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.product_template_view_form
 msgid "Investments"
 msgstr "Inversiones"
 
@@ -3123,6 +3183,16 @@ msgstr "Apunte contable"
 #: code:addons/investment_portfolio/models/investment_account.py:0
 msgid "Journal added"
 msgstr "Diario agregado"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Journal of the charges"
+msgstr "Diario de los cargos"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Journal of the withholdings"
+msgstr "Diario de las retenciones"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -3750,6 +3820,16 @@ msgid "Number of the contract note. It cannot be repeated in the account."
 msgstr "Número de boleto. No se puede repetir en la cuenta."
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_form
+msgid "Of the profile or the settings"
+msgstr "El del perfil o el de los ajustes"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
+msgid "Of the settings"
+msgstr "Según los ajustes"
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar__official
@@ -3957,6 +4037,8 @@ msgstr "Carga inicial"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__opening_account_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__opening_account_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Opening balance counterpart"
 msgstr "Contrapartida de carga inicial"
 
@@ -4315,6 +4397,7 @@ msgid "Problem"
 msgstr "Problema"
 
 #. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_product_template
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__product_id
 msgid "Product"
 msgstr "Producto"
@@ -4342,6 +4425,13 @@ msgid ""
 "Purchase journal without fiscal documents, for the bills and credit notes of"
 " the assets."
 msgstr "Diario de compras sin documentos fiscales, para las facturas y notas de crédito de los activos."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"Purchase journal without fiscal documents. If empty, the one of the assets "
+"of the accounting profile."
+msgstr "Diario de compras sin documentos fiscales. Vacío, usa el de los activos del perfil contable."
 
 #. module: investment_portfolio
 #: model:ir.actions.act_window,name:investment_portfolio.action_investment_operation_buy
@@ -4804,6 +4894,14 @@ msgid "Subscriptions and redemptions"
 msgstr "Suscripciones y rescates"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_product_product__is_investment_withholding
+#: model:ir.model.fields,help:investment_portfolio.field_product_template__is_investment_withholding
+msgid ""
+"Tax that the institution takes from what it pays, e.g. from a dividend. It "
+"has its own document, apart from the bill of the commissions."
+msgstr "Impuesto que la entidad descuenta de lo que paga, por ejemplo de un dividendo. Tiene su propio documento, separado de la factura de comisiones."
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__tax_ids
 msgid "Taxes"
 msgstr "Impuestos"
@@ -4842,20 +4940,6 @@ msgstr "La cuenta %(account)s solo acepta una moneda extranjera. Los resultados 
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The account and the instrument must not be archived."
 msgstr "La cuenta y el instrumento no deben estar archivados."
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation_document.py:0
-msgid ""
-"The accounting profile %(profile)s has no counterpart for the opening "
-"balances."
-msgstr "El perfil contable %(profile)s no tiene contrapartida para las cargas iniciales."
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation_document.py:0
-msgid "The accounting profile %(profile)s has no journal for the charges."
-msgstr "El perfil contable %(profile)s no tiene diario para los cargos."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -5137,12 +5221,28 @@ msgstr "El diario %(journal)s no es un diario bancario."
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_account.py:0
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid "The journal %(journal)s is not a purchase journal."
+msgstr "El diario %(journal)s no es un diario de compras."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_accounting_profile.py:0
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid ""
 "The journal %(journal)s uses fiscal documents. The assets need a purchase "
 "journal without them."
 msgstr "El diario %(journal)s usa documentos fiscales. Los activos necesitan un diario de compras sin ellos."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid ""
+"The journal %(journal)s uses fiscal documents. The withholdings need a "
+"purchase journal without them."
+msgstr "El diario %(journal)s usa documentos fiscales. Las retenciones necesitan un diario de compras sin ellos."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -5299,6 +5399,12 @@ msgstr "El producto %(product)s pertenece a otra compañía."
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "The product %(product)s has no expense account."
+msgstr "El producto %(product)s no tiene cuenta de gastos."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/product_product.py:0
 msgid "The product %(product)s must be a service."
 msgstr "El producto %(product)s debe ser un servicio."
@@ -5448,6 +5554,20 @@ msgid ""
 msgstr "Los valores del cierre están completos. Revise la operación y confírmela."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"The withholdings are taken from what the institution pays: a purchase has "
+"none."
+msgstr "Las retenciones se descuentan de lo que paga la entidad: una compra no las tiene."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "The withholdings have no taxes."
+msgstr "Las retenciones no llevan impuestos."
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid "There are documents in draft, for accounting to review."
 msgstr "Hay documentos en borrador, para que Contabilidad los revise."
@@ -5584,6 +5704,14 @@ msgstr "No hay un perfil contable. Elija uno aquí o en los ajustes."
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"There is no counterpart for the opening balances. Set it in the accounting "
+"profile %(profile)s or in the settings."
+msgstr "No hay contrapartida para las cargas iniciales. Elíjala en el perfil contable %(profile)s o en los ajustes."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "There is no exchange rate for %(currency)s on that date. Enter it."
 msgstr "No hay tipo de cambio de %(currency)s a esa fecha. Cárguelo."
@@ -5593,6 +5721,14 @@ msgstr "No hay tipo de cambio de %(currency)s a esa fecha. Cárguelo."
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "There is no holding of %(name)s."
 msgstr "No hay tenencia de %(name)s."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"There is no journal for the charges. Set it in the account at the "
+"institution, in the accounting profile %(profile)s or in the settings."
+msgstr "No hay diario para los cargos. Elíjalo en la cuenta en entidad, en el perfil contable %(profile)s o en los ajustes."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -5974,6 +6110,32 @@ msgid ""
 "With each operation, the bill of the charges is created with the purchase or"
 " the sale. Billed apart, it is registered when the institution sends it."
 msgstr "Con cada operación, la factura de los cargos se crea junto con la compra o la venta. Facturados aparte, se carga cuando la entidad la envía."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_product__is_investment_withholding
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_template__is_investment_withholding
+msgid "Withholding of investments"
+msgstr "Retención de inversiones"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__account_move__investment_role__withholding
+msgid "Withholdings"
+msgstr "Retenciones"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__withholding_move_id
+msgid "Withholdings document"
+msgstr "Documento de retenciones"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__withholding_journal_id
+msgid "Withholdings journal"
+msgstr "Diario de retenciones"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.product_template_view_search
+msgid "Withholdings of investments"
+msgstr "Retenciones de inversiones"
 
 #. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_price

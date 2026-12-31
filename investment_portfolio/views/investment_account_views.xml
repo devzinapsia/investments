@@ -39,6 +39,7 @@
                         </group>
                         <group>
                             <field name="charges_mode"/>
+                            <field name="charges_journal_id" options="{'no_create': True}" placeholder="Of the profile or the settings"/>
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"
                                    readonly="id"/>
                         </group>

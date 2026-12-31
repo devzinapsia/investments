@@ -1,6 +1,6 @@
 {
     "name": "Inversiones financieras",
-    "version": "19.0.1.20.0",
+    "version": "19.0.1.21.0",
     "category": "Accounting/Accounting",
     "summary": "Acciones, CEDEARs y fondos comunes en bancos y ALyCs: operaciones, costo, posición a valor de mercado y valuación",
     "author": "Zinapsia",
@@ -29,6 +29,7 @@
         "views/investment_opening_import_views.xml",
         "views/investment_valuation_views.xml",
         "views/account_move_views.xml",
+        "views/product_template_views.xml",
         "views/investment_menus.xml",
     ],
     "assets": {

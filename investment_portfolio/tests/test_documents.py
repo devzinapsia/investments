@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import fields
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import Form, tagged
 
@@ -129,6 +129,79 @@ class TestDocuments(InvestmentCommon):
                             self.assertEqual(len(reversals), len(documents))
                             self.assertEqual(set(operation.move_ids.mapped("state")), {"posted"})
                             self.assertEqual(set(reversals.mapped("date")), {operation.trade_date})
+
+    def _purchase_journal(self, code):
+        journal = self.env["account.journal"].create({
+            "name": "Charges %s" % code, "type": "purchase", "code": code, "company_id": self.company_a.id})
+        if "l10n_latam_use_documents" in journal._fields:
+            journal.l10n_latam_use_documents = False
+        return journal
+
+    def test_charges_journal(self):
+        """The one of the account, of the profile and of the settings, in that order."""
+        by_account, by_settings = self._purchase_journal("TCHA"), self._purchase_journal("TCHS")
+        self.company_a.investment_charges_journal_id = by_settings
+        profile_journal = self.profile_a.charges_journal_id
+        self.assertEqual(self._operation("buy", 1, 10, **self._charges(5)).charge_move_id.journal_id, profile_journal)
+        self.broker_account.charges_journal_id = by_account
+        buy = self._operation("buy", 1, 10, **self._charges(5))
+        self.assertRecordValues(buy.charge_move_id, [{"journal_id": by_account.id, "state": "posted"}])
+        self.broker_account.charges_journal_id = self.profile_a.charges_journal_id = False
+        self.assertEqual(self._operation("buy", 1, 10, **self._charges(5)).charge_move_id.journal_id, by_settings)
+        self.company_a.investment_charges_journal_id = False
+        with self.assertRaisesRegex(UserError, "no journal for the charges"):
+            self._operation("buy", 1, 10, **self._charges(5))
+
+    def _withholding(self, account, amount):
+        product = self._new_service(account, is_investment_withholding=True)
+        self.profile_a.charge_product_ids += product
+        return Command.create({"product_id": product.id, "amount": amount})
+
+    def test_collect_net_of_withholdings(self):
+        self._operation("buy", 100, 1000)
+        dividend = self._operation(
+            "dividend", 100, 10, days=1, charge_ids=[self._withholding(self.asset_account.copy({"code": "TWH1"}), 100)])
+        moves = dividend.asset_move_id | dividend.withholding_move_id
+        self._pay(moves, 900)
+        self.assertEqual(dividend.state, "settled")
+        self.assertEqual(moves.mapped("amount_residual"), [0, 0])
+        with self.assertRaisesRegex(UserError, "is reconciled"):
+            dividend.action_cancel()
+        moves.line_ids.remove_move_reconcile()
+        dividend.action_cancel()
+        self._assert_books()
+
+    def test_opening_account_of_the_settings(self):
+        own, default = self.profile_a.opening_account_id, self.asset_account.copy({"code": "TOPN1"})
+        self.company_a.investment_opening_account_id = default
+        self.assertIn(own, self._operation("opening", 1, 10).result_move_id.line_ids.account_id)
+        self.profile_a.opening_account_id = False
+        opening = self._operation("opening", 1, 10)
+        self.assertEqual(opening.result_move_id.line_ids.account_id, self.asset_account | default)
+        self._assert_books()
+
+    def test_document_settings(self):
+        admin = self.users["admin"]
+        journal, account = self._purchase_journal("TCHS"), self.asset_account.copy({"code": "TOPN2"})
+        self.env["investment.settings"].with_user(admin).create({
+            "charges_journal_id": journal.id, "withholding_journal_id": journal.id, "opening_account_id": account.id,
+        }).execute()
+        self.assertRecordValues(self.company_a, [{
+            "investment_charges_journal_id": journal.id, "investment_withholding_journal_id": journal.id,
+            "investment_opening_account_id": account.id}])
+        wrong = self.profile_a.misc_journal_id
+        for record, name, value in (
+            (self.company_a, "investment_charges_journal_id", wrong),
+            (self.company_a, "investment_withholding_journal_id", wrong),
+            (self.company_a, "investment_charges_journal_id", self.profile_b.charges_journal_id),
+            (self.company_a, "investment_opening_account_id", self.asset_accounts[self.company_b]),
+            (self.broker_account, "charges_journal_id", wrong),
+            (self.broker_account, "charges_journal_id", self.profile_b.charges_journal_id),
+        ):
+            with self.assertRaises(UserError), self.env.cr.savepoint():
+                record[name] = value
+        with self.assertRaises(AccessError):
+            self.broker_account.with_user(self.users["operator"]).charges_journal_id = journal
 
     def test_e1_14_reconcile_the_payment(self):
         buy = self._operation("buy", 100, 1000, **self._charges(500))
@@ -535,6 +608,22 @@ class TestDocuments(InvestmentCommon):
         buy = self._operation("buy", 1, 10, analytic_distribution={str(self.analytic_1.id): 100})
         with self.assertRaises(UserError):
             buy.analytic_distribution = False
+
+    def test_mandatory_plan_of_a_withholding(self):
+        """Lost as an expense: it needs the plan of its product, as a commission."""
+        category = self.env["product.category"].create({"name": "Withholdings"})
+        withheld = self._withholding(self.company_data["default_account_expense"], 5)
+        self.env["product.product"].browse(withheld[2]["product_id"]).categ_id = category
+        self.env["account.analytic.applicability"].create({
+            "business_domain": "bill", "analytic_plan_id": self.plan.id, "applicability": "mandatory",
+            "company_id": self.company_a.id, "product_categ_id": category.id})
+        self._operation("buy", 10, 100)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            self._operation("sell", 1, 110, charge_ids=[withheld])
+        full = {"analytic_distribution": {str(self.analytic_1.id): 100}}
+        sale = self._operation("sell", 1, 110, charge_ids=[withheld], **full)
+        expense = sale.withholding_move_id.line_ids.filtered("product_id")
+        self.assertEqual(expense.analytic_distribution, full["analytic_distribution"])
 
     def test_mandatory_plan(self):
         self.env["account.analytic.applicability"].create([

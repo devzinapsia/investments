@@ -618,8 +618,8 @@ class InvestmentValuationLine(models.Model):
         self.env["investment.lot.adjustment"].create(vals_list)
 
     def _prepare_entry_lines(self, profile):
-        """Lines of the entry. Not validated by an accountant yet: the
-        accounts and the split are only decided here."""
+        """Lines of the entry. Decision D-08: the accounts and the split
+        are only decided here."""
         self.ensure_one()
         currency = self.company_currency_id
         name = _("Valuation of %(instrument)s", instrument=self.instrument_id.display_name)

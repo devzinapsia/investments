@@ -39,6 +39,16 @@ class ResCompany(models.Model):
     investment_ccl_listing_id = fields.Many2one(
         "investment.instrument.listing", string="Reference CCL listing", ondelete="restrict", tracking=True)
 
+    # Used when the account at the institution and the profile have none.
+    investment_charges_journal_id = fields.Many2one(
+        "account.journal", string="Investment charges journal", ondelete="restrict", tracking=True,
+        domain="[('type', '=', 'purchase')]")
+    investment_withholding_journal_id = fields.Many2one(
+        "account.journal", string="Investment withholdings journal", ondelete="restrict", tracking=True,
+        domain="[('type', '=', 'purchase')]")
+    investment_opening_account_id = fields.Many2one(
+        "account.account", string="Investment opening balance counterpart", ondelete="restrict", tracking=True)
+
     _investment_price_max_age_positive = models.Constraint(
         "CHECK (investment_price_max_age > 0)", "The maximum age of the prices must be at least one day.")
 
@@ -70,6 +80,23 @@ class ResCompany(models.Model):
             profile = company.investment_profile_id.sudo()
             if profile and profile.company_id != company:
                 raise ValidationError(_("The default investment profile belongs to another company."))
+
+    @api.constrains("investment_charges_journal_id", "investment_withholding_journal_id", "investment_opening_account_id")
+    def _check_investment_document_defaults(self):
+        # sudo: they may belong to a company the user cannot read.
+        for company in self.sudo():
+            charges, withholding = company.investment_charges_journal_id, company.investment_withholding_journal_id
+            account = company.investment_opening_account_id
+            if (any(journal.company_id not in company.parent_ids for journal in charges | withholding)
+                    or account and not account.company_ids & company.parent_ids):
+                raise ValidationError(_("A journal or an account of the investment settings belongs to another company."))
+            for journal in charges | withholding:
+                if journal.type != "purchase":
+                    raise ValidationError(_("The journal %(journal)s is not a purchase journal.", journal=journal.display_name))
+            if self.env["investment.operation"]._uses_fiscal_documents(withholding):
+                raise ValidationError(_(
+                    "The journal %(journal)s uses fiscal documents. The withholdings need a purchase journal without them.",
+                    journal=withholding.display_name))
 
     def _check_investment_lock_dates(self, date, journals):
         self.ensure_one()

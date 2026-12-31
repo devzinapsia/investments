@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:41+0000\n"
-"PO-Revision-Date: 2026-12-31 12:41+0000\n"
+"POT-Creation-Date: 2026-12-31 13:08+0000\n"
+"PO-Revision-Date: 2026-12-31 13:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -410,6 +410,14 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid ""
+"A journal or an account of the investment settings belongs to another "
+"company."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_ledger_origin_required
 msgid "A movement comes from an operation of an account or from a valuation."
 msgstr ""
@@ -467,6 +475,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
 msgid "Account"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"Account for the investments the company already had. The accounting profile "
+"can have its own."
 msgstr ""
 
 #. module: investment_portfolio
@@ -1138,11 +1153,17 @@ msgid "Charges document pending"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__charges_journal_id
+msgid "Charges journal"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__charges_mode
 msgid "Charges mode"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__charges_journal_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__charges_journal_id
 msgid "Charges purchase journal"
 msgstr ""
@@ -1438,7 +1459,9 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__opening_account_id
-msgid "Counterpart of the opening balance entries of the investments."
+msgid ""
+"Counterpart of the opening balance entries of the investments. If empty, the"
+" one of the settings."
 msgstr ""
 
 #. module: investment_portfolio
@@ -1746,6 +1769,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__display_name
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_template__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__display_name
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_currency_rate__display_name
 msgid "Display Name"
@@ -2136,11 +2160,6 @@ msgid "Fill in the optional accounts to show each result separately."
 msgstr ""
 
 #. module: investment_portfolio
-#: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__charges_journal_id
-msgid "Fiscal purchase journal, for the bills of commissions, fees and VAT."
-msgstr ""
-
-#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_method_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__cost_scope_source__operations
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar_source__operations
@@ -2186,6 +2205,30 @@ msgstr ""
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__activity_type_icon
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"For the bills of commissions and fees, with fiscal documents or without "
+"them. The account at the institution and the accounting profile can have "
+"their own."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__charges_journal_id
+msgid ""
+"For the bills of commissions, fees and VAT, with fiscal documents or without"
+" them. The one of the account at the institution goes first. If both are "
+"empty, the one of the settings."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_account__charges_journal_id
+msgid ""
+"For what this institution issues: a journal with fiscal documents, or one "
+"without them. If empty, the one of the accounting profile or of the "
+"settings."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2472,6 +2515,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_product_product__id
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_template__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__id
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_currency_rate__id
 msgid "ID"
@@ -2832,6 +2876,11 @@ msgid "Investment accounting profile"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_charges_journal_id
+msgid "Investment charges journal"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_cost_method
 msgid "Investment cost method"
 msgstr ""
@@ -2930,6 +2979,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model,name:investment_portfolio.model_investment_market_catalog
 msgid "Investment market catalog"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_opening_account_id
+msgid "Investment opening balance counterpart"
 msgstr ""
 
 #. module: investment_portfolio
@@ -3045,10 +3099,16 @@ msgid "Investment valuations confirmation"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_withholding_journal_id
+msgid "Investment withholdings journal"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_root
 #: model:res.groups.privilege,name:investment_portfolio.res_groups_privilege_investment
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.account_move_view_bill_search
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.product_template_view_form
 msgid "Investments"
 msgstr ""
 
@@ -3121,6 +3181,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_account.py:0
 msgid "Journal added"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Journal of the charges"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid "Journal of the withholdings"
 msgstr ""
 
 #. module: investment_portfolio
@@ -3749,6 +3819,16 @@ msgid "Number of the contract note. It cannot be repeated in the account."
 msgstr ""
 
 #. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_account_view_form
+msgid "Of the profile or the settings"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
+msgid "Of the settings"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar__official
@@ -3956,6 +4036,8 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__opening_account_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__opening_account_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Opening balance counterpart"
 msgstr ""
 
@@ -4314,6 +4396,7 @@ msgid "Problem"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model,name:investment_portfolio.model_product_template
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__product_id
 msgid "Product"
 msgstr ""
@@ -4340,6 +4423,13 @@ msgstr ""
 msgid ""
 "Purchase journal without fiscal documents, for the bills and credit notes of"
 " the assets."
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
+msgid ""
+"Purchase journal without fiscal documents. If empty, the one of the assets "
+"of the accounting profile."
 msgstr ""
 
 #. module: investment_portfolio
@@ -4799,6 +4889,14 @@ msgid "Subscriptions and redemptions"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_product_product__is_investment_withholding
+#: model:ir.model.fields,help:investment_portfolio.field_product_template__is_investment_withholding
+msgid ""
+"Tax that the institution takes from what it pays, e.g. from a dividend. It "
+"has its own document, apart from the bill of the commissions."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__tax_ids
 msgid "Taxes"
 msgstr ""
@@ -4836,20 +4934,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The account and the instrument must not be archived."
-msgstr ""
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation_document.py:0
-msgid ""
-"The accounting profile %(profile)s has no counterpart for the opening "
-"balances."
-msgstr ""
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation_document.py:0
-msgid "The accounting profile %(profile)s has no journal for the charges."
 msgstr ""
 
 #. module: investment_portfolio
@@ -5132,11 +5216,27 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_account.py:0
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid "The journal %(journal)s is not a purchase journal."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_accounting_profile.py:0
 #: code:addons/investment_portfolio/models/investment_operation_document.py:0
 msgid ""
 "The journal %(journal)s uses fiscal documents. The assets need a purchase "
 "journal without them."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+#: code:addons/investment_portfolio/models/res_company.py:0
+msgid ""
+"The journal %(journal)s uses fiscal documents. The withholdings need a "
+"purchase journal without them."
 msgstr ""
 
 #. module: investment_portfolio
@@ -5294,6 +5394,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "The product %(product)s has no expense account."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/product_product.py:0
 msgid "The product %(product)s must be a service."
 msgstr ""
@@ -5443,6 +5549,20 @@ msgid ""
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"The withholdings are taken from what the institution pays: a purchase has "
+"none."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "The withholdings have no taxes."
+msgstr ""
+
+#. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
 msgid "There are documents in draft, for accounting to review."
 msgstr ""
@@ -5579,6 +5699,14 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"There is no counterpart for the opening balances. Set it in the accounting "
+"profile %(profile)s or in the settings."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "There is no exchange rate for %(currency)s on that date. Enter it."
 msgstr ""
@@ -5587,6 +5715,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "There is no holding of %(name)s."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid ""
+"There is no journal for the charges. Set it in the account at the "
+"institution, in the accounting profile %(profile)s or in the settings."
 msgstr ""
 
 #. module: investment_portfolio
@@ -5968,6 +6104,32 @@ msgstr ""
 msgid ""
 "With each operation, the bill of the charges is created with the purchase or"
 " the sale. Billed apart, it is registered when the institution sends it."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_product__is_investment_withholding
+#: model:ir.model.fields,field_description:investment_portfolio.field_product_template__is_investment_withholding
+msgid "Withholding of investments"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__account_move__investment_role__withholding
+msgid "Withholdings"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__withholding_move_id
+msgid "Withholdings document"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__withholding_journal_id
+msgid "Withholdings journal"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.product_template_view_search
+msgid "Withholdings of investments"
 msgstr ""
 
 #. module: investment_portfolio

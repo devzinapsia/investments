@@ -31,11 +31,25 @@ class InvestmentAccount(models.Model):
         help="With each operation, the bill of the charges is created with the purchase or the sale. "
              "Billed apart, it is registered when the institution sends it.",
     )
+    charges_journal_id = fields.Many2one(
+        "account.journal", string="Charges purchase journal", check_company=True, ondelete="restrict", tracking=True,
+        domain="[('type', '=', 'purchase')]",
+        help="For what this institution issues: a journal with fiscal documents, or one without them. If empty, the one of "
+             "the accounting profile or of the settings.",
+    )
 
     _number_uniq = models.UniqueIndex(
         "(company_id, partner_id, number) WHERE number IS NOT NULL",
         "There is already an account with this number at the institution.",
     )
+
+    @api.constrains("charges_journal_id")
+    def _check_charges_journal(self):
+        for account in self:
+            # sudo: whoever edits the account may not read its journal.
+            journal = account.charges_journal_id.sudo()
+            if journal and journal.type != "purchase":
+                raise ValidationError(_("The journal %(journal)s is not a purchase journal.", journal=journal.display_name))
 
     @api.depends("partner_id", "number")
     def _compute_name(self):

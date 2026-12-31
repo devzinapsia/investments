@@ -273,6 +273,7 @@
                                     <field name="asset_account_id" invisible="not asset_account_id"/>
                                     <field name="asset_move_id" invisible="not asset_move_id"/>
                                     <field name="charge_move_id" invisible="not charge_move_id"/>
+                                    <field name="withholding_move_id" invisible="not withholding_move_id"/>
                                     <field name="result_move_id" invisible="not result_move_id"/>
                                 </group>
                             </group>

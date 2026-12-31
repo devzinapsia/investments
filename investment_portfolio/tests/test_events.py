@@ -199,6 +199,65 @@ class TestEvents(InvestmentCommon):
         self.assertRecordValues(in_dollars.asset_move_id, [{"amount_total": 50, "amount_total_signed": 50000}])
         self._assert_books()
 
+    def _withholding(self, account_type="asset_current"):
+        account = self.env["account.account"].create({
+            "name": "Withholdings", "code": "TWHL1", "account_type": account_type})
+        # The product keeps its default purchase tax: a withholding never uses it.
+        product = self._new_service(
+            account, is_investment_withholding=True, company_id=self.company_a.id,
+            supplier_taxes_id=[Command.set(self.charge_product.supplier_taxes_id.ids)])
+        self.assertTrue(product.supplier_taxes_id)
+        self.profile_a.charge_product_ids += product
+        return account, Command.create({"product_id": product.id, "amount": 100})
+
+    def test_withholdings_have_their_own_document(self):
+        account, withheld = self._withholding()
+        self._operation("buy", 100, 1000)
+        commission = self._charges(10)["charge_ids"]
+        dividend = self._dividend(100, 10, days=1, charge_ids=[*commission, withheld])
+        self.assertRecordValues(dividend, [{"gross_amount": 1000, "charges_amount": 110, "tax_amount": 2.1, "total_amount": 887.9}])
+        move = dividend.withholding_move_id
+        self.assertRecordValues(move, [{
+            "move_type": "in_invoice", "state": "posted", "amount_total": 100, "amount_tax": 0, "date": dividend.trade_date,
+            "investment_role": "withholding", "journal_id": self.profile_a.asset_journal_id.id}])
+        self.assertEqual({line.account_id: line.balance for line in move.line_ids}, {account: 100, self.payable_account: -100})
+        self.assertEqual(dividend.charge_move_id.amount_total, 12.1)
+        self.assertEqual(dividend._get_payable_moves(), dividend.asset_move_id | dividend.charge_move_id | move)
+        with self.assertRaisesRegex(UserError, "belongs to an investment operation"), self.env.cr.savepoint():
+            move.with_user(self.users["accountant"]).with_context(
+                allowed_company_ids=self.company_a.ids).button_cancel()
+        dividend.action_cancel()
+        self.assertEqual((move.amount_residual, len(move.reversal_move_ids)), (0, 1))
+        self.assertEqual(sum(self.env["account.move.line"].search([("account_id", "=", account.id)]).mapped("balance")), 0)
+        self._assert_books()
+
+    def test_withholding_journal(self):
+        withheld = self._withholding()[1]
+        self._operation("buy", 100, 1000)
+        journal = self.profile_a.misc_journal_id.create({"name": "Withholdings", "type": "purchase", "code": "TWHJ"})
+        if "l10n_latam_use_documents" in journal._fields:
+            journal.l10n_latam_use_documents = False
+        self.company_a.investment_withholding_journal_id = journal
+        # Also when the institution bills its commissions apart.
+        self.broker_account.charges_mode = "external"
+        dividend = self._dividend(100, 10, days=1, charge_ids=[*self._charges(10)["charge_ids"], withheld])
+        self.assertEqual(dividend.withholding_move_id.journal_id, journal)
+        self.assertFalse(dividend.charge_move_id)
+        self.company_a.investment_posting_mode = "draft"
+        draft = self._dividend(100, 10, days=2, charge_ids=[withheld])
+        self.assertEqual(draft.withholding_move_id.state, "draft")
+
+    def test_withholdings_are_not_accepted_everywhere(self):
+        withheld = self._withholding()[1]
+        with self.assertRaisesRegex(UserError, "a purchase has none"), self.env.cr.savepoint():
+            self._operation("buy", 100, 1000, charge_ids=[withheld])
+        self._operation("buy", 100, 1000)
+        dividend = self._dividend(100, 10, days=1, charge_ids=[withheld], confirm=False)
+        self.assertFalse(dividend.charge_ids.tax_ids)
+        dividend.charge_ids.tax_ids = self.charge_product.supplier_taxes_id
+        with self.assertRaisesRegex(UserError, "have no taxes"):
+            dividend.action_confirm()
+
     def test_dividend_controls_the_record_date(self):
         self._operation("buy", 100, 1000)
         self._operation("sell", 40, 1000, days=2)

@@ -257,6 +257,7 @@ class TestSecurityAttacks(InvestmentCommon):
             "profile_id": self.profile_a.id, "confirmed_by_id": 1, "company_id": self.company_b.id,
             "tax_amount": 1, "total_amount": 1, "asset_account_id": self.asset_account.id,
             "asset_move_id": done.asset_move_id.id, "charge_move_id": done.asset_move_id.id,
+            "withholding_move_id": done.asset_move_id.id,
             "result_move_id": done.asset_move_id.id, "move_ids": [(5, 0, 0)],
             "is_price_pending": True, "is_rate_pending": True,
             "lot_ids": [(5, 0, 0)], "consumption_ids": [(5, 0, 0)], "ledger_ids": [(5, 0, 0)],
@@ -302,11 +303,15 @@ class TestSecurityAttacks(InvestmentCommon):
             ("company_ids", "=", self.company_a.id), ("account_type", "=", "asset_current"),
             ("id", "!=", self.asset_account.id),
         ], limit=1)
+        withholding = self._new_service(other.copy({"code": "TWH1"}), is_investment_withholding=True)
+        self.profile_a.charge_product_ids += withholding
         for mode in ("auto", "draft"):
             self.company_a.investment_posting_mode = mode
             self._operation("buy", 10, 10, **self._charges(5))
-            sale = self._operation("sell", 5, 12, **self._charges(5))
-            for move in (sale.asset_move_id, sale.charge_move_id, sale.result_move_id):
+            sale = self._operation("sell", 5, 12, charge_ids=[
+                *self._charges(5)["charge_ids"], (0, 0, {"product_id": withholding.id, "amount": 1})])
+            self.assertTrue(sale.withholding_move_id)
+            for move in (sale.asset_move_id, sale.charge_move_id, sale.withholding_move_id, sale.result_move_id):
                 as_admin = self._as(move, "admin")
                 line = as_admin.line_ids[0]
                 product_line = as_admin.line_ids.filtered(lambda line: line.balance)[0]

@@ -14,6 +14,9 @@ COMPANY_FIELDS = {
     "local_listing_id": "investment_local_listing_id",
     "mep_listing_id": "investment_mep_listing_id",
     "ccl_listing_id": "investment_ccl_listing_id",
+    "charges_journal_id": "investment_charges_journal_id",
+    "withholding_journal_id": "investment_withholding_journal_id",
+    "opening_account_id": "investment_opening_account_id",
 }
 
 
@@ -46,6 +49,15 @@ class InvestmentSettings(models.TransientModel):
         "investment.instrument.listing", string="Listing in company currency", ondelete="cascade")
     mep_listing_id = fields.Many2one("investment.instrument.listing", string="MEP listing", ondelete="cascade")
     ccl_listing_id = fields.Many2one("investment.instrument.listing", string="CCL listing", ondelete="cascade")
+
+    charges_journal_id = fields.Many2one(
+        "account.journal", string="Charges journal", check_company=True, ondelete="cascade",
+        domain="[('type', '=', 'purchase')]")
+    withholding_journal_id = fields.Many2one(
+        "account.journal", string="Withholdings journal", check_company=True, ondelete="cascade",
+        domain="[('type', '=', 'purchase')]")
+    opening_account_id = fields.Many2one(
+        "account.account", string="Opening balance counterpart", check_company=True, ondelete="cascade")
 
     is_transfer_account_missing = fields.Boolean(
         string="Transfer account missing", compute="_compute_transfer_setup")
