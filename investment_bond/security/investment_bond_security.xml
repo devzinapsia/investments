@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_bond_payment_company_rule" model="ir.rule">
+        <field name="name">Investment bond payment: multi-company</field>
+        <field name="model_id" ref="model_investment_bond_payment"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="investment_bond_schedule_own_rule" model="ir.rule">
+        <field name="name">Investment bond schedule generator: own records</field>
+        <field name="model_id" ref="model_investment_bond_schedule"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="investment_bond_schedule_line_own_rule" model="ir.rule">
+        <field name="name">Investment bond schedule generator line: own records</field>
+        <field name="model_id" ref="model_investment_bond_schedule_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="investment_bond_import_own_rule" model="ir.rule">
+        <field name="name">Investment bond schedule import: own records</field>
+        <field name="model_id" ref="model_investment_bond_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+    <record id="investment_bond_import_line_own_rule" model="ir.rule">
+        <field name="name">Investment bond schedule import line: own records</field>
+        <field name="model_id" ref="model_investment_bond_import_line"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="instrument_type_sovereign" model="investment.instrument.type">
+        <field name="name">Sovereign bond</field>
+        <field name="code">BOND_SOV</field>
+        <field name="sequence">50</field>
+        <field name="behavior">bond</field>
+        <field name="price_base">100</field>
+        <field name="allows_dollar" eval="True"/>
+    </record>
+    <record id="instrument_type_provincial" model="investment.instrument.type">
+        <field name="name">Provincial bond</field>
+        <field name="code">BOND_PROV</field>
+        <field name="sequence">51</field>
+        <field name="behavior">bond</field>
+        <field name="price_base">100</field>
+        <field name="allows_dollar" eval="True"/>
+    </record>
+    <record id="instrument_type_corporate" model="investment.instrument.type">
+        <field name="name">Corporate bond</field>
+        <field name="code">ON</field>
+        <field name="sequence">52</field>
+        <field name="behavior">bond</field>
+        <field name="price_base">100</field>
+        <field name="allows_dollar" eval="True"/>
+    </record>
+    <record id="instrument_type_bill" model="investment.instrument.type">
+        <field name="name">Treasury bill</field>
+        <field name="code">LETRA</field>
+        <field name="sequence">53</field>
+        <field name="behavior">bond</field>
+        <field name="price_base">100</field>
+        <field name="allows_dollar" eval="True"/>
+    </record>
+</odoo>

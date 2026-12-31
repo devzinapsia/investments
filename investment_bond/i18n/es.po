@@ -1,0 +1,914 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* investment_bond
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 12:02+0000\n"
+"PO-Revision-Date: 2026-12-27 12:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+"Language: es\n"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__parity
+msgid "% parity"
+msgstr "% de paridad"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "%(date)s: income %(income)s, amortization %(amortization)s"
+msgstr "%(date)s: renta %(income)s, amortización %(amortization)s"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__accrued_interest
+msgid "Accrued interest"
+msgstr "Interés corrido"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_instrument__day_base__act_360
+msgid "Actual/360"
+msgstr "Real/360"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_instrument__day_base__act_365
+msgid "Actual/365"
+msgstr "Real/365"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__amortization_type__maturity
+msgid "All at maturity"
+msgstr "Toda al vencimiento"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__amortization_amount
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__amortization_amount
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__amortization_type
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__amortization_amount
+msgid "Amortization"
+msgstr "Amortización"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid ""
+"Amounts for each 100 original nominals. Correct the rows as needed: nothing changes in the bond\n"
+"                        until you save."
+msgstr ""
+"Importes cada 100 nominales originales. Corrija las filas que haga falta: nada cambia en el bono\n"
+"                        hasta que guarde."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid ""
+"An instrument with operations cannot become a bond, nor stop being one."
+msgstr "Un instrumento con operaciones no puede pasar a ser un bono ni dejar de serlo."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__nominal_rate
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__nominal_rate
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__nominal_rate
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__nominal_rate
+msgid "Annual rate (%)"
+msgstr "Tasa anual (%)"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "Annual rate: optional, only informative."
+msgstr "Tasa anual: opcional, solo informativa."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__behavior
+msgid "Behavior"
+msgstr "Comportamiento"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__instrument_id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__instrument_id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__instrument_id
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_instrument_type__behavior__bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Bond"
+msgstr "Bono"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "Bond schedule"
+msgstr "Cronograma del bono"
+
+#. module: investment_bond
+#: model:ir.actions.act_window,name:investment_bond.action_investment_bond
+#: model:ir.ui.menu,name:investment_bond.menu_investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_position_report_view_search
+msgid "Bonds"
+msgstr "Bonos"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"Bonds are not measured at cost. Use an accounting profile at fair value."
+msgstr "Los bonos no se miden al costo. Use un perfil contable a valor razonable."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"Bonds at amortized cost are not available yet. Use an accounting profile at "
+"fair value."
+msgstr "Los bonos a costo amortizado todavía no están disponibles. Use un perfil contable a valor razonable."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid "Bonds have no splits nor dividends."
+msgstr "Los bonos no tienen splits ni dividendos."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__residual_value
+msgid "Capital not paid back yet, for each 100 original nominals."
+msgstr "Capital que falta devolver, cada 100 nominales originales."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__amortization_amount
+msgid "Capital paid back for each 100 original nominals."
+msgstr "Capital que se devuelve cada 100 nominales originales."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__residual_after
+msgid ""
+"Capital still to be paid back after this payment, for each 100 original "
+"nominals."
+msgstr "Capital que queda por devolver después de este pago, cada 100 nominales originales."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid "Check file"
+msgstr "Revisar archivo"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__is_checked
+msgid "Checked"
+msgstr "Revisado"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__company_id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__company_id
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Company"
+msgstr "Compañía"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__company_currency_id
+msgid "Company currency"
+msgstr "Moneda de la compañía"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__is_schedule_complete
+msgid "Complete schedule"
+msgstr "Cronograma completo"
+
+#. module: investment_bond
+#: model:investment.instrument.type,name:investment_bond.instrument_type_corporate
+msgid "Corporate bond"
+msgstr "Obligación negociable"
+
+#. module: investment_bond
+#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond
+msgid "Create the first bond"
+msgstr "Cree el primer bono"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__create_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__create_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__create_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__create_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__create_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__create_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__create_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__create_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__current_count
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__current_count
+msgid "Current payments"
+msgstr "Pagos actuales"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__parity
+msgid ""
+"Current price over the technical value. A price in other currency is "
+"converted with the dollar of the bond."
+msgstr "Precio vigente dividido por el valor técnico. Un precio en otra moneda se convierte con el dólar del bono."
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__day_base
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__day_base
+msgid "Day base"
+msgstr "Base de días"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid "Discard"
+msgstr "Descartar"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__display_name
+msgid "Display Name"
+msgstr "Nombre en pantalla"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid "Download template"
+msgstr "Descargar plantilla"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid ""
+"Download the template, fill in one row for each payment of the bond, and check the file.\n"
+"                        Either all the rows are imported or none."
+msgstr ""
+"Descargue la plantilla, complete una fila por cada pago del bono y revise el archivo.\n"
+"                        Se importan todas las filas o ninguna."
+
+#. module: investment_bond
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_payment_amounts_positive
+msgid ""
+"Each payment needs an income or an amortization, and none can be negative."
+msgstr "Cada pago necesita una renta o una amortización, y ninguna puede ser negativa."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "Enter an income or an amortization."
+msgstr "Cargue una renta o una amortización."
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__amortization_type__installments
+msgid "Equal installments"
+msgstr "Cuotas iguales"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__error
+msgid "Error"
+msgstr "Error"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__2
+msgid "Every two months"
+msgstr "Bimestral"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__file
+msgid "File"
+msgstr "Archivo"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__filename
+msgid "File name"
+msgstr "Nombre del archivo"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__first_date
+msgid "First payment"
+msgstr "Primer pago"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__frequency
+msgid "Frequency"
+msgstr "Frecuencia"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid "Generate rows"
+msgstr "Generar filas"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_schedule.py:0
+#: model:ir.actions.act_window,name:investment_bond.action_investment_bond_schedule
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid "Generate the schedule"
+msgstr "Generar el cronograma"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__6
+msgid "Half-yearly"
+msgstr "Semestral"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__has_parity
+msgid "Has parity"
+msgstr "Tiene paridad"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__has_residual_value
+msgid "Has residual value"
+msgstr "Tiene valor residual"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__has_technical_value
+msgid "Has technical value"
+msgstr "Tiene valor técnico"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__day_base
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__day_base
+msgid ""
+"How the days are counted for the accrued interest and to generate the "
+"schedule."
+msgstr "Cómo se cuentan los días para el interés corrido y para generar el cronograma."
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__id
+msgid "ID"
+msgstr "ID"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__import_id
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid "Import"
+msgstr "Importar"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.actions.act_window,name:investment_bond.action_investment_bond_import
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid "Import the schedule"
+msgstr "Importar el cronograma"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__has_holding
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "In portfolio"
+msgstr "En cartera"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__income_amount
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__income_amount
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__income_amount
+msgid "Income"
+msgstr "Renta"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid ""
+"Income and amortization: for each 100 original nominals, as the terms of the"
+" bond say. They do not depend on the holding."
+msgstr "Renta y amortización: cada 100 nominales originales, como dicen las condiciones del bono. No dependen de la tenencia."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Incomplete schedule"
+msgstr "Cronograma incompleto"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Instrument type"
+msgstr "Tipo de instrumento"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__income_amount
+msgid "Interest paid for each 100 original nominals."
+msgstr "Interés que se paga cada 100 nominales originales."
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_bond_payment
+msgid "Investment bond payment"
+msgstr "Pago de bono"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_bond_schedule
+msgid "Investment bond schedule generator"
+msgstr "Generador de cronograma de bono"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_bond_schedule_line
+msgid "Investment bond schedule generator line"
+msgstr "Línea del generador de cronograma de bono"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_bond_import
+msgid "Investment bond schedule import"
+msgstr "Importación de cronograma de bono"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_bond_import_line
+msgid "Investment bond schedule import line"
+msgstr "Línea de importación de cronograma de bono"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_instrument
+msgid "Investment instrument"
+msgstr "Instrumento de inversión"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_instrument_type
+msgid "Investment instrument type"
+msgstr "Tipo de instrumento de inversión"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_operation
+msgid "Investment operation"
+msgstr "Operación de inversión"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_position_report
+msgid "Investment position"
+msgstr "Posición de inversiones"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__issue_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__issue_date
+msgid "Issue date"
+msgstr "Fecha de emisión"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__issuer
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Issuer"
+msgstr "Emisor"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__write_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__write_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__write_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__write_uid
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__write_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__write_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__write_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__write_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__company_id
+msgid ""
+"Leave it empty to share the instrument between companies. Once created, it "
+"can only be cleared."
+msgstr "Déjelo vacío para compartir el instrumento entre compañías. Una vez creado, solo se puede vaciar."
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__line_ids
+msgid "Lines"
+msgstr "Líneas"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument_type__behavior
+msgid ""
+"Logic that applies to the instruments of this type. Other modules add their "
+"own."
+msgstr "Lógica que se aplica a los instrumentos de este tipo. Otros módulos agregan la suya."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Main currency"
+msgstr "Moneda principal"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Mature in the next 12 months"
+msgstr "Vencen en los próximos 12 meses"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Matured"
+msgstr "Vencidos"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__maturity_date
+msgid "Maturity"
+msgstr "Vencimiento"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+msgid "Maturity year"
+msgstr "Año de vencimiento"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__1
+msgid "Monthly"
+msgstr "Mensual"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__installment_count
+msgid "Number of installments"
+msgstr "Cantidad de cuotas"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__payment_count
+msgid "Number of payments"
+msgstr "Cantidad de pagos"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "One row for each payment of the bond, also the ones already paid."
+msgstr "Una fila por cada pago del bono, también los que ya se pagaron."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "Only bonds have a schedule of payments."
+msgstr "Solo los bonos tienen cronograma de pagos."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__nominal_rate
+msgid "Only informative."
+msgstr "Solo informativa."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__accrued_interest
+msgid ""
+"Part of the next income for the days elapsed, for each 100 original "
+"nominals."
+msgstr "Parte de la próxima renta por los días transcurridos, cada 100 nominales originales."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__payment_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__payment_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__payment_date
+msgid "Payment date"
+msgstr "Fecha de pago"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Payment of the schedule changed"
+msgstr "Pago del cronograma modificado"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__line_ids
+msgid "Payments"
+msgstr "Pagos"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Payments added to the schedule"
+msgstr "Pagos agregados al cronograma"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Payments removed from the schedule"
+msgstr "Pagos quitados del cronograma"
+
+#. module: investment_bond
+#: model:investment.instrument.type,name:investment_bond.instrument_type_provincial
+msgid "Provincial bond"
+msgstr "Bono provincial"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__3
+msgid "Quarterly"
+msgstr "Trimestral"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid "Recalculate the income"
+msgstr "Recalcular la renta"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__record_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__record_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__record_date
+msgid "Record date"
+msgstr "Fecha de corte"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "Record date: optional. If empty, the day before the payment."
+msgstr "Fecha de corte: opcional. Vacía, el día anterior al pago."
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__residual_value
+msgid "Residual value"
+msgstr "Valor residual"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__residual_after
+msgid "Residual value after"
+msgstr "Valor residual posterior"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__technical_value
+msgid "Residual value plus accrued interest."
+msgstr "Valor residual más interés corrido."
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__row
+msgid "Row"
+msgstr "Fila"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__row_count
+msgid "Rows"
+msgstr "Filas"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__error_count
+msgid "Rows with errors"
+msgstr "Filas con errores"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid "Rows:"
+msgstr "Filas:"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid "Save the schedule"
+msgstr "Guardar el cronograma"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__schedule_id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__payment_ids
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid "Schedule"
+msgstr "Cronograma"
+
+#. module: investment_bond
+#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond
+msgid ""
+"Sovereign and provincial bonds, corporate bonds and bills, with their "
+"schedule of payments."
+msgstr "Bonos soberanos y provinciales, obligaciones negociables y letras, con su cronograma de pagos."
+
+#. module: investment_bond
+#: model:investment.instrument.type,name:investment_bond.instrument_type_sovereign
+msgid "Sovereign bond"
+msgstr "Bono soberano"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__technical_value
+msgid "Technical value"
+msgstr "Valor técnico"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__template_file
+msgid "Template"
+msgstr "Plantilla"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "The amortizations add up to %(total)s: they cannot be more than 100."
+msgstr "Las amortizaciones suman %(total)s: no pueden superar 100."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "The amortizations must add up to 100, and they add up to %(total)s."
+msgstr "Las amortizaciones deben sumar 100, y suman %(total)s."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "The amortizations must add up to 100."
+msgstr "Las amortizaciones deben sumar 100."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__is_schedule_complete
+msgid "The amortizations of the schedule add up to 100."
+msgstr "Las amortizaciones del cronograma suman 100."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid ""
+"The behavior of a type with instruments cannot be changed to or from bond."
+msgstr "No se puede cambiar el comportamiento de un tipo con instrumentos si es, o pasa a ser, Bono."
+
+#. module: investment_bond
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_payment_date_uniq
+msgid "The bond already has a payment on that date."
+msgstr "El bono ya tiene un pago en esa fecha."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid ""
+"The bond already has a schedule. The file replaces it. Current payments:"
+msgstr "El bono ya tiene un cronograma. El archivo lo reemplaza. Pagos actuales:"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid ""
+"The bond already has a schedule. When you save, this one replaces it. "
+"Current payments:"
+msgstr "El bono ya tiene un cronograma. Al guardar, este lo reemplaza. Pagos actuales:"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+msgid "The bond has no issue date: the first period is taken as a whole one."
+msgstr "El bono no tiene fecha de emisión: el primer período se toma entero."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__maturity_date
+msgid ""
+"The date of the last payment of the schedule. Without a schedule, enter it "
+"by hand."
+msgstr "La fecha del último pago del cronograma. Sin cronograma, se carga a mano."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid "The file is ready to import."
+msgstr "El archivo está listo para importar."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "The file replaces the whole schedule of the bond."
+msgstr "El archivo reemplaza todo el cronograma del bono."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__issue_date
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__issue_date
+msgid "The interest of the first payment accrues from this date."
+msgstr "El interés del primer pago corre desde esta fecha."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__installment_count
+msgid "The last payments of the schedule."
+msgstr "Los últimos pagos del cronograma."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "The maturity is the date of the last payment of the schedule."
+msgstr "El vencimiento es la fecha del último pago del cronograma."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_schedule.py:0
+msgid ""
+"The number of installments must be between 1 and the number of payments."
+msgstr "La cantidad de cuotas debe estar entre 1 y la cantidad de pagos."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_schedule.py:0
+msgid "The number of payments must be between 1 and %(limit)s."
+msgstr "La cantidad de pagos debe estar entre 1 y %(limit)s."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+msgid "The payment date is repeated in the file."
+msgstr "La fecha de pago está repetida en el archivo."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "The payments and the maturity must be after the issue date."
+msgstr "Los pagos y el vencimiento deben ser posteriores a la fecha de emisión."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: code:addons/investment_bond/models/investment_bond_schedule.py:0
+msgid "The payments must be after the issue date."
+msgstr "Los pagos deben ser posteriores a la fecha de emisión."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_instrument.py:0
+msgid "The price base of the bonds is always 100."
+msgstr "La base de precio de los bonos es siempre 100."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_schedule.py:0
+msgid "The rate cannot be negative."
+msgstr "La tasa no puede ser negativa."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_import.py:0
+#: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_payment_record_date_before
+msgid "The record date cannot be after the payment."
+msgstr "La fecha de corte no puede ser posterior al pago."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid ""
+"The schedule is not complete: the amortizations must add up to 100. Until then, the residual value,\n"
+"                        the accrued interest and the parity stay empty."
+msgstr ""
+"El cronograma no está completo: las amortizaciones deben sumar 100. Hasta entonces, el valor residual,\n"
+"                        el interés corrido y la paridad quedan vacíos."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
+msgid ""
+"There are errors in some rows. Correct the file and check it again. Rows "
+"with errors:"
+msgstr "Hay filas con errores. Corrija el archivo y vuelva a revisarlo. Filas con errores:"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid "Today, for each 100 original nominals"
+msgstr "Hoy, cada 100 nominales originales"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__total_amortization
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid "Total amortization"
+msgstr "Amortización total"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
+msgid "Total income"
+msgstr "Renta total"
+
+#. module: investment_bond
+#: model:investment.instrument.type,name:investment_bond.instrument_type_bill
+msgid "Treasury bill"
+msgstr "Letra"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__record_date
+msgid ""
+"Who holds the bond at the end of this day receives the payment. If empty, "
+"the day before the payment."
+msgstr "Cobra el pago quien tiene el bono al cierre de este día. Vacía, el día anterior al pago."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_instrument__issuer
+msgid "Who issued the bond and has to pay it."
+msgstr "Quien emitió el bono y tiene que pagarlo."
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_bond_schedule__nominal_rate
+msgid ""
+"With zero there is no income. If the rate changes over time, correct it in "
+"the rows."
+msgstr "Con cero no hay renta. Si la tasa cambia con el tiempo, corríjala en las filas."
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__12
+msgid "Yearly"
+msgstr "Anual"

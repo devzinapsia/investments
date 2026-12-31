@@ -1,0 +1,12 @@
+#. In *Investments > Master data > Bonds* (accountants), create the bond: name, ticker,
+   type, main currency (the one of the issue), issuer, issue date and day base.
+#. In *Listings*, add the ones it is traded with, e.g. in pesos and in dollars, and choose
+   the valuation listing.
+#. Save, and in *Schedule* click **Generate the schedule** or **Import the schedule**, or
+   enter the payments by hand. The amortizations must add up to 100.
+#. Check the schedule against the terms of the bond: the module does not compare it with an
+   official source.
+#. Buy, sell and transfer it in *Investments > Operations*, in original nominals and with
+   the price for each 100. Load its prices and value it as the other investments.
+#. In the position, the filter **Bonds** and the optional columns show the maturity, the
+   accrued interest, the residual value and the parity.

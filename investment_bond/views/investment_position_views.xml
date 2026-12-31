@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_position_report_view_list" model="ir.ui.view">
+        <field name="name">investment.position.report.list.bond</field>
+        <field name="model">investment.position.report</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_position_report_view_list"/>
+        <field name="arch" type="xml">
+            <field name="maturity_date" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="investment_position_report_view_search" model="ir.ui.view">
+        <field name="name">investment.position.report.search.bond</field>
+        <field name="model">investment.position.report</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_position_report_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="maturity_date" position="before">
+                <filter string="Bonds" name="bonds" domain="[('type_id.behavior', '=', 'bond')]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_instrument_view_form" model="ir.ui.view">
+        <field name="name">investment.instrument.form.bond</field>
+        <field name="model">investment.instrument</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_instrument_view_form"/>
+        <field name="arch" type="xml">
+            <field name="cafci_code" position="after">
+                <field name="issuer" invisible="type_behavior != 'bond'"/>
+                <field name="issue_date" invisible="type_behavior != 'bond'"/>
+                <field name="maturity_date" invisible="type_behavior != 'bond'" readonly="payment_ids"/>
+                <field name="day_base" invisible="type_behavior != 'bond'"/>
+            </field>
+            <field name="price_base" position="attributes">
+                <attribute name="readonly">type_behavior == 'bond'</attribute>
+                <attribute name="force_save">1</attribute>
+            </field>
+            <page name="listings" position="before">
+                <page string="Schedule" name="bond_schedule" invisible="type_behavior != 'bond'">
+                    <field name="is_schedule_complete" invisible="1"/>
+                    <field name="has_residual_value" invisible="1"/>
+                    <field name="has_technical_value" invisible="1"/>
+                    <field name="has_parity" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="is_schedule_complete">
+                        The schedule is not complete: the amortizations must add up to 100. Until then, the residual value,
+                        the accrued interest and the parity stay empty.
+                    </div>
+                    <group invisible="not is_schedule_complete" string="Today, for each 100 original nominals">
+                        <group>
+                            <field name="residual_value" invisible="not has_residual_value"/>
+                            <field name="accrued_interest" invisible="not has_technical_value"/>
+                        </group>
+                        <group>
+                            <field name="technical_value" invisible="not has_technical_value"/>
+                            <field name="parity" invisible="not has_parity"/>
+                        </group>
+                    </group>
+                    <div invisible="not id" groups="investment_portfolio.group_investment_accountant" class="mb-2">
+                        <button name="%(action_investment_bond_schedule)d" type="action" string="Generate the schedule"
+                                class="btn-secondary me-2" context="{'default_instrument_id': id, 'dialog_size': 'extra-large'}"/>
+                        <button name="%(action_investment_bond_import)d" type="action" string="Import the schedule"
+                                class="btn-secondary" context="{'default_instrument_id': id, 'dialog_size': 'extra-large'}"/>
+                    </div>
+                    <field name="payment_ids">
+                        <list editable="bottom" limit="100">
+                            <field name="payment_date"/>
+                            <field name="record_date" optional="show"/>
+                            <field name="nominal_rate" optional="show"/>
+                            <field name="income_amount" sum="Total income"/>
+                            <field name="amortization_amount" sum="Total amortization"/>
+                            <field name="residual_after"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="investment_bond_view_list" model="ir.ui.view">
+        <field name="name">investment.instrument.list.bond</field>
+        <field name="model">investment.instrument</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="not is_schedule_complete">
+                <field name="ticker"/>
+                <field name="name"/>
+                <field name="type_id"/>
+                <field name="issuer"/>
+                <field name="currency_id"/>
+                <field name="maturity_date"/>
+                <field name="is_schedule_complete" optional="show"/>
+                <field name="isin" optional="hide"/>
+                <field name="issue_date" optional="hide"/>
+                <field name="day_base" optional="hide"/>
+                <field name="has_residual_value" column_invisible="True"/>
+                <field name="residual_value" optional="hide" invisible="not has_residual_value"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="investment_bond_view_search" model="ir.ui.view">
+        <field name="name">investment.instrument.search.bond</field>
+        <field name="model">investment.instrument</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Bond"
+                       filter_domain="['|', '|', '|', ('name', 'ilike', self), ('ticker', 'ilike', self), ('isin', 'ilike', self), ('listing_ids.code', 'ilike', self)]"/>
+                <field name="issuer"/>
+                <field name="type_id"/>
+                <field name="currency_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter string="In portfolio" name="held" domain="[('has_holding', '=', True)]"/>
+                <filter string="Incomplete schedule" name="incomplete" domain="[('is_schedule_complete', '=', False)]"/>
+                <separator/>
+                <filter string="Matured" name="matured" domain="[('maturity_date', '&lt;', 'today')]"/>
+                <filter string="Mature in the next 12 months" name="next_year"
+                        domain="[('maturity_date', '&gt;=', 'today'), ('maturity_date', '&lt;=', 'today +12m')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Instrument type" name="group_type" context="{'group_by': 'type_id'}"/>
+                    <filter string="Issuer" name="group_issuer" context="{'group_by': 'issuer'}"/>
+                    <filter string="Main currency" name="group_currency" context="{'group_by': 'currency_id'}"/>
+                    <filter string="Maturity year" name="group_maturity" context="{'group_by': 'maturity_date:year'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_investment_bond" model="ir.actions.act_window">
+        <field name="name">Bonds</field>
+        <field name="res_model">investment.instrument</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('investment_bond_view_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('investment_portfolio.investment_instrument_view_form')})]"/>
+        <field name="search_view_id" ref="investment_bond_view_search"/>
+        <field name="domain">[('type_id.behavior', '=', 'bond')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first bond</p>
+            <p>Sovereign and provincial bonds, corporate bonds and bills, with their schedule of payments.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_investment_bond" name="Bonds" parent="investment_portfolio.menu_investment_masters" sequence="12"
+              action="action_investment_bond"/>
+</odoo>
