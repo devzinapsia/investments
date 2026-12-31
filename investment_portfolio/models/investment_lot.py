@@ -1,5 +1,6 @@
 from odoo import fields, models
 
+from ..fields import Quantity
 from .investment_cost_pool import QUANTITY_PRECISION
 
 
@@ -24,8 +25,8 @@ class InvestmentLot(models.Model):
         "investment.lot", string="Origin lot", index="btree_not_null", ondelete="restrict", help="Lot it was transferred from.",
     )
     date = fields.Date(required=True, string="Acquisition date")
-    initial_quantity = fields.Float(string="Initial quantity", digits=QUANTITY_PRECISION)
-    remaining_quantity = fields.Float(string="Remaining quantity", digits=QUANTITY_PRECISION)
+    initial_quantity = Quantity(string="Initial quantity", digits=QUANTITY_PRECISION)
+    remaining_quantity = Quantity(string="Remaining quantity", digits=QUANTITY_PRECISION)
     cost = fields.Monetary(string="Initial cost", currency_field="company_currency_id")
     remaining_cost = fields.Monetary(string="Remaining cost", currency_field="company_currency_id")
     currency_id = fields.Many2one("res.currency", string="Original currency", required=True)
@@ -75,7 +76,7 @@ class InvestmentLotConsumption(models.Model):
     company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
     currency_id = fields.Many2one(related="lot_id.currency_id", string="Original currency")
     date = fields.Date(related="lot_id.date", string="Acquisition date")
-    quantity = fields.Float(digits=QUANTITY_PRECISION)
+    quantity = Quantity(digits=QUANTITY_PRECISION)
     cost = fields.Monetary(string="Original cost", currency_field="company_currency_id")
     amount_currency = fields.Monetary(string="Cost in original currency")
     adjustment = fields.Monetary(string="Holding adjustment", currency_field="company_currency_id")

@@ -5,6 +5,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, format_date
 
+from ..fields import Quantity
 from .investment_cost_pool import QUANTITY_PRECISION
 from .investment_fx_rate import RATE_TYPES
 from .investment_quote_mixin import QUOTE_SOURCES
@@ -66,7 +67,7 @@ class InvestmentPositionReport(models.Model):
     pool_id = fields.Many2one("investment.cost.pool", string="Pool", readonly=True)
     cost_method = fields.Selection(COST_METHODS, string="Cost method", readonly=True)
     cost_scope = fields.Selection(COST_SCOPES, string="Cost scope", readonly=True)
-    quantity = fields.Float(digits=QUANTITY_PRECISION, readonly=True)
+    quantity = Quantity(digits=QUANTITY_PRECISION, readonly=True)
     unit_cost = fields.Float(string="Unit cost", digits="Investment price", readonly=True, aggregator="sum")
     display_currency_id = fields.Many2one("res.currency", string="Shown in", readonly=True)
     cost_display = fields.Monetary(string="Total cost", currency_field="display_currency_id", readonly=True)

@@ -1,7 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import LockError, UserError
-from odoo.tools import SQL, float_compare, float_is_zero, float_round
+from odoo.tools import SQL
 
+from ..fields import Quantity, compare_quantity, round_quantity
 from .investment_accounting_profile import MEASUREMENT_METHODS
 from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
@@ -38,7 +39,7 @@ class InvestmentCostPool(models.Model):
         "account.account", string="Investments account", ondelete="restrict",
         help="Fixed for the company and the instrument by the first operation.",
     )
-    quantity = fields.Float(digits=QUANTITY_PRECISION)
+    quantity = Quantity(digits=QUANTITY_PRECISION)
     cost = fields.Monetary(currency_field="company_currency_id")
     currency_id = fields.Many2one(
         "res.currency", string="Original currency",
@@ -171,11 +172,10 @@ class InvestmentCostPool(models.Model):
         self.env.cr.execute(SQL("UPDATE investment_cost_pool SET id = id WHERE id IN %s", tuple(self.ids)))
 
     def _round_quantity(self, quantity):
-        return float_round(quantity, precision_digits=self.env["decimal.precision"].precision_get(QUANTITY_PRECISION))
+        return round_quantity(quantity, self.env["decimal.precision"].precision_get(QUANTITY_PRECISION))
 
     def _compare_quantity(self, quantity, other):
-        return float_compare(
-            quantity, other, precision_digits=self.env["decimal.precision"].precision_get(QUANTITY_PRECISION))
+        return compare_quantity(quantity, other, self.env["decimal.precision"].precision_get(QUANTITY_PRECISION))
 
     @api.model
     def _get_available_quantity(self, company, instrument, account):
@@ -396,7 +396,7 @@ class InvestmentCostPool(models.Model):
                 last_operation, last_valuation = operation or last_operation, valuation or last_valuation
                 quantity = pool._round_quantity(sum(group.mapped("quantity")))
                 kind = group._get_kind()
-                if kind != "adjust" and float_is_zero(quantity, precision_digits=12):
+                if kind != "adjust" and self._compare_quantity(quantity, 0) == 0:
                     # A transfer inside a unified pool, or a change of the cost method.
                     if state["quantity"] and any(group.mapped("is_adjustment_mixed")):
                         state.update(is_adjustment_mixed=True, adjustment_currency=0.0)

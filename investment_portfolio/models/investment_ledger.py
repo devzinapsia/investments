@@ -1,6 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..fields import Quantity
 from .investment_cost_pool import AMOUNT_FIELDS, QUANTITY_PRECISION
 
 
@@ -25,7 +26,7 @@ class InvestmentLedger(models.Model):
         help="Empty in the valuation and the accrued interest of a cost unified per company.",
     )
     instrument_id = fields.Many2one("investment.instrument", required=True, index=True, ondelete="restrict")
-    quantity = fields.Float(digits=QUANTITY_PRECISION)
+    quantity = Quantity(digits=QUANTITY_PRECISION)
     cost = fields.Monetary(currency_field="company_currency_id")
     currency_id = fields.Many2one(
         "res.currency", string="Original currency", help="Empty if the cost mixes several currencies.",

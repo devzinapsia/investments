@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 from odoo.tools import float_compare, format_date
 
+from ..fields import Quantity
 from .investment_cost_pool import AMOUNT_FIELDS, QUANTITY_PRECISION
 from .res_company import DOLLARS
 
@@ -104,7 +105,7 @@ class InvestmentOperation(models.Model):
         string="Trade date", required=True, default=fields.Date.context_today, copy=False, tracking=True,
     )
     settlement_date = fields.Date(string="Settlement date", copy=False, tracking=True)
-    quantity = fields.Float(digits=QUANTITY_PRECISION, tracking=True)
+    quantity = Quantity(digits=QUANTITY_PRECISION, tracking=True)
     price = fields.Float(digits="Investment price", tracking=True)
     currency_id = fields.Many2one(
         "res.currency", required=True, compute="_compute_currency_id", store=True, readonly=False, precompute=True,
@@ -205,7 +206,7 @@ class InvestmentOperation(models.Model):
     fx_result = fields.Monetary(
         string="Exchange difference", currency_field="company_currency_id", readonly=True, copy=False,
     )
-    available_quantity = fields.Float(
+    available_quantity = Quantity(
         string="Available in the account", digits=QUANTITY_PRECISION, compute="_compute_preview",
     )
     estimated_cost = fields.Monetary(

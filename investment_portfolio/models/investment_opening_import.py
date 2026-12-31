@@ -2,6 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_round
 
+from ..fields import Quantity, round_quantity
 from .investment_cost_pool import QUANTITY_PRECISION
 
 # Each row posts its own entry: many more would exceed the time limits of a
@@ -153,7 +154,7 @@ class InvestmentOpeningImport(models.TransientModel):
             rate = 1.0
         elif rate is None:
             raise UserError(_("Enter the exchange rate of the purchase: it is never completed with the current one."))
-        quantity = float_round(values["quantity"], precision_digits=6)
+        quantity = round_quantity(values["quantity"], 6)
         if abs(quantity - values["quantity"]) > 1e-9 * max(1, values["quantity"]):
             raise UserError(_("The quantity has more than 6 decimals."))
         return {
@@ -245,7 +246,7 @@ class InvestmentOpeningImportLine(models.TransientModel):
     account_id = fields.Many2one("investment.account")
     instrument_id = fields.Many2one("investment.instrument")
     acquisition_date = fields.Date(string="Original purchase date")
-    quantity = fields.Float(digits=QUANTITY_PRECISION)
+    quantity = Quantity(digits=QUANTITY_PRECISION)
     currency_id = fields.Many2one("res.currency")
     cost = fields.Monetary(string="Total cost")
     rate = fields.Float(string="Exchange rate", digits=(16, 6))

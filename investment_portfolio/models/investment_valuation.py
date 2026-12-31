@@ -3,6 +3,7 @@ from odoo.exceptions import AccessError, LockError, UserError
 from odoo.fields import Command
 from odoo.tools import format_date
 
+from ..fields import Quantity
 from .investment_cost_pool import QUANTITY_PRECISION
 from .investment_quote_mixin import QUOTE_SOURCES
 
@@ -503,7 +504,7 @@ class InvestmentValuationLine(models.Model):
     pool_id = fields.Many2one("investment.cost.pool", string="Holding", required=True, index=True, ondelete="restrict")
     instrument_id = fields.Many2one(related="pool_id.instrument_id", store=True, string="Instrument")
     account_id = fields.Many2one(related="pool_id.account_id", store=True, string="Account")
-    quantity = fields.Float(digits=QUANTITY_PRECISION)
+    quantity = Quantity(digits=QUANTITY_PRECISION)
     price_id = fields.Many2one("investment.price", string="Price used", index="btree_not_null", ondelete="set null")
     price = fields.Float(digits="Investment price", aggregator="avg")
     price_base = fields.Float(string="Price base", digits=QUANTITY_PRECISION, aggregator=None)
