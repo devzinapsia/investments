@@ -43,10 +43,12 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 
 **Revisión del código** (base `19.0.1.26.1`, plazos fijos `19.0.1.7.1`, bonos `19.0.1.6.1`, se actualizan juntos): código repetido llevado a la base, archivos grandes divididos y más pruebas. Detalle en `docs/DECISIONS.md`.
 
-**Siguiente:** paso 5, parte B: CER a costo amortizado, carga inicial e instructivo. Después, paso 7.
+**Paso 5 de bonos, CER, parte B** (base `19.0.1.27.0`, bonos `19.0.1.7.0`, se actualizan juntos), desarrollado: costo amortizado con tasa real, ajuste e interés por separado, carga inicial, posición e instructivo.
+
+**Siguiente:** paso 7, catálogo de bonos (falta una fuente de datos que se pueda usar).
 
 **Pendientes**
-- Los criterios contables están decididos (`docs/DECISIONS.md`, 31/12/2026). De los bonos (D-11) falta el CER, paso 5. El contador de cada cliente revisa las cuentas antes de producción.
+- Los criterios contables están decididos (`docs/DECISIONS.md`, 31/12/2026). El contador de cada cliente revisa las cuentas antes de producción.
 
 **Cómo retomar:** leer `CLAUDE.md`, `docs/etapa-3-diseno.md`, `docs/etapa-3-bonos-diseno.md` y `docs/DECISIONS.md`.
 

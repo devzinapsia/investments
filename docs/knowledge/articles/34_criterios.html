@@ -45,7 +45,7 @@
 <tr><td>Falta una cotización</td><td>No se reemplaza por otra ni se usa 1. Hay que cargarla o esperar el cierre</td><td>Fijo</td></tr>
 <tr><td>Falta un precio</td><td>El valor queda vacío: nunca cero. Un precio sirve 5 días, salvo que se configure otro plazo</td><td>Ajustes</td></tr>
 <tr><td>UVA</td><td>Solo vale el de la fecha exacta</td><td>Fijo</td></tr>
-<tr><td>CER</td><td>Solo vale el de la fecha exacta. Cada bono usa el de unos días hábiles antes (inicial: 10), sin contar los feriados cargados. Cada cobro guarda el coeficiente que usó</td><td>Bono, y fecha en cada pago</td></tr>
+<tr><td>CER</td><td>Solo vale el de la fecha exacta. Cada bono usa el de unos días hábiles antes (inicial: 10), sin contar los feriados cargados. Cada cobro guarda el coeficiente que usó, y cada movimiento a costo amortizado, el índice</td><td>Bono, y fecha en cada pago</td></tr>
 <tr><td>Costo en dólares</td><td>Cada compra a la cotización de su día. Es informativo</td><td>Fijo</td></tr>
 <tr><td>Precio usado en una valuación</td><td>No se modifica mientras la valuación esté confirmada</td><td>Fijo</td></tr>
 </tbody>
@@ -147,7 +147,6 @@
 <thead><tr><th>Tema</th><th>Mientras tanto</th></tr></thead>
 <tbody>
 <tr><td>Traer precios y operaciones de la entidad</td><td>Se cargan a mano o con Excel</td></tr>
-<tr><td>Bonos con CER a costo amortizado</td><td>Se pueden llevar a valor razonable</td></tr>
 <tr><td>Bonos a tasa variable, dólar linked y duales</td><td>Se pueden seguir a valor razonable, cargando a mano el importe de cada pago</td></tr>
 <tr><td>Desvalorización de un bono que quizá no pague</td><td>El contador la registra a mano en una cuenta aparte, nunca en la de Inversiones: esa tiene que coincidir con el módulo. No se ve en la posición</td></tr>
 <tr><td>Catálogo de bonos</td><td>Se crean a mano. Falta una fuente de datos que se pueda usar</td></tr>

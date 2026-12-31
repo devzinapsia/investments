@@ -63,10 +63,33 @@
 <tr><td>Cambia el cronograma</td><td>Lo registrado no se toca. La tasa nueva se aplica desde el último valor registrado: la última valuación u operación</td></tr>
 <tr><td>Se compra por más de lo que se va a cobrar</td><td>La tasa es negativa y va a intereses perdidos</td></tr>
 <tr><td>El emisor puede no pagar</td><td>El módulo no calcula la desvalorización. El contador la registra a mano en Contabilidad, y <strong>no se ve</strong> en la posición de Inversiones. Se sugiere una cuenta aparte, para que la de Inversiones siga coincidiendo con el módulo</td></tr>
-<tr><td>Bono con CER</td><td>Todavía no está disponible con este método. Se puede llevar a valor razonable</td></tr>
+<tr><td>Bono con CER</td><td>El ajuste y el interés se registran por separado. Ver abajo</td></tr>
 </tbody>
 </table>
 <p><strong>Si cambia el cronograma,</strong> conviene hacer antes una valuación a la fecha del cambio. Así la tasa nueva se aplica desde ese día.</p>
+<h2>Bonos ajustados por CER</h2>
+<p>La tasa es <strong>real</strong>: se calcula sin el ajuste, y es lo que el bono rinde por encima del CER. En cada valuación u operación se registran dos cosas:</p>
+<ul>
+<li><strong>Ajuste:</strong> el valor contable anterior por la variación del CER. Va a la <strong>Cuenta de ajuste por índice</strong> del perfil, también si es negativo. Si está vacía, a las de intereses.</li>
+<li><strong>Interés:</strong> el que corresponde a la tasa real, ya ajustado. Va a intereses ganados.</li>
+</ul>
+<p><strong>Ejemplo:</strong> bono con CER base 100, que devuelve todo el capital a los dos años (730 días). Se compran 100.000 nominales a 96, con CER 120. Sin ajuste son 80.000, y la tasa real es 11,80 %. Un año después el CER es 150:</p>
+<table class="table table-bordered">
+<thead><tr><th>Valuación</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: bonos</td><td>38.164,08</td><td></td></tr>
+<tr><td>Ajuste por índice</td><td></td><td>24.000,00</td></tr>
+<tr><td>Intereses ganados</td><td></td><td>14.164,08</td></tr>
+</tbody>
+</table>
+<p>El ajuste es 96.000 × (150 / 120 − 1). El valor contable queda en 134.164,08. Si al vencimiento el CER es 200, se cobran 200.000: antes se registran 44.721,36 de ajuste y 21.114,56 de interés, y la tenencia queda en cero.</p>
+<ul>
+<li><strong>Qué CER hace falta:</strong> el de cada compra, venta, transferencia, cobro y cierre de mes. Se usa el de los días hábiles de anticipación del bono. Sin ese valor no se confirma, y la valuación marca la línea como <strong>CER no cargado</strong>. El índice usado se ve en las columnas opcionales de la valuación y de los movimientos.</li>
+<li><strong>Feriados:</strong> si falta cargar los del año, la operación y la valuación en borrador lo avisan. Sin ellos se puede tomar el CER de otro día.</li>
+<li><strong>Carga inicial:</strong> escribir el valor contable a la fecha de corte, con el ajuste incluido. Si falta, la operación y la vista previa del Excel lo avisan: el ajuste anterior se registraría después como interés.</li>
+<li><strong>Si se corrige un CER ya usado,</strong> lo registrado no cambia. La diferencia entra en el ajuste siguiente.</li>
+<li><strong>Si se corrige el índice base,</strong> cambia la tasa desde el último valor registrado, como cuando cambia el cronograma.</li>
+</ul>
 <h2>Dónde ver la tasa</h2>
 <ul>
 <li>En la compra y en la carga inicial, también en borrador.</li>

@@ -280,3 +280,13 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - A la base pasa lo que dos o más modelos repetían: bloqueo del registro, numeración, registro de los rechazos y redondeo de los lotes. Lo que usa un solo módulo queda en ese módulo (los feriados, en bonos).
 - Las valuaciones, los plazos fijos y los cobros de bonos también dejan en el log sus rechazos, como pide `docs/SECURITY.md`.
 - Archivos nuevos en la base: `investment_operation_holding.py` (consumo de lotes), `investment_position_dollar.py` y `dollar_replay.py` (costo en dólares).
+
+**Bonos, paso 5, parte B (31/12/2026), desarrollado.** Base `19.0.1.27.0`, bonos `19.0.1.7.0`, se actualizan juntos.
+- La tasa efectiva es real: valor contable sin ajuste contra los pagos sin ajuste. El ajuste es el valor contable anterior por la variación del CER, y el interés es el resto.
+- El libro guarda el **valor del índice** de cada movimiento, no el coeficiente. Así, corregir un CER no cambia lo registrado: la diferencia entra en el ajuste siguiente. Corregir el índice base cambia la tasa desde ahí, como un cambio de cronograma, y no crea un ajuste falso.
+- El día de un pago se usa el CER de ese pago, aunque su fecha se haya escrito a mano. Así el cobro no deja diferencia.
+- Dos operaciones del mismo día usan el mismo índice, salvo que la segunda sea un cobro con otra fecha.
+- En la carga inicial, el valor contable tiene que incluir el ajuste. Si falta, avisa y deja seguir: el contador decide.
+- El asiento de interés previo a una operación lleva una línea más, la del ajuste. Sin cuenta de ajuste usa las de intereses, según el signo.
+- La operación y la valuación en borrador también avisan si faltan los feriados del año.
+- Sin script de migración: las columnas nuevas del libro quedan vacías en los movimientos anteriores y nadie las lee. El índice guardado solo se usa en bonos CER a costo amortizado, que antes no se podían operar.

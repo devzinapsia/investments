@@ -197,7 +197,7 @@ Con pausa y aprobación al final de cada paso.
 2. **Bono y cronograma:** módulo nuevo, tipos, ficha, generador, Excel, residual, interés corrido y paridad. Compra, venta y valuación a mercado.
 3. **Cobros** a valor razonable, avisos y control en la valuación.
 4. **Costo amortizado** en pesos y en moneda extranjera. Desarrollado, sin desvalorización (`DECISIONS.md`, 31/12/2026).
-5. **CER.** Parte A, datos, feriados y cobros a valor razonable: desarrollada. Parte B, costo amortizado y carga inicial: pendiente.
+5. **CER.** Parte A, datos, feriados y cobros a valor razonable: desarrollada. Parte B, costo amortizado y carga inicial: desarrollada.
 6. **Bonos previos** (carga inicial). Desarrollado.
 7. **Catálogo** e instructivo.
 
