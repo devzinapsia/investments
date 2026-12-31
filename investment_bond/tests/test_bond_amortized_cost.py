@@ -201,6 +201,23 @@ class TestBondAmortizedCost(BondCommon):
                 self._assert_books()
                 savepoint.rollback()
 
+    def test_big_holding(self):
+        """From about 280 million on, the rounding of Odoo adds units."""
+        for method, scope in RULES:
+            for quantity in (300000000, 1000000000, 9000000000):
+                with self.subTest(method=method, scope=scope, quantity=quantity), self.env.cr.savepoint() as savepoint:
+                    bond = self._amortized([(365, 10, 50), (730, 5, 50)])
+                    self._set_rule(bond, method, scope)
+                    self._check_undo([
+                        lambda: self._trade(bond, "buy", quantity, 98),
+                        lambda: self._trade(bond, "transfer", quantity / 4, days=90, dest_account_id=self.bank_account.id),
+                        lambda: self._value(200),
+                        lambda: self._collect(bond, 365),
+                        lambda: self._trade(bond, "sell", quantity / 4, 52, 400, account_id=self.bank_account.id),
+                        lambda: self._collect(bond, 730),
+                    ])
+                    savepoint.rollback()
+
     def test_monthly_valuations_give_the_same_interest(self):
         """The rate is calculated again from each value booked."""
         bond = self._amortized([(365, 10, 0), (730, 10, 100)])

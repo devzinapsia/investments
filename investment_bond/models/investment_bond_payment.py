@@ -8,6 +8,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, format_date, formatLang
 
+from odoo.addons.investment_portfolio.fields import Quantity
+
 # Digits of the amounts for each 100 nominals.
 AMOUNT_DIGITS = 6
 LOGGED_FIELDS = ("payment_date", "record_date", "nominal_rate", "income_amount", "amortization_amount")
@@ -53,7 +55,7 @@ class InvestmentBondPayment(models.Model):
     )
     collection_id = fields.Many2one(
         "investment.bond.collection", string="Collection", compute="_compute_status")
-    held_quantity = fields.Float(
+    held_quantity = Quantity(
         string="Nominals", digits=(16, 6), compute="_compute_status",
         help="The ones of the company at the record date, or today if it has not come yet.")
     estimated_amount = fields.Monetary(

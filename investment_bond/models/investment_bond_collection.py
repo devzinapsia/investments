@@ -3,6 +3,8 @@ from odoo.exceptions import AccessError, LockError, UserError
 from odoo.fields import Command
 from odoo.tools import format_date
 
+from odoo.addons.investment_portfolio.fields import Quantity
+
 SEQUENCE_CODE = "investment.bond.collection"
 # What the user enters: only while the collection is a draft.
 DRAFT_FIELDS = {"rate", "external_ref", "analytic_distribution", "line_ids", "charge_ids"}
@@ -393,9 +395,9 @@ class InvestmentBondCollectionLine(models.Model):
     company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
     account_id = fields.Many2one(
         "investment.account", required=True, readonly=True, index=True, ondelete="restrict", check_company=True)
-    held_quantity = fields.Float(
+    held_quantity = Quantity(
         string="Nominals at the record date", digits=(16, 6), readonly=True, help="When the values were proposed.")
-    quantity = fields.Float(string="Nominals paid", digits=(16, 6), required=True)
+    quantity = Quantity(string="Nominals paid", digits=(16, 6), required=True)
     income_amount = fields.Monetary(
         string="Income", compute="_compute_amounts", store=True, readonly=False, precompute=True,
         help="It can be changed to match what the institution paid.")
