@@ -202,3 +202,19 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - Paridad: un precio en otra moneda se convierte con el dólar del bono. Sin cotización, queda vacía.
 - Los bonos solo se operan a valor razonable. El costo amortizado se habilita en el paso 4 y el CER, en el 5.
 - La posición calcula la paridad en la base, para cualquier instrumento que informe su valor técnico.
+
+**Bonos, paso 3 (31/12/2026), desarrollado.**
+- Un cobro por pago y compañía, con todas las cuentas. Registra el operador y anula el contador.
+- La amortización baja el valor de lo que se tenía a la fecha de corte y se conservó: el saldo mínimo de la cuenta desde entonces. Lo vendido y vuelto a comprar cuenta como nuevo. Con FIFO solo toma lotes comprados hasta el corte; con promedio no se distinguen.
+- FIFO con costo unificado: una venta de otra cuenta consume los lotes más antiguos. Si queda menos valor del corte que nominales cobrados, el resto de la amortización es resultado. A validar con el contador (D-11).
+- La parte del capital sale siempre del cronograma, aunque se corrija el importe cobrado.
+- Un pago pendiente frena la valuación del bono, salvo exclusión con motivo, y las operaciones desde la fecha de pago. Se controla por compañía, no por cuenta.
+- Con un cobro en cualquier compañía, también en borrador, las filas hasta esa fecha quedan fijas.
+- Los avisos son actividades en el bono, una por pago y compañía, para una sola persona elegida en Ajustes.
+- El botón se llama "Registrar cobro", para no confundirlo con "Registrar pago" de las operaciones, que es el del banco.
+- A `19.0.1.20.0` en la base y `19.0.1.1.0` en bonos no hay script: tablas y columnas nuevas, y la moneda de cada pago la completa Odoo.
+- Al desinstalar, las operaciones de los cobros quedan y ya no se pueden anular.
+
+**Calendario de Odoo (decidido por Zinapsia, 31/12/2026), sin desarrollar.** Módulo `investment_portfolio_calendar`.
+- Las personas a las que se les actualiza el calendario se eligen en Ajustes: pueden ser varias. Ellas ven los eventos y reciben la alarma.
+- Los eventos muestran importes. Si alguien sincroniza su calendario con Google u Outlook, esos importes salen de Odoo: se acepta.

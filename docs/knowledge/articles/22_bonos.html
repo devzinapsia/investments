@@ -1,6 +1,6 @@
 <h1>Bonos, obligaciones negociables y letras</h1>
 <p>Necesita el módulo <strong>Inversiones: bonos</strong>.</p>
-<p><strong>Etapa de prueba:</strong> todavía no se registran los cobros de renta y amortización. Una valuación posterior a un pago muestra una pérdida que no existe, porque el precio ya bajó. Por ahora, no usarlo con bonos reales.</p>
+<p><strong>Antes de usarlo con bonos reales,</strong> el contador tiene que validar los asientos. Todavía no se pueden cargar bonos comprados antes de empezar a usar el módulo que ya hayan cobrado amortizaciones.</p>
 <h2>Crear el bono</h2>
 <p>En <em>Inversiones &gt; Maestros &gt; Bonos</em> (contador o administrador):</p>
 <ol>
@@ -23,6 +23,7 @@
 </table>
 <ul>
 <li>El generador y el Excel reemplazan <strong>todo</strong> el cronograma. Lo anterior queda en el historial del bono.</li>
+<li>Con un cobro registrado, los pagos hasta esa fecha ya no se cambian. El generador y el Excel tienen que traerlos iguales, y solo reemplazan los posteriores.</li>
 <li>Incluir también los pagos que ya pasaron.</li>
 <li><strong>Tasa escalonada:</strong> generar las filas, corregir la tasa de cada una y hacer clic en <strong>Recalcular la renta</strong>.</li>
 <li><strong>Cupón cero:</strong> un solo pago, con tasa cero.</li>
@@ -48,5 +49,38 @@
 </ul>
 <p><strong>Ejemplo:</strong> 10.000 nominales a 80 son 8.000.</p>
 <p>Los bonos se miden solo a <strong>valor razonable</strong>, y no aceptan splits ni dividendos.</p>
+<h2>Cobrar renta y amortización</h2>
+<p>Cada pago se registra una sola vez, para todas las cuentas juntas:</p>
+<ol>
+<li>Abrir <em>Inversiones &gt; Operaciones &gt; Pagos de bonos</em>. El filtro <strong>Por cobrar</strong> muestra los pendientes.</li>
+<li>Hacer clic en <strong>Registrar cobro</strong>. El mismo botón está en el cronograma del bono.</li>
+<li>Revisar los nominales, la renta y la amortización de cada cuenta. Corregir los importes si la entidad pagó otra cosa.</li>
+<li>Si el bono es en otra moneda, revisar el tipo de cambio.</li>
+<li>Cargar las retenciones y los cargos en su solapa.</li>
+<li>Confirmar. Se registra con la fecha de pago del cronograma.</li>
+</ol>
+<p>Cada cuenta queda con su operación y su nota de crédito, que se concilia con el banco como un <a href="kt-article:dividendos">dividendo</a>.</p>
+<p><strong>Ejemplo:</strong> 100.000 nominales comprados a 62 (62.000), con un pago de 2 de renta y 10 de amortización cada 100. Se cobran 12.000: 2.000 de renta y 10.000 de amortización. La amortización devuelve el 10 % del capital: baja el costo en 6.200 y deja 3.800 de resultado. Quedan 100.000 nominales con un costo de 55.800.</p>
+<h3>Entre la fecha de corte y el pago</h3>
+<p>Cobra quien tiene el bono al cierre de la <strong>fecha de corte</strong>. Si está vacía, es el día anterior al pago.</p>
+<table class="table table-bordered">
+<thead><tr><th>Caso</th><th>Qué pasa</th></tr></thead>
+<tbody>
+<tr><td>Se vendió después del corte</td><td>Se cobra igual. Como ya no hay costo que bajar, su amortización es toda resultado</td></tr>
+<tr><td>Se compró después del corte</td><td>No se cobra por esos nominales. Con FIFO mantienen su costo; con PPP, se mezclan</td></tr>
+<tr><td>Se transfirió entre cuentas propias</td><td>El cobro se rechaza. Registrar la transferencia después del cobro, con la fecha de pago o una posterior</td></tr>
+</tbody>
+</table>
+<h3>Pagos pendientes</h3>
+<ul>
+<li>Los pagos se registran en orden.</li>
+<li>Con un pago sin registrar no se confirman compras, ventas, transferencias ni cambios de costo desde la fecha de pago.</li>
+<li>La valuación tampoco se confirma, salvo que se excluya el bono con un motivo.</li>
+<li>Si el cronograma está incompleto, el módulo no puede saber si falta un pago. La valuación solo avisa.</li>
+</ul>
+<h3>Anular un cobro</h3>
+<p>Lo hace un contador, con <strong>Anular cobro</strong>: revierte todas las cuentas juntas. Primero hay que anular los cobros y las operaciones posteriores.</p>
 <h2>Seguimiento</h2>
+<p><strong>Pagos de bonos</strong> y <strong>Cobros de bonos</strong> tienen lista y calendario. Los cobros también tienen tabla dinámica y gráfico, en moneda de la compañía.</p>
+<p>Para recibir avisos, el administrador elige en <em>Configuración &gt; Ajustes</em> a quién avisar y cuántos días antes. Esa persona recibe una actividad por cada pago, que se cierra al registrar el cobro.</p>
 <p>En la <a href="kt-article:posicion">posición</a>, el filtro <strong>Bonos</strong> los separa del resto. Las columnas opcionales muestran vencimiento, interés devengado, valor residual y paridad.</p>
