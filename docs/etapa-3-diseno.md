@@ -108,7 +108,7 @@ Devengamiento, dentro de la valuación:
 
 En moneda extranjera, la variación por tipo de cambio va a diferencia de cambio, como en la etapa 2.
 
-Vencimiento: nota de crédito por capital más intereses, y asiento con el interés que faltaba devengar contra intereses ganados. Las retenciones van en la factura de cargos.
+Vencimiento: nota de crédito por capital más intereses, y asiento con el interés que faltaba devengar contra intereses ganados. Las retenciones van en su propio documento (D-12).
 
 - **Renovación:** cierra el anterior y constituye el nuevo. Los dos documentos se compensan entre sí y solo queda abierto lo que entra o sale del banco.
 - **Precancelación** (UVA): fecha y tasa de precancelación. El devengado de más se revierte en las cuentas donde se registró.

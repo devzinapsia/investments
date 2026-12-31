@@ -1,0 +1,27 @@
+<h1>Acciones argentinas</h1>
+<p>Acciones que cotizan en pesos en el mercado local.</p>
+<h2>Cómo se implementa</h2>
+<ol>
+<li>Crear las cuentas, el producto y el perfil <strong>Acciones argentinas</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>. Se miden a valor razonable.</li>
+<li>En el tipo de instrumento <strong>Acción argentina</strong>, elegir el producto del activo y el perfil.</li>
+<li>Crear la cuenta en la ALyC, con un diario bancario por moneda.</li>
+<li>Traer las acciones del <a href="kt-article:maestros">catálogo de mercado</a>.</li>
+<li>Si ya había acciones, hacer la <a href="kt-article:carga_inicial">carga inicial</a>.</li>
+</ol>
+<h2>Qué gestiona finanzas</h2>
+<table class="table table-bordered">
+<thead><tr><th>Decisión</th><th>Qué mirar</th></tr></thead>
+<tbody>
+<tr><td>Mantener, comprar o vender</td><td>Ganancia y % de rendimiento de cada acción en la posición</td></tr>
+<tr><td>Diversificar</td><td>% de cartera, por instrumento o por entidad</td></tr>
+<tr><td>Cuánto dejó una venta</td><td>Resultado de la operación de venta. Con PPP o FIFO puede ser distinto</td></tr>
+<tr><td>Dividendos cobrados y retenciones</td><td><em>Operaciones &gt; Dividendos</em></td></tr>
+</tbody>
+</table>
+<p><img class="img-fluid" src="kt-image:dividendo" alt="Dividendo de 1.000 con una retención de 100"/></p>
+<p><em>Dividendo de 1.000 con una retención de 100</em></p>
+<h2>Cómo se registra el resultado</h2>
+<p>No hay interés que devengar. La suba o baja se registra en cada valuación, y el dividendo, al cobrarlo.</p>
+<p><strong>Ejemplo:</strong> 100 acciones compradas a 1.000. A fin de noviembre valen 1.100: la valuación registra 10.000 de ganancia. En diciembre se venden 40 a 1.150: como ya estaban a 1.100, la venta registra solo 2.000.</p>
+<p>Los asientos están en <a href="kt-article:devengamientos">Devengamientos y resultados</a>.</p>
+<p><strong>Ver también:</strong> <a href="kt-article:acciones">Comprar acciones y CEDEARs</a>, <a href="kt-article:venta">Vender una inversión</a> y <a href="kt-article:dividendos">Dividendos en efectivo</a>.</p>

@@ -6,15 +6,10 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 
 | ID | Decisión | Responde | Bloquea |
 |---|---|---|---|
-| D-01 | Comprobante que respalda los cargos en cada entidad y su tipo de documento | Contador | No. Queda en borrador |
-| D-02 | Si se acepta valuar con MEP o CCL en el balance, y cómo exponer la brecha inicial | Contador | Etapa 2 |
-| D-10 | Asientos de plazos fijos: devengamiento, ajuste UVA, renovación, retenciones y saldos iniciales por el valor contable al corte (`etapa-3-diseno.md`) | Contador | Uso en producción |
-| D-11 | Asientos de bonos: renta a valor razonable, interés corrido en la compra, tasa efectiva, CER, moneda extranjera, desvalorización y cambio de cronograma (`etapa-3-bonos-diseno.md`, sección 11) | Contador | Uso en producción |
+| D-11 | Bonos, solo lo que falta desarrollar: tasa efectiva, CER, dólar de una compra en pesos, desvalorización y cambio de cronograma (`etapa-3-bonos-diseno.md`, sección 11) | Contador | Pasos 4 y 5 en producción |
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
-| D-08 | Asientos de la valuación y de la venta sobre valor contable, tal como están en `etapa-2-diseno.md` | Contador | Uso en producción |
-| D-09 | Dividendo en efectivo como nota de crédito de la entidad y retenciones en la factura de cargos | Contador | Uso en producción |
 
 ## Decididas (25/12/2026)
 
@@ -218,3 +213,14 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 **Calendario de Odoo (decidido por Zinapsia, 31/12/2026), sin desarrollar.** Módulo `investment_portfolio_calendar`.
 - Las personas a las que se les actualiza el calendario se eligen en Ajustes: pueden ser varias. Ellas ven los eventos y reciben la alarma.
 - Los eventos muestran importes. Si alguien sincroniza su calendario con Google u Outlook, esos importes salen de Odoo: se acepta.
+
+**Criterios contables (decididos por Zinapsia, 31/12/2026).** Cierran D-01, D-02, D-08, D-09, D-10 y la parte de D-11 ya desarrollada. El contador de cada cliente revisa las cuentas elegidas antes de usarlo en producción.
+- **MEP y CCL (D-02):** queda como está. La contabilidad se lleva en la moneda de la compañía; el dólar de cada instrumento solo convierte a esa moneda lo que cotiza en dólares. No se agrega nada más.
+- **Comprobante de los cargos (D-01):** el que emita cada entidad. La factura tiene que poder ir a un diario fiscal o a uno no fiscal, con valores por defecto en Ajustes. Desarrollado: se busca primero en la cuenta en entidad, después en el perfil y por último en Ajustes.
+- **Valuación y venta (D-08):** la diferencia de valor va a resultados, con precio y tipo de cambio separados. La venta se mide sobre el valor contable.
+- **Cargos de compra:** gasto a valor razonable; parte del costo con los otros métodos.
+- **Dividendos (D-09):** nota de crédito de la entidad contra ingresos por dividendos.
+- **Plazos fijos (D-10):** devengamiento, ajuste UVA, precancelación y renovación, como están.
+- **Carga inicial (D-10):** entra al valor contable. La cuenta de contrapartida tiene que tener un valor por defecto en Ajustes. Desarrollado: el perfil puede tener otra.
+- **Bonos (D-11):** la renta es ingreso al cobrarla y la amortización baja el valor contable en proporción. El interés corrido de la compra queda dentro del costo.
+- **Retenciones (D-12):** son impuestos que la entidad descuenta de lo que paga, no una compra. Van separadas de las comisiones, en su propio documento y en un diario no fiscal, sin impuestos. El producto se marca como **Retención de inversiones**. Sin la marca siguen en la factura de cargos, como antes.

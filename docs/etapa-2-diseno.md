@@ -99,7 +99,7 @@ Resultado = importe bruto menos **valor contable** de lo vendido. Como dato de g
 Suscripción y rescate usan los mismos documentos que compra y venta. Tipo inicial "Fondo común de inversión", con valor de cuotaparte cada 1.000. Se carga el importe exacto y las cuotapartes; el valor de cuotaparte se controla contra ambos.
 
 ### Dividendos en efectivo
-Nota de crédito de proveedor de la entidad, contra dividendos ganados, para que concilie con el cobro. Retenciones y gastos van en la factura de cargos. Controla la tenencia a la fecha de corte. El tratamiento contable lo valida el contador.
+Nota de crédito de proveedor de la entidad, contra dividendos ganados, para que concilie con el cobro. Los gastos van en la factura de cargos; las retenciones, desde el 31/12/2026, en su propio documento (D-12). Controla la tenencia a la fecha de corte. El tratamiento contable lo valida el contador.
 
 ### Splits, dividendos en acciones y cambios de ratio
 Una operación por instrumento que ajusta la cantidad de todas las cuentas y lotes de la compañía. Costo y valor contable no cambian. Sin asiento. Las fracciones que paga la entidad se cargan como venta.

@@ -142,7 +142,7 @@ Documentos en el diario de inversiones del perfil; asientos en el diario Varios.
 | Devengamiento | Asiento | Inversiones | Intereses ganados; ajuste por índice |
 | Valuación a mercado | Asiento, el de la base | Inversiones | Resultado por tenencia |
 
-En el cobro del ejemplo, Inversiones baja 6.200 (10.000 - 3.800), igual que el libro. Las retenciones van en la factura de cargos (D-09). Sin cuentas nuevas en el perfil: si el contador pide separar renta de bonos, se usa otro perfil.
+En el cobro del ejemplo, Inversiones baja 6.200 (10.000 - 3.800), igual que el libro. Las retenciones van en su propio documento (D-12). Sin cuentas nuevas en el perfil: si el contador pide separar renta de bonos, se usa otro perfil.
 
 ## 9. Cambios técnicos
 

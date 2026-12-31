@@ -12,7 +12,7 @@
 <tr><td>Intereses perdidos</td><td>Gastos</td><td>Cuenta de intereses perdidos</td><td>Sí</td></tr>
 <tr><td>Diferencia de cambio ganada</td><td>Otros ingresos</td><td>Cuenta de ganancia por diferencia de cambio</td><td>No</td></tr>
 <tr><td>Diferencia de cambio perdida</td><td>Gastos</td><td>Cuenta de pérdida por diferencia de cambio</td><td>No</td></tr>
-<tr><td>Saldos iniciales de inversiones</td><td>La que indique el contador</td><td>Contrapartida de carga inicial</td><td>Solo para la carga inicial</td></tr>
+<tr><td>Saldos iniciales de inversiones</td><td>La que indique el contador</td><td>Contrapartida de carga inicial. Se elige en los ajustes; el perfil puede tener otra</td><td>Solo para la carga inicial</td></tr>
 </tbody>
 </table>
 <p>Una cuenta no obligatoria que queda vacía se reemplaza por la de intereses: los resultados se registran igual, pero todos juntos.</p>
@@ -101,7 +101,8 @@
 <table class="table table-bordered">
 <thead><tr><th>Diario</th><th>Configuración</th></tr></thead>
 <tbody>
-<tr><td>Compras de cargos</td><td>Tipo Compras. Es el diario fiscal de siempre, con <em>¿Usar documentos?</em> activado. Recibe comisiones, derechos, IVA y retenciones</td></tr>
+<tr><td>Compras de cargos</td><td>Tipo Compras. Según lo que emita cada entidad: con <em>¿Usar documentos?</em> activado si manda facturas, o desactivado si solo manda boletos o liquidaciones. Recibe comisiones, derechos e IVA. Puede haber uno de cada uno</td></tr>
+<tr><td>Retenciones</td><td>Opcional. Tipo Compras, con <em>¿Usar documentos?</em> <strong>desactivado</strong>. Sin él, las retenciones van al diario de compras de activos financieros</td></tr>
 <tr><td>Banco, uno por moneda y por entidad</td><td>Tipo Banco, con su moneda. El de pesos puede quedar sin moneda. Se eligen en la <a href="kt-article:maestros">cuenta en entidad</a></td></tr>
 </tbody>
 </table>
@@ -134,9 +135,10 @@
 <tbody>
 <tr><td>Comisión de la ALyC o del banco</td><td>Comisiones y gastos bancarios</td><td>IVA 21 %, si el comprobante lo discrimina</td></tr>
 <tr><td>Derechos de mercado</td><td>Comisiones y gastos bancarios</td><td>El que figure en el comprobante</td></tr>
-<tr><td>Retención de Ganancias u otra</td><td>Retenciones sufridas, de tipo Activo corriente</td><td>Vacío</td></tr>
+<tr><td>Retención de Ganancias u otra</td><td>Retenciones sufridas, de tipo Activo corriente</td><td>No lleva</td></tr>
 </tbody>
 </table>
+<p>En los productos de retención, marcar además <strong>Retención de inversiones</strong> en la solapa Contabilidad. Ver <a href="kt-article:retenciones">Retenciones</a>.</p>
 <p>También son servicios. Se agregan en el perfil, en <strong>Productos de cargos</strong>: solo esos se pueden elegir en las operaciones y al cobrar un plazo fijo.</p>
 <h2>4. Crear los perfiles contables</h2>
 <p>En <em>Inversiones &gt; Configuración &gt; Perfiles contables</em> (administrador), uno por cada columna que se use:</p>
@@ -145,7 +147,7 @@
 <tbody>
 <tr><td>Método de medición</td><td>Valor razonable</td><td>Valor razonable</td><td>Valor razonable</td><td>Costo amortizado</td></tr>
 <tr><td>Diario de compras de activos</td><td>Compras de activos financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
-<tr><td>Diario de compras de cargos</td><td>Compras fiscal</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
+<tr><td>Diario de compras de cargos</td><td>Vacío: usa el de los ajustes</td><td>Igual</td><td>Igual</td><td>Igual</td></tr>
 <tr><td>Diario de resultados</td><td>Resultados financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
 <tr><td>Cuenta a pagar de inversiones</td><td>Inversiones a pagar</td><td>La misma</td><td>La misma</td><td>La misma</td></tr>
 <tr><td>Intereses ganados y perdidos</td><td>Generales</td><td>Generales</td><td>Generales</td><td>Las de plazos fijos</td></tr>
@@ -155,7 +157,7 @@
 <tr><td>Diferencia por tipo de dólar</td><td>No</td><td>Sí</td><td>No</td><td>No</td></tr>
 <tr><td>Cuenta de ajuste por índice</td><td>No</td><td>No</td><td>No</td><td>Solo para UVA. Opcional: vacía, usa las de intereses</td></tr>
 <tr><td>Ingresos por dividendos</td><td>Sí</td><td>Sí</td><td>No</td><td>No</td></tr>
-<tr><td>Productos de cargos</td><td>Comisión y derechos</td><td>Comisión, derechos y retención</td><td>Los que cobre el fondo</td><td>Retenciones</td></tr>
+<tr><td>Productos de cargos</td><td>Comisión, derechos y retención</td><td>Comisión, derechos y retención</td><td>Los que cobre el fondo</td><td>Retenciones</td></tr>
 </tbody>
 </table>
 <p>Después, asignarlos:</p>
@@ -166,6 +168,7 @@
 </ol>
 <p><strong>Valor razonable</strong> actualiza a precio de mercado y toma como gasto los cargos de compra. Con <strong>Costo</strong> o <strong>Costo amortizado</strong> no se ajusta a mercado y esos cargos forman parte del costo. El interés de los plazos fijos se devenga con cualquiera de los tres.</p>
 <h2>5. Qué asientos se generan</h2>
+<p>Esta sección muestra la forma de cada asiento. Los ejemplos con importes, mes a mes, están en <a href="kt-article:devengamientos">Devengamientos y resultados</a>.</p>
 <h3>Compra</h3>
 <table class="table table-bordered">
 <thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
@@ -218,7 +221,7 @@
 <tr><td>Cobro (asiento)</td><td>Intereses ganados</td><td></td><td>Interés que faltaba devengar</td></tr>
 </tbody>
 </table>
-<p>Las retenciones van en la factura de cargos.</p>
+<p>Las retenciones van en su propio documento. Ver <a href="kt-article:retenciones">Retenciones</a>.</p>
 <h3>Plazo fijo UVA</h3>
 <p>Los mismos documentos, con una línea más para el ajuste:</p>
 <table class="table table-bordered">
@@ -256,4 +259,4 @@
 </table>
 <h3>Sin asiento</h3>
 <p>Los splits y los cambios de método de costo no generan asiento. Las transferencias de títulos tampoco, salvo que cambie la cuenta de Inversiones.</p>
-<p><strong>A validar con el contador:</strong> las cuentas y el método de medición sugeridos para cada perfil, las retenciones como activo y su registro en el diario fiscal de compras, el tratamiento de los cargos y su comprobante, los asientos de valuación, los dividendos y los plazos fijos con sus retenciones, y el uso de MEP o CCL en la contabilidad.</p>
+<p><strong>A validar con el contador:</strong> las cuentas y el método de medición sugeridos para cada perfil, las retenciones como activo, el comprobante de cada entidad y el uso de MEP o CCL en la contabilidad.</p>

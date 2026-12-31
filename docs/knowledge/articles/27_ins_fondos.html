@@ -1,0 +1,24 @@
+<h1>Fondos comunes: implementación y gestión</h1>
+<p>Suscripciones y rescates, muchas veces para colocar excedentes de caja por pocos días.</p>
+<h2>Cómo se implementa</h2>
+<ol>
+<li>Crear las cuentas, el producto y el perfil <strong>Fondos comunes</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>. Se miden a valor razonable.</li>
+<li>En el tipo de instrumento <strong>Fondo común de inversión</strong>, elegir el producto del activo y el perfil.</li>
+<li>Crear la cuenta en el banco o la gerente.</li>
+<li>Traer los fondos del <a href="kt-article:maestros">catálogo de mercado</a> y revisar que la base de precio coincida con cómo se publica la cuotaparte.</li>
+<li>Definir quién carga el valor de cuotaparte.</li>
+</ol>
+<h2>Qué gestiona finanzas</h2>
+<table class="table table-bordered">
+<thead><tr><th>Decisión</th><th>Qué mirar</th></tr></thead>
+<tbody>
+<tr><td>Cuánto rinde la caja colocada</td><td>% de rendimiento del fondo en la posición</td></tr>
+<tr><td>Cuánto se puede rescatar</td><td>Cantidad y valor de mercado. El plazo de rescate está en el reglamento del fondo: el módulo no lo controla</td></tr>
+<tr><td>Comparar fondos</td><td>Posición agrupada por instrumento</td></tr>
+</tbody>
+</table>
+<h2>Cómo se registra el resultado</h2>
+<p>El fondo no paga interés: su rendimiento está en el valor de la cuotaparte. Se registra en cada valuación, como resultado por tenencia.</p>
+<p><strong>Ejemplo:</strong> 1.000.000 de cuotapartes a 100 cada 1.000 son 100.000. A fin de mes el valor es 104: se registran 4.000. Después se rescatan 400.000 a 106: entran 42.400 y el rescate registra 800, porque los otros 1.600 ya estaban reconocidos.</p>
+<p>Los asientos están en <a href="kt-article:devengamientos">Devengamientos y resultados</a>.</p>
+<p><strong>Ver también:</strong> <a href="kt-article:fondos">Fondos comunes de inversión</a>.</p>

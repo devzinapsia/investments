@@ -1,0 +1,37 @@
+<h1>Guía por instrumento</h1>
+<p>Para cada tipo de inversión: cómo se implementa, qué gestiona el gerente de finanzas y cómo se registra su resultado.</p>
+<h2>Índice</h2>
+<ul>
+<li><a href="kt-article:ins_acciones">Acciones argentinas</a></li>
+<li><a href="kt-article:ins_cedears">CEDEARs y acciones del exterior</a></li>
+<li><a href="kt-article:ins_fondos">Fondos comunes de inversión</a></li>
+<li><a href="kt-article:ins_plazos">Plazos fijos</a></li>
+<li><a href="kt-article:ins_bonos">Bonos, obligaciones negociables y letras</a></li>
+</ul>
+<h2>Comparación</h2>
+<table class="table table-bordered">
+<thead><tr><th>Instrumento</th><th>Cómo gana</th><th>Cuándo se registra</th><th>Qué hay que cargar para el cierre</th><th>Tiene vencimiento</th></tr></thead>
+<tbody>
+<tr><td>Acciones argentinas</td><td>Suba de precio y dividendos</td><td>Precio: en la valuación. Dividendo: al cobrarlo</td><td>Precio</td><td>No</td></tr>
+<tr><td>CEDEARs y exterior</td><td>Lo anterior y el tipo de cambio</td><td>Igual, con el cambio por separado</td><td>Precio y dólar</td><td>No</td></tr>
+<tr><td>Fondos comunes</td><td>Suba de la cuotaparte</td><td>En la valuación</td><td>Valor de cuotaparte</td><td>No</td></tr>
+<tr><td>Plazos fijos</td><td>Interés, y ajuste en los UVA</td><td>Se devenga en cada valuación</td><td>Nada. En UVA, el índice</td><td>Sí</td></tr>
+<tr><td>Bonos</td><td>Renta y precio</td><td>Precio: en la valuación. Renta: al cobrarla</td><td>Precio, y dólar si cotiza en dólares</td><td>Sí</td></tr>
+</tbody>
+</table>
+<h2>Lo que mira el gerente de finanzas</h2>
+<p>Con el permiso <strong>Lectura</strong> ve la posición, las operaciones y los precios sin poder modificar nada. Ver <a href="kt-article:modulo">Parametrización del módulo</a>.</p>
+<table class="table table-bordered">
+<thead><tr><th>Pregunta</th><th>Dónde se responde</th></tr></thead>
+<tbody>
+<tr><td>¿Cuánto hay invertido y dónde?</td><td><em>Posición &gt; Posición actual</em>, agrupada por entidad</td></tr>
+<tr><td>¿Cuánto se ganó?</td><td>Columnas <strong>Ganancia</strong> y <strong>% de rendimiento</strong>. Es la ganancia de lo que sigue en cartera: lo ya vendido o cobrado está en la contabilidad</td></tr>
+<tr><td>¿Y en dólares?</td><td>Botones <strong>Dólar oficial</strong>, <strong>MEP</strong> y <strong>CCL</strong></td></tr>
+<tr><td>¿Está muy concentrado?</td><td>Columna <strong>% de cartera</strong>, o la vista de gráfico</td></tr>
+<tr><td>¿Cómo estaba a fin del mes pasado?</td><td><em>Posición &gt; Posición a una fecha</em></td></tr>
+<tr><td>¿Qué dinero entra y cuándo?</td><td>Calendarios de <em>Plazos fijos</em> y de <em>Pagos de bonos</em></td></tr>
+<tr><td>¿Qué resultado va al balance?</td><td><em>Valuaciones</em>: el resultado por precio o interés y el de cambio, por separado</td></tr>
+</tbody>
+</table>
+<p><img class="img-fluid" src="kt-image:posicion" alt="Posición por entidad, con costo, valor de mercado y ganancia"/></p>
+<p><em>Posición por entidad, con costo, valor de mercado y ganancia</em></p>

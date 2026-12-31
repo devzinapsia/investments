@@ -1,0 +1,62 @@
+<h1>Retenciones</h1>
+<p>Son impuestos que la entidad <strong>descuenta antes de pagar</strong>. Pueden aparecer en dividendos, renta de bonos, intereses de plazos fijos y ventas. Si la entidad no descuenta nada, no hay que cargar nada.</p>
+<p><img class="img-fluid" src="kt-image:retencion" alt="Qué pasa con cada parte de un dividendo de 1.000"/></p>
+<p><em>Qué pasa con cada parte de un dividendo de 1.000</em></p>
+<h2>No son una comisión</h2>
+<table class="table table-bordered">
+<thead><tr><th></th><th>Comisión</th><th>Retención</th></tr></thead>
+<tbody>
+<tr><td>Qué es</td><td>El precio de un servicio</td><td>Un impuesto propio que la entidad ingresa por cuenta de la empresa</td></tr>
+<tr><td>Cuándo aparece</td><td>En compras, ventas y cobros</td><td>Solo cuando la entidad paga</td></tr>
+<tr><td>Cuenta</td><td>Gasto. Si la inversión no se mide a valor razonable, la comisión de compra es parte del costo</td><td>Activo, si se puede computar contra un impuesto propio. Gasto, si no se recupera</td></tr>
+<tr><td>IVA</td><td>Puede llevar</td><td>No lleva</td></tr>
+<tr><td>Documento</td><td>Factura de cargos, en un diario fiscal o no fiscal</td><td>Documento de retenciones, en un diario no fiscal: no entra en el libro de IVA</td></tr>
+</tbody>
+</table>
+<h2>Configurarlas</h2>
+<ol>
+<li>En Contabilidad, crear la cuenta <strong>Retenciones sufridas</strong>, de tipo Activo corriente. Puede haber una por impuesto.</li>
+<li>Crear un producto de tipo <strong>Servicio</strong> por cada retención, con esa cuenta en <strong>Cuenta de gastos</strong>.</li>
+<li>En la solapa <strong>Contabilidad</strong> del producto, marcar <strong>Retención de inversiones</strong>.</li>
+<li>Agregarlo en los <strong>Productos de cargos</strong> de los perfiles que lo usen.</li>
+<li>Opcional: elegir en los ajustes el <strong>Diario de las retenciones</strong>, de compras y sin documentos fiscales. Vacío, se usa el de compras de activos.</li>
+</ol>
+<p><img class="img-fluid" src="kt-image:producto_retencion" alt="Producto de una retención, con su marca"/></p>
+<p><em>Producto de una retención, con su marca</em></p>
+<h2>Cargarlas</h2>
+<table class="table table-bordered">
+<thead><tr><th>Dónde</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td>Dividendo o venta</td><td>Solapa <strong>Cargos</strong> de la operación</td></tr>
+<tr><td>Plazo fijo</td><td>Ventana de <strong>Cobrar</strong>, <strong>Renovar</strong> o <strong>Precancelar</strong></td></tr>
+<tr><td>Bono</td><td>Solapa <strong>Retenciones y cargos</strong> del cobro, una línea por cuenta</td></tr>
+</tbody>
+</table>
+<p>Se carga el importe de la liquidación: el módulo no calcula alícuotas.</p>
+<h2>Ejemplo: dividendo</h2>
+<p>Corresponden 1.000, retienen 100 y se acreditan 900.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>Nota de crédito (dividendo)</td><td>Inversiones a pagar</td><td>1.000</td><td></td></tr>
+<tr><td>Nota de crédito (dividendo)</td><td>Dividendos ganados</td><td></td><td>1.000</td></tr>
+<tr><td>Documento de retenciones</td><td>Retenciones sufridas</td><td>100</td><td></td></tr>
+<tr><td>Documento de retenciones</td><td>Inversiones a pagar</td><td></td><td>100</td></tr>
+<tr><td>Cobro del banco</td><td>Banco</td><td>900</td><td></td></tr>
+<tr><td>Cobro del banco</td><td>Inversiones a pagar</td><td></td><td>900</td></tr>
+</tbody>
+</table>
+<p>Odoo muestra el documento de retenciones con el título «Factura de proveedor», porque usa el mismo formato. Se distingue por su diario, y no lleva impuestos ni número fiscal.</p>
+<p>El ingreso queda completo, en 1.000. Los 100 quedan en el activo hasta usarlos en la declaración del impuesto. <strong>Inversiones a pagar</strong> queda en cero.</p>
+<p><img class="img-fluid" src="kt-image:asiento_retencion" alt="El documento de la retención en Contabilidad"/></p>
+<p><em>El documento de la retención en Contabilidad</em></p>
+<h2>Ejemplo: plazo fijo</h2>
+<p>Vence 1.000.000 con 30.000 de interés y retienen 1.500. Se crea la nota de crédito por 1.030.000 y el documento de retenciones por 1.500. El banco acredita 1.028.500.</p>
+<h2>Preguntas</h2>
+<h3>¿Hay que completar un número de comprobante?</h3>
+<p>No. El documento se publica al confirmar, salvo que los ajustes dejen las operaciones en borrador.</p>
+<h3>Ya usaba un producto para las retenciones. ¿Qué cambia?</h3>
+<p>Sin la marca, sigue saliendo en la factura de cargos, como antes. Con la marca, las operaciones nuevas usan el documento propio. Lo ya confirmado no cambia.</p>
+<h3>¿El módulo emite el certificado o la declaración?</h3>
+<p>No. Registra lo retenido, para que el contador lo compute con el certificado de la entidad.</p>
+<p><strong>A validar con el contador:</strong> si cada retención es recuperable y en qué cuenta va.</p>

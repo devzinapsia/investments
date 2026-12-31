@@ -9,6 +9,13 @@
       "body": "articles/00_inversiones.html"
     },
     {
+      "key": "guia_visual",
+      "parent": "inversiones",
+      "name": "Guía visual",
+      "icon": "🖼️",
+      "body": "articles/23_guia_visual.html"
+    },
+    {
       "key": "implementador",
       "parent": "inversiones",
       "name": "Guía del implementador",
@@ -23,6 +30,48 @@
       "body": "articles/02_usuario.html"
     },
     {
+      "key": "instrumentos",
+      "parent": "inversiones",
+      "name": "Guía por instrumento",
+      "icon": "🧭",
+      "body": "articles/24_instrumentos.html"
+    },
+    {
+      "key": "ins_acciones",
+      "parent": "instrumentos",
+      "name": "Acciones argentinas",
+      "icon": "📈",
+      "body": "articles/25_ins_acciones.html"
+    },
+    {
+      "key": "ins_cedears",
+      "parent": "instrumentos",
+      "name": "CEDEARs y acciones del exterior",
+      "icon": "🌎",
+      "body": "articles/26_ins_cedears.html"
+    },
+    {
+      "key": "ins_fondos",
+      "parent": "instrumentos",
+      "name": "Fondos comunes: implementación y gestión",
+      "icon": "💼",
+      "body": "articles/27_ins_fondos.html"
+    },
+    {
+      "key": "ins_plazos",
+      "parent": "instrumentos",
+      "name": "Plazos fijos: implementación y gestión",
+      "icon": "🔒",
+      "body": "articles/28_ins_plazos.html"
+    },
+    {
+      "key": "ins_bonos",
+      "parent": "instrumentos",
+      "name": "Bonos: implementación y gestión",
+      "icon": "📜",
+      "body": "articles/29_ins_bonos.html"
+    },
+    {
       "key": "conceptos",
       "parent": "usuario",
       "name": "Conceptos básicos",
@@ -35,6 +84,13 @@
       "name": "Parametrización contable",
       "icon": "🏦",
       "body": "articles/04_contable.html"
+    },
+    {
+      "key": "retenciones",
+      "parent": "implementador",
+      "name": "Retenciones",
+      "icon": "✂️",
+      "body": "articles/31_retenciones.html"
     },
     {
       "key": "modulo",
@@ -147,6 +203,13 @@
       "name": "Valuación de fin de mes",
       "icon": "📅",
       "body": "articles/17_valuacion.html"
+    },
+    {
+      "key": "devengamientos",
+      "parent": "usuario",
+      "name": "Devengamientos y resultados",
+      "icon": "🧮",
+      "body": "articles/30_devengamientos.html"
     },
     {
       "key": "faq_implementador",

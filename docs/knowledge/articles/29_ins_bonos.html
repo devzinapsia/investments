@@ -1,0 +1,30 @@
+<h1>Bonos: implementación y gestión</h1>
+<p>Títulos que pagan renta y devuelven el capital según un cronograma.</p>
+<h2>Cómo se implementa</h2>
+<ol>
+<li>Instalar el módulo <strong>Inversiones: bonos</strong>.</li>
+<li>Crear las cuentas, el producto y el perfil <strong>Bonos</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>. Por ahora, solo a valor razonable.</li>
+<li>En el tipo de instrumento <strong>Bono soberano</strong>, elegir el producto del activo y el perfil. Repetir en los demás tipos que se usen.</li>
+<li>Crear cada bono con su <a href="kt-article:bonos">cronograma</a> y controlarlo con las condiciones de emisión.</li>
+<li>Elegir el <a href="kt-article:dolar">dólar</a> de los que cotizan en dólares.</li>
+<li>Elegir en los ajustes a quién avisar los pagos y cuántos días antes.</li>
+</ol>
+<p><strong>Todavía no se pueden cargar</strong> bonos comprados antes de usar el módulo que ya hayan cobrado amortizaciones.</p>
+<h2>Qué gestiona finanzas</h2>
+<table class="table table-bordered">
+<thead><tr><th>Decisión</th><th>Qué mirar</th></tr></thead>
+<tbody>
+<tr><td>Qué se cobra y cuándo</td><td><em>Operaciones &gt; Pagos de bonos</em>, en lista o calendario, con el importe estimado</td></tr>
+<tr><td>Si está caro o barato</td><td>% de paridad: precio sobre valor técnico</td></tr>
+<tr><td>Cuánto capital falta devolver</td><td>Valor residual</td></tr>
+<tr><td>Mantener o vender antes del vencimiento</td><td>Ganancia en la posición y próximos pagos</td></tr>
+</tbody>
+</table>
+<p><img class="img-fluid" src="kt-image:bono" alt="Bono con su cronograma y sus valores de hoy"/></p>
+<p><em>Bono con su cronograma y sus valores de hoy</em></p>
+<h2>Cómo se registra el resultado</h2>
+<p>El precio de mercado ya incluye el interés corrido. Por eso el interés <strong>no se devenga con un asiento propio</strong>: queda dentro del resultado por tenencia de la valuación. La renta es ingreso al cobrarla. La posición muestra el interés corrido solo como información.</p>
+<p><strong>Ejemplo:</strong> 100.000 nominales a 62, o sea 62.000. A fin de mes valen 66.000: se registran 4.000. Después pagan 2 de renta y 10 de amortización cada 100: entran 12.000. La renta suma 2.000 de ingreso. La amortización baja el 10 % del valor contable, 6.600, y deja 3.400 de resultado.</p>
+<p>Como el precio baja después del pago, la valuación siguiente suele compensar parte de la renta. El total del período es el correcto.</p>
+<p>Los asientos están en <a href="kt-article:devengamientos">Devengamientos y resultados</a>.</p>
+<p><strong>Ver también:</strong> <a href="kt-article:bonos">Bonos, obligaciones negociables y letras</a> y <a href="kt-article:retenciones">Retenciones</a>.</p>

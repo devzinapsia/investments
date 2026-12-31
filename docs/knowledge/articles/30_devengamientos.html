@@ -1,0 +1,106 @@
+<h1>Devengamientos y resultados</h1>
+<p>Cuándo se reconoce lo que gana cada inversión, y con qué asiento. <strong>Devengar</strong> es registrar un resultado cuando se genera, aunque todavía no se haya cobrado.</p>
+<table class="table table-bordered">
+<thead><tr><th>Instrumento</th><th>Qué se registra en la valuación</th><th>Cuentas</th><th>Qué queda para el cobro o la venta</th></tr></thead>
+<tbody>
+<tr><td>Plazo fijo tradicional</td><td>Interés de los días transcurridos</td><td>Inversiones contra Intereses ganados</td><td>El interés que falta</td></tr>
+<tr><td>Plazo fijo UVA</td><td>Ajuste del capital e interés, por separado</td><td>Inversiones contra Ajuste UVA e Intereses ganados</td><td>El ajuste y el interés que faltan</td></tr>
+<tr><td>Plazo fijo en moneda extranjera</td><td>Interés y diferencia de cambio</td><td>Inversiones contra Intereses ganados y Diferencia de cambio</td><td>Lo que falta de cada uno</td></tr>
+<tr><td>Acciones</td><td>Variación del precio</td><td>Inversiones contra Resultado por tenencia</td><td>La variación desde la última valuación. Dividendos: al cobrarlos</td></tr>
+<tr><td>CEDEARs y exterior</td><td>Variación del precio y del tipo de cambio</td><td>Inversiones contra Resultado por tenencia y Diferencia de cambio</td><td>Igual que las acciones</td></tr>
+<tr><td>Fondos comunes</td><td>Variación de la cuotaparte</td><td>Inversiones contra Resultado por tenencia</td><td>La variación desde la última valuación</td></tr>
+<tr><td>Bonos</td><td>Variación del precio, con el interés corrido incluido</td><td>Inversiones contra Resultado por tenencia</td><td>La renta y el resultado de la amortización</td></tr>
+</tbody>
+</table>
+<p>Todo se registra con la misma <a href="kt-article:valuacion">valuación</a>, que se hace a mano en cada cierre. Cada una registra <strong>solo lo que cambió desde la anterior</strong>. Si hay pérdida, el asiento se invierte.</p>
+<p><img class="img-fluid" src="kt-image:devenga" alt="El mismo plazo fijo, mes a mes"/></p>
+<p><em>El mismo plazo fijo, mes a mes</em></p>
+<h2>Ejemplos con asientos</h2>
+<p>Son de una empresa ficticia que valúa el 30/11 y el 31/12.</p>
+<h3>Plazo fijo tradicional</h3>
+<p>1.000.000 a 30 días con TNA 36,5 %, del 10/11 al 10/12. Con una retención de 1.500 al cobrar.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>10/11. Factura</td><td>Inversiones: plazos fijos</td><td>1.000.000</td><td></td></tr>
+<tr><td>10/11. Factura</td><td>Inversiones a pagar</td><td></td><td>1.000.000</td></tr>
+<tr><td>30/11. <strong>Devengamiento</strong>, 20 días</td><td>Inversiones: plazos fijos</td><td>20.000</td><td></td></tr>
+<tr><td>30/11. <strong>Devengamiento</strong>, 20 días</td><td>Intereses ganados</td><td></td><td>20.000</td></tr>
+<tr><td>10/12. Nota de crédito</td><td>Inversiones a pagar</td><td>1.030.000</td><td></td></tr>
+<tr><td>10/12. Nota de crédito</td><td>Inversiones: plazos fijos</td><td></td><td>1.030.000</td></tr>
+<tr><td>10/12. Asiento, 10 días</td><td>Inversiones: plazos fijos</td><td>10.000</td><td></td></tr>
+<tr><td>10/12. Asiento, 10 días</td><td>Intereses ganados</td><td></td><td>10.000</td></tr>
+<tr><td>10/12. Retención</td><td>Retenciones sufridas</td><td>1.500</td><td></td></tr>
+<tr><td>10/12. Retención</td><td>Inversiones a pagar</td><td></td><td>1.500</td></tr>
+</tbody>
+</table>
+<p>El interés total es 30.000: 20.000 en noviembre y 10.000 en diciembre. El banco acredita 1.028.500.</p>
+<h3>Plazo fijo UVA</h3>
+<p>1.000.000 a 73 días con tasa del 1 %, desde el 10/11. El UVA vale 1.000 al constituir, 1.020 el 30/11 y 1.045 el 31/12.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>30/11. Valuación</td><td>Inversiones: plazos fijos</td><td>20.558,90</td><td></td></tr>
+<tr><td>30/11. Valuación</td><td>Ajuste UVA</td><td></td><td>20.000,00</td></tr>
+<tr><td>30/11. Valuación</td><td>Intereses ganados</td><td></td><td>558,90</td></tr>
+<tr><td>31/12. Valuación</td><td>Inversiones: plazos fijos</td><td>25.901,24</td><td></td></tr>
+<tr><td>31/12. Valuación</td><td>Ajuste UVA</td><td></td><td>25.000,00</td></tr>
+<tr><td>31/12. Valuación</td><td>Intereses ganados</td><td></td><td>901,24</td></tr>
+</tbody>
+</table>
+<h3>Acciones</h3>
+<p>100 compradas a 1.000. El 30/11 valen 1.100. El 18/12 se venden 40 a 1.150. El 31/12 valen 1.120.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>30/11. Valuación</td><td>Inversiones: acciones</td><td>10.000</td><td></td></tr>
+<tr><td>30/11. Valuación</td><td>Ganancia por tenencia</td><td></td><td>10.000</td></tr>
+<tr><td>18/12. Nota de crédito</td><td>Inversiones a pagar</td><td>46.000</td><td></td></tr>
+<tr><td>18/12. Nota de crédito</td><td>Inversiones: acciones</td><td></td><td>46.000</td></tr>
+<tr><td>18/12. Asiento de resultado</td><td>Inversiones: acciones</td><td>2.000</td><td></td></tr>
+<tr><td>18/12. Asiento de resultado</td><td>Ganancia por venta</td><td></td><td>2.000</td></tr>
+<tr><td>31/12. Valuación, 60 acciones</td><td>Inversiones: acciones</td><td>1.200</td><td></td></tr>
+<tr><td>31/12. Valuación, 60 acciones</td><td>Ganancia por tenencia</td><td></td><td>1.200</td></tr>
+</tbody>
+</table>
+<h3>CEDEARs</h3>
+<p>50 a USD 10 con CCL 1.500. El 30/11 valen USD 11 con CCL 1.550.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>30/11. Valuación</td><td>Inversiones: CEDEARs</td><td>102.500</td><td></td></tr>
+<tr><td>30/11. Valuación</td><td>Ganancia por tenencia</td><td></td><td>77.500</td></tr>
+<tr><td>30/11. Valuación</td><td>Diferencia de cambio</td><td></td><td>25.000</td></tr>
+</tbody>
+</table>
+<h3>Fondos comunes</h3>
+<p>1.000.000 de cuotapartes a 100 cada 1.000. El 30/11 valen 104. El 18/12 se rescatan 400.000 a 106.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>30/11. Valuación</td><td>Inversiones: fondos comunes</td><td>4.000</td><td></td></tr>
+<tr><td>30/11. Valuación</td><td>Ganancia por tenencia</td><td></td><td>4.000</td></tr>
+<tr><td>18/12. Nota de crédito</td><td>Inversiones a pagar</td><td>42.400</td><td></td></tr>
+<tr><td>18/12. Nota de crédito</td><td>Inversiones: fondos comunes</td><td></td><td>42.400</td></tr>
+<tr><td>18/12. Asiento de resultado</td><td>Inversiones: fondos comunes</td><td>800</td><td></td></tr>
+<tr><td>18/12. Asiento de resultado</td><td>Ganancia por venta</td><td></td><td>800</td></tr>
+</tbody>
+</table>
+<h3>Bonos</h3>
+<p>100.000 nominales a 62. El 30/11 valen 66. El 15/12 pagan 2 de renta y 10 de amortización cada 100. El 31/12 valen 60.</p>
+<table class="table table-bordered">
+<thead><tr><th>Documento</th><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead>
+<tbody>
+<tr><td>30/11. Valuación</td><td>Inversiones: bonos</td><td>4.000</td><td></td></tr>
+<tr><td>30/11. Valuación</td><td>Ganancia por tenencia</td><td></td><td>4.000</td></tr>
+<tr><td>15/12. Nota de crédito</td><td>Inversiones a pagar</td><td>12.000</td><td></td></tr>
+<tr><td>15/12. Nota de crédito</td><td>Intereses ganados, por la renta</td><td></td><td>2.000</td></tr>
+<tr><td>15/12. Nota de crédito</td><td>Inversiones: bonos, por la amortización</td><td></td><td>10.000</td></tr>
+<tr><td>15/12. Asiento de resultado</td><td>Inversiones: bonos</td><td>3.400</td><td></td></tr>
+<tr><td>15/12. Asiento de resultado</td><td>Ganancia por venta</td><td></td><td>3.400</td></tr>
+<tr><td>31/12. Valuación</td><td>Inversiones: bonos</td><td>600</td><td></td></tr>
+<tr><td>31/12. Valuación</td><td>Ganancia por tenencia</td><td></td><td>600</td></tr>
+</tbody>
+</table>
+<h2>Si no se valúa</h2>
+<p>El resultado no se pierde: aparece todo junto en la valuación siguiente, el cobro o la venta. Pero queda en otro mes.</p>

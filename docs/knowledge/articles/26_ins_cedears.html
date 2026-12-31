@@ -1,0 +1,25 @@
+<h1>CEDEARs y acciones del exterior</h1>
+<p>Inversiones cuyo valor depende del precio y también del dólar.</p>
+<h2>Cómo se implementa</h2>
+<ol>
+<li>Crear las cuentas, el producto y el perfil <strong>CEDEARs y acciones del exterior</strong>. Ver <a href="kt-article:contable">Parametrización contable</a>. Incluye las cuentas de diferencia de cambio.</li>
+<li>En el tipo de instrumento <strong>CEDEAR</strong>, elegir el producto del activo y el perfil. Hacer lo mismo con <strong>Acción del exterior</strong>.</li>
+<li>Decidir con qué <a href="kt-article:dolar">dólar</a> se pasa a pesos: oficial, MEP o CCL. Queda fijo con la primera operación.</li>
+<li>Crear la cuenta en la ALyC, con un diario en pesos y otro en dólares.</li>
+<li>Definir quién carga cada día el precio y el dólar elegido.</li>
+</ol>
+<h2>Qué gestiona finanzas</h2>
+<table class="table table-bordered">
+<thead><tr><th>Decisión</th><th>Qué mirar</th></tr></thead>
+<tbody>
+<tr><td>Cuánto se ganó por el activo y cuánto por el dólar</td><td>La valuación los muestra separados</td></tr>
+<tr><td>Rendimiento real en dólares</td><td>Posición con el botón CCL o MEP</td></tr>
+<tr><td>Exposición al dólar</td><td>% de cartera del tipo CEDEAR y del exterior</td></tr>
+<tr><td>Vender en pesos o en dólares</td><td>El resultado de cada operación; la moneda se elige al cargarla</td></tr>
+</tbody>
+</table>
+<h2>Cómo se registra el resultado</h2>
+<p>No hay interés que devengar. La valuación separa precio y tipo de cambio cuando la compra y el precio están en la misma moneda extranjera.</p>
+<p><strong>Ejemplo:</strong> 50 CEDEARs a USD 10 con CCL 1.500 son 750.000. A fin de mes valen USD 11 con CCL 1.550, o sea 852.500. De los 102.500 de ganancia, 77.500 son del precio y 25.000, del tipo de cambio.</p>
+<p>Los asientos están en <a href="kt-article:devengamientos">Devengamientos y resultados</a>.</p>
+<p><strong>Ver también:</strong> <a href="kt-article:dolar">Dólar oficial, MEP y CCL</a>, <a href="kt-article:acciones">Comprar acciones y CEDEARs</a> y <a href="kt-article:cierre">Esperar el cierre de la rueda</a>.</p>
