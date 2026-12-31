@@ -12,6 +12,7 @@ from . import investment_cost_pool
 from . import investment_lot
 from . import investment_ledger
 from . import investment_operation
+from . import investment_operation_holding
 from . import investment_operation_waiting
 from . import investment_valuation
 from . import investment_operation_document
