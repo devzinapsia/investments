@@ -7,3 +7,5 @@ Accounting is set up first: this module only selects what already exists.
 #. Set there an accounting profile measured at **fair value**, if the default one is not.
 #. The types start with the official dollar. Each bond can use MEP or CCL instead, in the
    *Parameters* tab. Its first operation fixes it.
+#. In *Investments > Configuration > Settings*, choose who is notified of the payments and
+   how many days before.

@@ -9,10 +9,15 @@ from .common import BondCommon
 
 MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
-PUBLIC_METHODS = {"create", "write", "unlink", "action_generate", "action_recalculate", "action_save"}
+PUBLIC_METHODS = {"create", "write", "unlink", "action_generate", "action_recalculate", "action_save",
+                  "action_confirm", "action_cancel", "action_collect", "action_collect_payment", "action_open_operations",
+                  "action_open_payments", "action_open_bond_collection"}
 EDITORS = {"accountant", "admin"}
 MODELS = ("investment.bond.payment", "investment.bond.schedule", "investment.bond.schedule.line",
-          "investment.bond.import", "investment.bond.import.line")
+          "investment.bond.import", "investment.bond.import.line", "investment.bond.collection",
+          "investment.bond.collection.line", "investment.bond.collection.charge", "investment.bond.notice")
+READABLE = {"investment.bond.payment", "investment.bond.notice", "investment.bond.collection",
+            "investment.bond.collection.line", "investment.bond.collection.charge"}
 
 
 @tagged("post_install", "-at_install")
@@ -20,11 +25,12 @@ class TestSecurity(BondCommon):
 
     def test_access_matrix(self):
         for model in MODELS:
+            editors = EDITORS | {"operator"} if "collection" in model else set() if "notice" in model else EDITORS
             for role, user in {**self.users, "plain": self.plain_user}.items():
                 records = self.env[model].with_user(user)
                 for operation in ("create", "write", "unlink"):
-                    self.assertEqual(records.has_access(operation), role in EDITORS, "%s: %s on %s" % (role, operation, model))
-                if model == "investment.bond.payment":
+                    self.assertEqual(records.has_access(operation), role in editors, "%s: %s on %s" % (role, operation, model))
+                if model in READABLE:
                     self.assertEqual(records.has_access("read"), role != "plain")
 
     def test_public_methods_are_reviewed(self):

@@ -1,6 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare
+from odoo.tools import float_compare, format_date
 
 from .investment_bond_payment import AMOUNT_DIGITS
 
@@ -74,6 +74,15 @@ class InvestmentInstrument(models.Model):
     has_technical_value = fields.Boolean(string="Has technical value", compute="_compute_bond_values")
     has_parity = fields.Boolean(string="Has parity", compute="_compute_bond_values")
     has_holding = fields.Boolean(string="In portfolio", compute="_compute_has_holding", search="_search_has_holding")
+
+    has_pending_payments = fields.Boolean(string="Payments to collect", compute="_compute_has_pending_payments")
+
+    @api.depends("payment_ids.payment_date", "payment_ids.record_date")
+    @api.depends_context("company")
+    def _compute_has_pending_payments(self):
+        pending = self._get_pending_payments(self.env.company, fields.Date.context_today(self)).instrument_id
+        for instrument in self:
+            instrument.has_pending_payments = instrument in pending
 
     @api.onchange("type_id")
     def _onchange_type_id(self):
@@ -179,10 +188,85 @@ class InvestmentInstrument(models.Model):
     def _replace_schedule(self, vals_list):
         """Load a complete schedule instead of the current one."""
         self._check_schedule_access()
+        vals_list = list(vals_list)
         if not self._is_total_complete(vals["amortization_amount"] for vals in vals_list):
             raise UserError(self._get_total_message(vals["amortization_amount"] for vals in vals_list))
-        self.payment_ids.unlink()
+        limit = self._get_collected_dates().get(self)
+        if limit:
+            vals_list = self._skip_collected(vals_list, limit)
+        self.payment_ids.filtered(lambda item: not limit or item.payment_date > limit).unlink()
         self.env["investment.bond.payment"].create([{**vals, "instrument_id": self.id} for vals in vals_list])
+
+    def _skip_collected(self, vals_list, limit):
+        """The new schedule must have the same payments up to the last
+        collection. They are kept, and only the later ones are replaced."""
+        # Without the rate, which is only informative.
+        fields_list = ("income_amount", "amortization_amount")
+
+        def _key(day, record_date, amounts):
+            return day, record_date or False, *(round(amount or 0.0, AMOUNT_DIGITS) for amount in amounts)
+
+        current = {
+            _key(item.payment_date, item.record_date, [item[name] for name in fields_list])
+            for item in self.payment_ids if item.payment_date <= limit}
+        new = {
+            _key(vals["payment_date"], vals.get("record_date"), [vals.get(name) for name in fields_list])
+            for vals in vals_list if vals["payment_date"] <= limit}
+        if current != new:
+            raise UserError(_(
+                "%(bond)s has a collection of %(date)s: the payments up to that date must be the same as in the current "
+                "schedule.", bond=self.display_name, date=format_date(self.env, limit)))
+        return [vals for vals in vals_list if vals["payment_date"] > limit]
+
+    # ------------------------------------------------------------------
+    # Collections
+    # ------------------------------------------------------------------
+    def _get_collected_dates(self):
+        """Date of the last payment with a collection, in any company."""
+        # sudo: the schedule can be shared. Only the date is used.
+        groups = self.env["investment.bond.collection"].sudo()._read_group([
+            ("payment_id", "!=", False), ("instrument_id", "in", self.ids), ("state", "!=", "cancelled"),
+        ], ["instrument_id"], ["payment_date:max"])
+        return {self.browse(instrument.id): day for instrument, day in groups}
+
+    @api.model
+    def _get_portfolio_bonds(self, company):
+        """Bonds the company has or had."""
+        # sudo: only which ones, of the company given by the caller.
+        used = self.env["investment.cost.pool"].sudo().search([
+            ("company_id", "=", company.id), ("instrument_id.type_id.behavior", "=", "bond")])
+        return self.browse(used.instrument_id.ids)
+
+    def _get_pending_payments(self, company, day):
+        """Payments up to a date that the company has to collect and has not
+        registered. The only rule: it is used by the operations, the
+        valuations and the notices."""
+        bonds = self.filtered(lambda item: item.type_id.behavior == "bond")
+        payments = bonds.payment_ids.filtered(lambda item: item.payment_date and item.payment_date <= day)
+        if not payments:
+            return payments
+        # sudo: only which ones are registered, of the company of the caller.
+        done = self.env["investment.bond.collection"].sudo().search([
+            ("company_id", "=", company.id), ("payment_id", "in", payments.ids), ("state", "=", "confirmed")])
+        payments = payments.filtered(lambda item: item.id not in done.payment_id.ids)
+        held = payments._get_held(company)
+        return payments.filtered(lambda item: item in held)
+
+    def action_collect_payment(self):
+        """Collect the oldest payment the active company has pending."""
+        self.ensure_one()
+        self.check_access("read")
+        pending = self._get_pending_payments(self.env.company, fields.Date.context_today(self)).sorted("payment_date")
+        if not pending:
+            raise UserError(_("%(bond)s has no payments to collect.", bond=self.display_name))
+        return pending[0].action_collect()
+
+    def action_open_payments(self):
+        self.ensure_one()
+        self.check_access("read")
+        action = self.env["ir.actions.actions"]._for_xml_id("investment_bond.action_investment_bond_payment")
+        action.update(domain=[("instrument_id", "=", self.id)], context={})
+        return action
 
     @api.model
     def _get_total_message(self, amortizations):

@@ -16,11 +16,22 @@ financieras*.
   never zero.
 * **Operations:** purchases, sales, transfers and valuations of the base module. The
   nominals do not change with the amortizations.
+* **Collections:** each payment is registered once per company, for every account together,
+  with the nominals held at the record date. What the institution paid can be corrected,
+  and the withholdings added. It is confirmed or cancelled as a whole. The amortization
+  reduces the cost and the accumulated valuation; the income is a result.
+* **Payments and collections** have a list and a calendar; the collections, also a pivot and
+  a graph.
+* **Pending payments:** they stop the valuation of the bond, unless it is left out with a
+  reason, and its operations from the payment date on.
+* **Notices:** an activity before each payment, for the user chosen in the settings.
 * **Measurement:** only fair value for now.
 
-Not included yet: collection of the payments, amortized cost, CER, variable rate, dollar
-linked and dual bonds. Until the collections are available, a valuation after a payment
-shows a loss that does not exist: use it only for tests.
+Not included yet: amortized cost, CER, variable rate, dollar linked and dual bonds, and the
+opening balance of bonds with payments already collected.
+
+After uninstalling the module, the operations of the collections stay, but they can no
+longer be cancelled.
 
 The entries have to be validated by the accountant of each company before using
 them.
@@ -37,6 +48,8 @@ Accounting is set up first: this module only selects what already exists.
 #. Set there an accounting profile measured at **fair value**, if the default one is not.
 #. The types start with the official dollar. Each bond can use MEP or CCL instead, in the
    *Parameters* tab. Its first operation fixes it.
+#. In *Investments > Configuration > Settings*, choose who is notified of the payments and
+   how many days before.
 
 Usage
 =====
@@ -51,6 +64,10 @@ Usage
    official source.
 #. Buy, sell and transfer it in *Investments > Operations*, in original nominals and with
    the price for each 100. Load its prices and value it as the other investments.
+#. When a payment arrives, open *Investments > Operations > Payments of the bonds* and click
+   **Register collection**, or use the same button in the schedule of the bond. Review the
+   nominals, the income and the amortization, add the withholdings and confirm. Only
+   accountants cancel a collection.
 #. In the position, the filter **Bonds** and the optional columns show the maturity, the
    accrued interest, the residual value and the parity.
 

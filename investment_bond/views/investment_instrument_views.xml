@@ -15,6 +15,10 @@
                 <attribute name="readonly">type_behavior == 'bond'</attribute>
                 <attribute name="force_save">1</attribute>
             </field>
+            <div name="button_box" position="inside">
+                <button name="action_open_payments" type="object" class="oe_stat_button" icon="fa-calendar"
+                        string="Payments" invisible="not id or type_behavior != 'bond'"/>
+            </div>
             <page name="listings" position="before">
                 <page string="Schedule" name="bond_schedule" invisible="type_behavior != 'bond'">
                     <field name="is_schedule_complete" invisible="1"/>
@@ -35,6 +39,9 @@
                             <field name="parity" invisible="not has_parity"/>
                         </group>
                     </group>
+                    <button name="action_collect_payment" type="object" string="Register collection" class="btn-primary mb-2"
+                            invisible="not has_pending_payments" groups="investment_portfolio.group_investment_operator"/>
+                    <field name="has_pending_payments" invisible="1"/>
                     <div invisible="not id" groups="investment_portfolio.group_investment_accountant" class="mb-2">
                         <button name="%(action_investment_bond_schedule)d" type="action" string="Generate the schedule"
                                 class="btn-secondary me-2" context="{'default_instrument_id': id, 'dialog_size': 'extra-large'}"/>

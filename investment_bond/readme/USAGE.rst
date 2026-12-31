@@ -8,5 +8,9 @@
    official source.
 #. Buy, sell and transfer it in *Investments > Operations*, in original nominals and with
    the price for each 100. Load its prices and value it as the other investments.
+#. When a payment arrives, open *Investments > Operations > Payments of the bonds* and click
+   **Register collection**, or use the same button in the schedule of the bond. Review the
+   nominals, the income and the amortization, add the withholdings and confirm. Only
+   accountants cancel a collection.
 #. In the position, the filter **Bonds** and the optional columns show the maturity, the
    accrued interest, the residual value and the parity.

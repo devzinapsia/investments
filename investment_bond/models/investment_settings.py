@@ -1,0 +1,16 @@
+from odoo import api, fields, models
+
+
+class InvestmentSettings(models.TransientModel):
+    _inherit = "investment.settings"
+
+    bond_notice_user_id = fields.Many2one(
+        "res.users", string="Notify the payments to", ondelete="cascade",
+        domain="[('share', '=', False), ('company_ids', 'in', company_id)]")
+    bond_notice_days = fields.Integer(string="Days of notice before the payment", required=True)
+
+    @api.model
+    def _get_company_fields(self):
+        return {
+            **super()._get_company_fields(), "bond_notice_user_id": "investment_bond_notice_user_id",
+            "bond_notice_days": "investment_bond_notice_days"}

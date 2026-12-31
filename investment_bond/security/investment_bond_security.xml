@@ -6,6 +6,27 @@
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
 
+    <record id="investment_bond_collection_company_rule" model="ir.rule">
+        <field name="name">Investment bond collection: multi-company</field>
+        <field name="model_id" ref="model_investment_bond_collection"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="investment_bond_collection_line_company_rule" model="ir.rule">
+        <field name="name">Investment bond collection line: multi-company</field>
+        <field name="model_id" ref="model_investment_bond_collection_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="investment_bond_collection_charge_company_rule" model="ir.rule">
+        <field name="name">Investment bond collection charge: multi-company</field>
+        <field name="model_id" ref="model_investment_bond_collection_charge"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="investment_bond_notice_company_rule" model="ir.rule">
+        <field name="name">Investment bond notice: multi-company</field>
+        <field name="model_id" ref="model_investment_bond_notice"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
     <record id="investment_bond_schedule_own_rule" model="ir.rule">
         <field name="name">Investment bond schedule generator: own records</field>
         <field name="model_id" ref="model_investment_bond_schedule"/>

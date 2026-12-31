@@ -1,0 +1,23 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    investment_bond_notice_user_id = fields.Many2one(
+        "res.users", string="Notify the payments of the bonds to", ondelete="set null", tracking=True)
+    investment_bond_notice_days = fields.Integer(
+        string="Notice before the payments of the bonds", required=True, default=5, tracking=True)
+
+    _investment_bond_notice_days_not_negative = models.Constraint(
+        "CHECK (investment_bond_notice_days >= 0)", "The days of notice cannot be negative.")
+
+    @api.constrains("investment_bond_notice_user_id")
+    def _check_investment_bond_notice_user(self):
+        for company in self:
+            user = company.investment_bond_notice_user_id
+            if user and (company not in user.company_ids or not user.has_group("investment_portfolio.group_investment_reader")):
+                raise ValidationError(_(
+                    "%(user)s needs access to Investments and to %(company)s to be notified.",
+                    user=user.name, company=company.name))

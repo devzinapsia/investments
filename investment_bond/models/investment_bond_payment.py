@@ -1,7 +1,11 @@
+from bisect import bisect_right
+from datetime import timedelta
+from itertools import accumulate
+
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_compare, format_date
 
 # Digits of the amounts for each 100 nominals.
@@ -18,10 +22,12 @@ class InvestmentBondPayment(models.Model):
     _fixed_field = "instrument_id"
     _order = "instrument_id, payment_date, id"
     _rec_name = "payment_date"
+    _rec_names_search = ["instrument_id"]
 
     instrument_id = fields.Many2one(
         "investment.instrument", string="Bond", required=True, index=True, ondelete="cascade")
     company_id = fields.Many2one(related="instrument_id.company_id", store=True, index=True)
+    currency_id = fields.Many2one(related="instrument_id.currency_id", store=True)
     payment_date = fields.Date(string="Payment date", required=True)
     record_date = fields.Date(
         string="Record date",
@@ -36,6 +42,23 @@ class InvestmentBondPayment(models.Model):
         string="Residual value after", digits=(16, AMOUNT_DIGITS), compute="_compute_residual_after",
         help="Capital still to be paid back after this payment, for each 100 original nominals.",
     )
+
+    collection_ids = fields.One2many("investment.bond.collection", "payment_id", string="Collections")
+    # What the active company has to do with it: the bond can be shared.
+    status = fields.Selection(
+        [("none", "Not in portfolio"), ("upcoming", "Upcoming"), ("overdue", "To collect"), ("draft", "Draft collection"),
+         ("collected", "Collected")],
+        compute="_compute_status", search="_search_status",
+        help="To collect: the payment date has come and the collection was not registered.",
+    )
+    collection_id = fields.Many2one(
+        "investment.bond.collection", string="Collection", compute="_compute_status")
+    held_quantity = fields.Float(
+        string="Nominals", digits=(16, 6), compute="_compute_status",
+        help="The ones of the company at the record date, or today if it has not come yet.")
+    estimated_amount = fields.Monetary(
+        string="Amount", compute="_compute_status",
+        help="Income and amortization of those nominals, without withholdings. Once collected, what was registered.")
 
     _date_uniq = models.Constraint(
         "UNIQUE (instrument_id, payment_date)", "The bond already has a payment on that date.")
@@ -54,6 +77,133 @@ class InvestmentBondPayment(models.Model):
             before = payment.instrument_id.payment_ids.filtered(
                 lambda item, day=payment.payment_date: item.payment_date and day and item.payment_date <= day)
             payment.residual_after = 100 - sum(before.mapped("amortization_amount"))
+
+    @api.depends("instrument_id", "payment_date")
+    def _compute_display_name(self):
+        for payment in self:
+            payment.display_name = _(
+                "%(bond)s, %(date)s", bond=payment.instrument_id.ticker or payment.instrument_id.name,
+                date=format_date(self.env, payment.payment_date))
+
+    # ------------------------------------------------------------------
+    # What corresponds to each company
+    # ------------------------------------------------------------------
+    def _get_record_date(self):
+        self.ensure_one()
+        return self.record_date or self.payment_date and self.payment_date - timedelta(days=1)
+
+    def _get_held(self, company):
+        """Nominals of the company at the end of each record date.
+
+        :return: dict {payment: dict {account id: nominals}}, only with holding
+        """
+        Pool = self.env["investment.cost.pool"]
+        # sudo: only the nominals, of the company given by the caller.
+        groups = self.env["investment.ledger"].sudo()._read_group([
+            ("company_id", "=", company.id), ("instrument_id", "in", self.instrument_id._origin.ids),
+            ("account_id", "!=", False), ("quantity", "!=", 0),
+        ], ["instrument_id", "account_id", "date:day"], ["quantity:sum"])
+        movements = {}
+        for instrument, account, day, quantity in groups:
+            movements.setdefault(instrument.id, {}).setdefault(account.id, []).append((day, quantity))
+        balances = {
+            instrument: {
+                account: ([day for day, _quantity in sorted(items)],
+                          list(accumulate(quantity for _day, quantity in sorted(items))))
+                for account, items in accounts.items()}
+            for instrument, accounts in movements.items()}
+        result = {}
+        for payment in self.filtered("payment_date"):
+            held = {}
+            for account, (days, totals) in balances.get(payment.instrument_id._origin.id, {}).items():
+                index = bisect_right(days, payment._get_record_date())
+                if index and Pool._compare_quantity(totals[index - 1], 0) > 0:
+                    held[account] = Pool._round_quantity(totals[index - 1])
+            if held:
+                result[payment] = held
+        return result
+
+    @api.depends("payment_date", "record_date", "income_amount", "amortization_amount", "instrument_id", "collection_ids.state")
+    @api.depends_context("company")
+    def _compute_status(self):
+        company, today = self.env.company, fields.Date.context_today(self)
+        held = self._get_held(company)
+        collections = self.env["investment.bond.collection"].search([
+            ("payment_id", "in", self._origin.ids), ("company_id", "=", company.id), ("state", "!=", "cancelled")])
+        by_payment = {collection.payment_id: collection for collection in collections}
+        for payment in self:
+            collection = by_payment.get(payment._origin, collections.browse())
+            quantity = sum(held.get(payment, {}).values())
+            amount = payment.currency_id.round(
+                quantity * (payment.income_amount + payment.amortization_amount) / 100) if payment.currency_id else 0.0
+            if collection.state == "confirmed":
+                status, quantity = "collected", sum(collection.line_ids.mapped("quantity"))
+                amount = collection.income_amount + collection.amortization_amount
+            elif collection:
+                status = "draft"
+            elif not quantity:
+                status = "none"
+            else:
+                status = "overdue" if payment.payment_date <= today else "upcoming"
+            payment.update({
+                "status": status, "collection_id": collection.id, "held_quantity": quantity, "estimated_amount": amount})
+
+    def _search_status(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        bonds = self.env["investment.instrument"]._get_portfolio_bonds(self.env.company)
+        known = self.search([("instrument_id", "in", bonds.ids)])
+        found = known.filtered(lambda payment: payment.status in value).ids
+        if "none" in value:
+            others = known.filtered(lambda payment: payment.status not in value).ids
+            return [("id", "not in", others)]
+        return [("id", "in", found)]
+
+    def _get_amortization_ratio(self):
+        """Part of the capital still outstanding that this payment returns.
+        Always from the schedule, not from what the institution paid."""
+        self.ensure_one()
+        if float_compare(self.amortization_amount, 0, precision_digits=AMOUNT_DIGITS) <= 0:
+            return 0.0
+        if float_compare(self.residual_after, 0, precision_digits=AMOUNT_DIGITS) <= 0:
+            return 1.0
+        return self.amortization_amount / (self.residual_after + self.amortization_amount)
+
+    def _drop_notices(self, company=None):
+        # sudo: the notices are only written by the flow, of the given company
+        # or, if the payment changes, of every one.
+        domain = [("payment_id", "in", self.ids)]
+        if company:
+            domain.append(("company_id", "=", company.id))
+        self.env["investment.bond.notice"].sudo().search(domain)._drop()
+
+    def action_collect(self):
+        """Open the collection of the active company, or prepare its draft."""
+        self.ensure_one()
+        self.check_access("read")
+        collection = self.collection_id
+        if not collection:
+            collection = self.env["investment.bond.collection"].create({
+                "payment_id": self.id, "company_id": self.env.company.id})
+        return {
+            "type": "ir.actions.act_window", "res_model": collection._name, "res_id": collection.id,
+            "view_mode": "form", "views": [(False, "form")],
+        }
+
+    # ------------------------------------------------------------------
+    # Rows with a collection
+    # ------------------------------------------------------------------
+    def _check_not_collected(self):
+        """The amortizations before a collected payment set its part of the
+        capital: nothing up to its date can change."""
+        limits = self.instrument_id._get_collected_dates()
+        for payment in self:
+            limit = limits.get(payment.instrument_id)
+            if limit and payment.payment_date and payment.payment_date <= limit:
+                raise UserError(_(
+                    "%(bond)s has a collection of %(date)s: the payments up to that date cannot be changed. Cancel it, or "
+                    "delete it if it is a draft.",
+                    bond=payment.instrument_id.display_name, date=format_date(self.env, limit)))
 
     @api.constrains("instrument_id")
     def _check_bond(self):
@@ -81,13 +231,21 @@ class InvestmentBondPayment(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         payments = super().create(vals_list)
+        payments._check_not_collected()
         payments._log(_("Payments added to the schedule"))
         return payments
 
     def write(self, vals):
         names = [name for name in LOGGED_FIELDS if name in vals]
+        if names:
+            self._check_not_collected()
         old = {payment: ([payment[name] for name in names], payment._describe()) for payment in self}
         result = super().write(vals)
+        if names:
+            # Again: the new date can be before a collection.
+            self._check_not_collected()
+        if {"payment_date", "record_date"} & set(names):
+            self._drop_notices()
         for payment, (values, text) in old.items():
             changes = [
                 Markup("<li>%s: %s → %s</li>") % (
@@ -102,5 +260,7 @@ class InvestmentBondPayment(models.Model):
         return result
 
     def unlink(self):
+        self._check_not_collected()
+        self._drop_notices()
         self._log(_("Payments removed from the schedule"))
         return super().unlink()
