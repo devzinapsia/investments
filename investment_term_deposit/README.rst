@@ -51,7 +51,8 @@ Accounting is set up first: this module only selects what already exists.
 #. For the deposits in UVA, load the index of every date in *Investments > Prices*,
    and set, if wanted, the index adjustment account of the accounting profile. If it
    is empty, the interest accounts are used.
-#. For the withholdings, add their services to the charge products of the profile.
+#. For the withholdings, add their services to the charge products of the profile
+   and check **Withholding of investments** in them.
 #. In *Investments > Configuration > Settings*, set how many days before the
    maturity the responsible is notified.
 #. For foreign currencies, keep their official rates up to date in *Accounting*.

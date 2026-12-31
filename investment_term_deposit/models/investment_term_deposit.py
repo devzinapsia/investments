@@ -643,11 +643,12 @@ class InvestmentTermDeposit(models.Model):
         return renewal
 
     def _get_renewal_moves(self):
-        """Credit note of the old deposit, bill of its withholdings and bill
-        of the new one. The first and the last always exist."""
+        """Credit note of the old deposit, documents of its charges and
+        withholdings, and bill of the new one. The first and the last always
+        exist."""
         self.ensure_one()
         sale = self.renewed_from_id.sale_operation_id
-        return sale.asset_move_id, sale.charge_move_id, self.purchase_operation_id.asset_move_id
+        return sale.asset_move_id, sale.charge_move_id | sale.withholding_move_id, self.purchase_operation_id.asset_move_id
 
     @api.model
     def _get_payable_lines(self, moves):
@@ -679,10 +680,10 @@ class InvestmentTermDeposit(models.Model):
         if operations._get_unreconciled_payments():
             return
         # The withholdings first: the difference is left in one document.
-        for move in (charge, bill):
+        for move in (*charge, bill):
             lines = self._get_payable_lines(credit | move).filtered(
                 lambda line: line.parent_state == "posted" and not line.reconciled)
-            if lines.move_id == credit | move and move:
+            if lines.move_id == credit | move:
                 lines.reconcile()
 
     def _undo_renewal_reconciliation(self):

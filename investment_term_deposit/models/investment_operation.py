@@ -75,7 +75,7 @@ class InvestmentOperation(models.Model):
             deposit._on_operation_cancelled(self)
 
     # ------------------------------------------------------------------
-    # Documents. Not validated by an accountant yet: the accounts of the
+    # Documents. Decision D-10: the accounts of the
     # interest are only decided here and in the line of the valuation.
     # ------------------------------------------------------------------
     def _get_sale_result_accounts(self, profile):
@@ -93,7 +93,7 @@ class InvestmentOperation(models.Model):
         gain, loss, name = self._get_sale_result_accounts(profile)
         if deposit.is_early:
             # What was accrued in excess goes back to the accounts where it was
-            # booked: it is not a loss. Not validated by an accountant yet.
+            # booked: it is not a loss (decision D-10).
             account, loss = account or gain, gain
         return [
             (adjustment, account, account, _("UVA adjustment")),

@@ -210,6 +210,26 @@ class TestTermDepositRenewal(TermDepositCommon):
             self.assertEqual(sale.can_register_payment, bool(left))
             self._assert_books()
 
+    def test_withholdings_are_compensated(self):
+        """With their own document, they never wait for a fiscal number."""
+        self.charge_product.is_investment_withholding = True
+        charges_journal = self.profile_a.charges_journal_id
+        for renewal_type, left in (("renew_capital", 28500), ("renew_all", 0)):
+            deposit = self._deposit()
+            with patch.object(self.env.registry["investment.operation"], "_uses_fiscal_documents",
+                              lambda _self, journal: journal == charges_journal):
+                new = self._renew(deposit, 1500, renewal_type=renewal_type)
+            sale = deposit.sale_operation_id
+            self.assertFalse(sale.charge_move_id)
+            self.assertRecordValues(sale.withholding_move_id, [{
+                "state": "posted", "amount_total": 1500, "amount_residual": 0,
+                "journal_id": self.profile_a.asset_journal_id.id}])
+            self.assertEqual(self._residuals(deposit, new)[0], left)
+            self.assertEqual(sale.can_register_payment, bool(left))
+            new.action_cancel()
+            self.assertEqual(sale.withholding_move_id.amount_residual, 1500)
+            self._assert_books()
+
     def test_undone_by_hand_is_respected(self):
         deposit = self._deposit()
         new = self._renew(deposit)

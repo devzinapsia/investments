@@ -1,6 +1,6 @@
 {
     "name": "Inversiones: plazos fijos",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.6.0",
     "category": "Accounting/Accounting",
     "summary": "Plazos fijos en pesos, UVA o moneda extranjera: constitución, interés devengado, vencimientos y cobro",
     "author": "Zinapsia",
