@@ -6,7 +6,7 @@ Estado: abierta / decidida (fecha). El agente no resuelve una abierta por su cue
 
 | ID | Decisión | Responde | Bloquea |
 |---|---|---|---|
-| D-11 | Bonos, solo lo que falta desarrollar: CER y desvalorización (`etapa-3-bonos-diseno.md`, sección 11) | Contador | Paso 5 en producción |
+| D-11 | Bonos: desvalorización (`etapa-3-bonos-diseno.md`, sección 11). El CER está decidido (31/12/2026); lo valida el contador de cada cliente | Contador | Calcularla en el módulo |
 | D-03 | Fórmula del ajuste por inflación | Contador | Etapa 5 |
 | D-04 | Tratamiento de los CEDEARs en Ganancias | Asesor fiscal | Etapa 5 |
 | D-05 | Primer conector (IOL o PPI) y sus términos de uso para un producto de terceros | Zinapsia | Etapa 4 |
@@ -253,3 +253,23 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - Las cantidades usan un campo propio (`investment_portfolio/fields.py`) que redondea exacto. Por debajo de 100 millones el cálculo es el de siempre.
 - Límite: por encima de unos 4.000 millones, un número no guarda 6 decimales. Las cantidades enteras son exactas.
 - Sin script de migración: el tipo de columna no cambia. Una cantidad grabada antes con la millonésima de más no se corrige sola: hay que cancelar y volver a cargar la operación.
+
+**Bonos, paso 5, CER (plan aprobado por Zinapsia, 31/12/2026).** El contador de cada cliente valida la decisión 1.
+1. Tasa real. El ajuste va a la "Cuenta de ajuste por índice" y el interés a intereses ganados, como en los plazos fijos UVA.
+2. Al valuar u operar se usa el CER de 10 días hábiles antes, el mismo plazo que en los pagos. El plazo se puede editar por bono, y la fecha, en cada pago.
+3. Lista de feriados en Configuración, con aviso si falta el año.
+4. Cada registro guarda el coeficiente que usó. Corregir después un CER no cambia lo contabilizado.
+5. Sin el CER de la fecha no se valúa ni se confirma. Nunca se usa el de otro día.
+6. Pagos futuros sin CER publicado: importe sin ajustar, con esa aclaración.
+7. Un ajuste negativo va a la misma cuenta.
+- Solo bonos en pesos. Orden: A) datos, feriados y cobros a valor razonable; B) costo amortizado, carga inicial e instructivo. Pausa al final de cada parte.
+
+**Bonos, paso 5, parte A (31/12/2026), desarrollado.** Bonos `19.0.1.6.0`, base `19.0.1.26.0`, se actualizan juntos.
+- El cronograma se carga sin el ajuste. El valor residual tampoco se ajusta: es la parte del capital que falta devolver.
+- La fecha del CER se calcula siempre, así los feriados que se cargan después cuentan. Solo se guarda la que se escribe a mano en un pago.
+- Los feriados son una lista única, sin compañía: son los del país, y los bonos pueden ser compartidos. La carga el contador.
+- El CER es de cada compañía, como el UVA. La moneda del bono tiene que ser la de la compañía.
+- El cobro guarda fecha, índice y coeficiente. Si cambian con el cobro en borrador, hay que proponer los valores de nuevo.
+- A costo amortizado se rechaza hasta la parte B. El ajuste no se puede cambiar si el bono tiene operaciones a costo amortizado.
+- El Excel del cronograma tiene una columna más, opcional. Las planillas anteriores sirven.
+- El generador conserva las fechas del índice escritas a mano. Una planilla con otra fecha para un pago ya cobrado se rechaza.

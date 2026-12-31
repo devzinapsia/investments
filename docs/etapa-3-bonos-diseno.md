@@ -60,7 +60,7 @@ Una fila por pago, por cada 100 nominales originales:
 - Un instrumento compartido tiene un solo cronograma para todas las compañías. Lo editan Contador y Administrador, igual que el instrumento.
 
 ### CER
-Los bonos CER recientes ajustan con el índice de diez días hábiles antes de la emisión y antes de cada pago [1]. Cada bono puede tener otra condición, por eso la fecha es editable. El módulo no tiene calendario de feriados: propone la fecha contando solo sábados y domingos, **avisa que puede haber feriados** y pide revisarla.
+Los bonos CER recientes ajustan con el índice de diez días hábiles antes de la emisión y antes de cada pago [1]. Cada bono puede tener otra condición, por eso la fecha es editable. El módulo calcula la fecha con la lista de feriados de Configuración y **avisa si falta el año** (`DECISIONS.md`, 31/12/2026).
 - Coeficiente = `CER de la fecha / CER base`. Si falta el valor exacto, no se calcula. Nunca se usa el de otro día.
 - Los pagos y el devengamiento a costo amortizado usan este coeficiente. A valor razonable el precio ya lo incluye: el CER solo propone el importe del pago.
 
@@ -197,7 +197,7 @@ Con pausa y aprobación al final de cada paso.
 2. **Bono y cronograma:** módulo nuevo, tipos, ficha, generador, Excel, residual, interés corrido y paridad. Compra, venta y valuación a mercado.
 3. **Cobros** a valor razonable, avisos y control en la valuación.
 4. **Costo amortizado** en pesos y en moneda extranjera. Desarrollado, sin desvalorización (`DECISIONS.md`, 31/12/2026).
-5. **CER.**
+5. **CER.** Parte A, datos, feriados y cobros a valor razonable: desarrollada. Parte B, costo amortizado y carga inicial: pendiente.
 6. **Bonos previos** (carga inicial). Desarrollado.
 7. **Catálogo** e instructivo.
 

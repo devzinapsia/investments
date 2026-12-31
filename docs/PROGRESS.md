@@ -39,7 +39,9 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 
 **Cantidades grandes** (base `19.0.1.25.0`, bonos `19.0.1.5.0`, se actualizan juntos), corregido: redondeo exacto desde 100 millones de unidades.
 
-**Siguiente:** paso 5 (CER) de bonos, que espera su punto de D-11, y paso 7.
+**Paso 5 de bonos, CER, parte A** (base `19.0.1.26.0`, bonos `19.0.1.6.0`, se actualizan juntos), desarrollado: feriados, datos del ajuste, coeficiente y cobros a valor razonable.
+
+**Siguiente:** paso 5, parte B: CER a costo amortizado, carga inicial e instructivo. Después, paso 7.
 
 **Pendientes**
 - Los criterios contables están decididos (`docs/DECISIONS.md`, 31/12/2026). De los bonos (D-11) falta el CER, paso 5. El contador de cada cliente revisa las cuentas antes de producción.

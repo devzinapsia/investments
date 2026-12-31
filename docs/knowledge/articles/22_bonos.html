@@ -35,13 +35,43 @@
 <tbody>
 <tr><td>Valor residual</td><td>100 menos las amortizaciones con fecha cumplida</td></tr>
 <tr><td>Interés corrido</td><td>La próxima renta, por los días transcurridos del período</td></tr>
-<tr><td>Valor técnico</td><td>Valor residual más interés corrido</td></tr>
+<tr><td>Valor técnico</td><td>Valor residual más interés corrido. En un bono con CER, los dos por el coeficiente</td></tr>
 <tr><td>Paridad</td><td>Precio dividido por el valor técnico</td></tr>
 </tbody>
 </table>
 <p><strong>Ejemplo:</strong> valor residual 80, tasa 6 % anual con pago semestral, a 90 días de 180. El interés corrido es 1,20 y el valor técnico, 81,20. Con un precio de 60, la paridad es 73,89 %.</p>
 <p>En la base 30/360, el día 31 cuenta como 30. El día de pago, el interés corrido vuelve a cero.</p>
 <p>Si falta un dato, el valor queda vacío. Cuando el bono cotiza en una moneda distinta de la de emisión, la paridad usa el dólar del bono: con el oficial puede diferir de la que publica el mercado.</p>
+<h2>Bonos ajustados por CER</h2>
+<p>El capital y la renta se multiplican por un <strong>coeficiente</strong>: el CER de cada fecha dividido por el CER base del bono.</p>
+<h3>Preparación</h3>
+<ol>
+<li>En <em>Inversiones &gt; Configuración &gt; Feriados</em>, cargar todos los feriados bancarios de cada año (contador). Valen para todas las compañías. No hacen falta los sábados ni los domingos.</li>
+<li>En <em>Inversiones &gt; Precios &gt; Índices UVA y CER</em>, cargar el CER.</li>
+<li>En el bono, elegir <strong>Ajuste: CER</strong> y completar el <strong>Índice base</strong> con el de las condiciones de emisión.</li>
+<li>Revisar los <strong>Días hábiles de anticipación</strong>. Inicial: 10, lo habitual en los bonos del Tesoro.</li>
+<li>Cargar el cronograma <strong>sin el ajuste</strong>. Si un pago usa otra fecha de CER, escribirla en su <strong>Fecha del índice</strong>.</li>
+</ol>
+<h3>Ejemplo</h3>
+<p>100.000 nominales comprados a 62, con CER base 100 y CER 150 en la fecha que usa el pago. El coeficiente es 1,5. El pago es de 2 de renta y 10 de amortización cada 100:</p>
+<table class="table table-bordered">
+<thead><tr><th>Concepto</th><th>Sin ajuste</th><th>Se cobra</th></tr></thead>
+<tbody>
+<tr><td>Renta</td><td>2.000</td><td>3.000</td></tr>
+<tr><td>Amortización</td><td>10.000</td><td>15.000</td></tr>
+</tbody>
+</table>
+<p>La amortización baja el costo en 6.200, el 10 %, y deja 8.800 de resultado.</p>
+<h3>Qué tener en cuenta</h3>
+<ul>
+<li><strong>Precio:</strong> el de mercado ya incluye el CER. No hay que ajustarlo.</li>
+<li><strong>Valores calculados:</strong> el valor residual se muestra sin ajustar. El interés corrido y el valor técnico ya incluyen el CER. Por ejemplo, con residual 90, interés corrido de 0,15 sin ajustar y coeficiente 1,52, el valor técnico es 137,03.</li>
+<li><strong>Si falta el CER de la fecha,</strong> no se puede registrar el cobro. Nunca se usa el de otro día.</li>
+<li><strong>Si faltan los feriados del año,</strong> el bono y el cobro lo avisan: la fecha del CER puede estar mal. El aviso desaparece con el primer feriado cargado de ese año, así que conviene cargarlos todos juntos.</li>
+<li><strong>Pagos futuros:</strong> hasta que se carga su CER, el importe se muestra sin ajustar y con esa aclaración.</li>
+<li><strong>Si después se corrige un CER,</strong> los cobros ya confirmados no cambian. Un borrador pide proponer los valores de nuevo.</li>
+<li>Son solo en la moneda de la compañía, y por ahora <strong>solo a valor razonable</strong>.</li>
+</ul>
 <h2>Comprar y vender</h2>
 <p>Como cualquier <a href="kt-article:acciones">compra</a> y <a href="kt-article:venta">venta</a>, con dos diferencias:</p>
 <ul>
