@@ -1,0 +1,52 @@
+<h1>Bonos, obligaciones negociables y letras</h1>
+<p>Necesita el módulo <strong>Inversiones: bonos</strong>.</p>
+<p><strong>Etapa de prueba:</strong> todavía no se registran los cobros de renta y amortización. Una valuación posterior a un pago muestra una pérdida que no existe, porque el precio ya bajó. Por ahora, no usarlo con bonos reales.</p>
+<h2>Crear el bono</h2>
+<p>En <em>Inversiones &gt; Maestros &gt; Bonos</em> (contador o administrador):</p>
+<ol>
+<li>Cargar nombre, ticker, ISIN y <strong>Tipo de instrumento</strong>: bono soberano, bono provincial, obligación negociable o letra.</li>
+<li>En <strong>Moneda principal</strong>, elegir la moneda de emisión.</li>
+<li>Completar emisor, <strong>Fecha de emisión</strong> y <strong>Base de días</strong>. Están en las condiciones de emisión.</li>
+<li>En <strong>Especies</strong>, agregar las que se usen, por ejemplo una en pesos y otra en dólares, y elegir la <strong>Especie de valuación</strong>.</li>
+<li>En <strong>Parámetros</strong>, elegir el <a href="kt-article:dolar">dólar</a> (administrador). Queda fijo con la primera operación.</li>
+<li>Guardar y cargar el cronograma.</li>
+</ol>
+<h2>Cargar el cronograma</h2>
+<p>Es una fila por pago. La renta y la amortización van <strong>cada 100 nominales originales</strong>, no por la tenencia de la empresa. Las amortizaciones deben sumar 100.</p>
+<table class="table table-bordered">
+<thead><tr><th>Forma</th><th>Cuándo conviene</th></tr></thead>
+<tbody>
+<tr><td>Generar el cronograma</td><td>Pagos regulares. Se indica el primer pago, la frecuencia, la cantidad de pagos, la tasa y cómo amortiza. Después se corrigen las filas que haga falta</td></tr>
+<tr><td>Importar el cronograma</td><td>Ya está en una planilla. Descargar la plantilla, completarla y revisar el archivo antes de importar</td></tr>
+<tr><td>A mano</td><td>Pocos pagos, o una corrección</td></tr>
+</tbody>
+</table>
+<ul>
+<li>El generador y el Excel reemplazan <strong>todo</strong> el cronograma. Lo anterior queda en el historial del bono.</li>
+<li>Incluir también los pagos que ya pasaron.</li>
+<li><strong>Tasa escalonada:</strong> generar las filas, corregir la tasa de cada una y hacer clic en <strong>Recalcular la renta</strong>.</li>
+<li><strong>Cupón cero:</strong> un solo pago, con tasa cero.</li>
+<li>Controlarlo con las condiciones de emisión: el módulo no lo compara con una fuente oficial.</li>
+</ul>
+<h2>Qué calcula</h2>
+<table class="table table-bordered">
+<thead><tr><th>Dato</th><th>Cálculo, cada 100 nominales originales</th></tr></thead>
+<tbody>
+<tr><td>Valor residual</td><td>100 menos las amortizaciones con fecha cumplida</td></tr>
+<tr><td>Interés corrido</td><td>La próxima renta, por los días transcurridos del período</td></tr>
+<tr><td>Valor técnico</td><td>Valor residual más interés corrido</td></tr>
+<tr><td>Paridad</td><td>Precio dividido por el valor técnico</td></tr>
+</tbody>
+</table>
+<p><strong>Ejemplo:</strong> valor residual 80, tasa 6 % anual con pago semestral, a 90 días de 180. El interés corrido es 1,20 y el valor técnico, 81,20. Con un precio de 60, la paridad es 73,89 %.</p>
+<p>Si falta un dato, el valor queda vacío. Cuando el bono cotiza en una moneda distinta de la de emisión, la paridad usa el dólar del bono: con el oficial puede diferir de la que publica el mercado.</p>
+<h2>Comprar y vender</h2>
+<p>Como cualquier <a href="kt-article:acciones">compra</a> y <a href="kt-article:venta">venta</a>, con dos diferencias:</p>
+<ul>
+<li><strong>Cantidad:</strong> los nominales originales. No bajan con las amortizaciones.</li>
+<li><strong>Precio:</strong> cada 100 nominales, con el interés corrido incluido, como se publica. No hay que multiplicarlo por el valor residual.</li>
+</ul>
+<p><strong>Ejemplo:</strong> 10.000 nominales a 80 son 8.000.</p>
+<p>Los bonos se miden solo a <strong>valor razonable</strong>, y no aceptan splits ni dividendos.</p>
+<h2>Seguimiento</h2>
+<p>En la <a href="kt-article:posicion">posición</a>, el filtro <strong>Bonos</strong> los separa del resto. Las columnas opcionales muestran vencimiento, interés devengado, valor residual y paridad.</p>

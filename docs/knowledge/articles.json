@@ -79,6 +79,13 @@
       "body": "articles/10_plazos_fijos.html"
     },
     {
+      "key": "bonos",
+      "parent": "usuario",
+      "name": "Bonos, obligaciones negociables y letras",
+      "icon": "📜",
+      "body": "articles/22_bonos.html"
+    },
+    {
       "key": "venta",
       "parent": "usuario",
       "name": "Vender una inversión",

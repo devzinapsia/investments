@@ -56,6 +56,16 @@
 </tbody>
 </table>
 <p>Las cuentas de venta y de tenencia no se usan en los plazos fijos.</p>
+<h3>Perfil «Bonos»</h3>
+<table class="table table-bordered">
+<thead><tr><th>Cuenta sugerida</th><th>Tipo en Odoo</th><th>Dónde se carga</th></tr></thead>
+<tbody>
+<tr><td>Inversiones: bonos</td><td>Activo corriente, o no corriente según el contador</td><td>Cuenta de gastos del producto «Bonos»</td></tr>
+<tr><td>Resultado por venta de bonos, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por venta</td></tr>
+<tr><td>Resultado por tenencia de bonos, ganancia y pérdida</td><td>Otros ingresos y Gastos</td><td>Cuentas de ganancia y de pérdida por tenencia</td></tr>
+</tbody>
+</table>
+<p>Tiene que medir a <strong>Valor razonable</strong>: con otro método, las operaciones de bonos no se confirman. En lo demás se completa como el de CEDEARs, sin la cuenta de dividendos.</p>
 <h3>¿Cuántos perfiles hacen falta?</h3>
 <p>Alcanza con uno solo si todas las inversiones comparten las cuentas de resultado y el método de medición. La cuenta de <strong>Inversiones</strong> no depende del perfil: sale del producto, así que puede haber una por tipo aun con un solo perfil. Crear un perfil por tipo cuando el contador quiera ver los resultados separados.</p>
 <p>El <strong>método de medición</strong> queda fijo para cada instrumento con su primera operación, igual que el método de costo. Si se cambia en el perfil, el cambio vale para los instrumentos que todavía no tienen operaciones; los demás conservan el suyo.</p>
@@ -105,6 +115,7 @@
 <tr><td>Acciones del exterior</td><td>Inversiones: acciones del exterior</td><td>Tipo «Acción del exterior»</td></tr>
 <tr><td>CEDEARs</td><td>Inversiones: CEDEARs</td><td>Tipo «CEDEAR»</td></tr>
 <tr><td>Fondos comunes</td><td>Inversiones: fondos comunes</td><td>Tipo «Fondo común de inversión»</td></tr>
+<tr><td>Bonos</td><td>Inversiones: bonos</td><td>Tipos «Bono soberano», «Bono provincial», «Obligación negociable» y «Letra»</td></tr>
 <tr><td>Plazos fijos</td><td>Inversiones: plazos fijos</td><td>Tipo «Plazo fijo»</td></tr>
 </tbody>
 </table>

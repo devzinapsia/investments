@@ -194,3 +194,11 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - Con costo unificado, cada cuenta toma su parte del valor anterior al pago. El orden entre cuentas no cambia el resultado. La excepción es el último pago con FIFO: cada cuenta consume los lotes más antiguos, como en una venta, y el orden cambia la parte de cada una, pero no el total.
 - El último pago deja la tenencia de la cuenta en cero.
 - Vencimiento, interés devengado y ajuste por índice son columnas de la base. El filtro "Plazos fijos" busca por tipo y no por vencimiento.
+
+**Bonos, paso 2 (31/12/2026), desarrollado.**
+- Interés corrido: la renta del próximo pago por los días transcurridos sobre los del período. No usa la tasa, así sirve para importes editados o importados. El día de pago vuelve a cero. Un pago que es solo amortización no corta el período.
+- 30/360 es la variante europea: el día 31 cuenta como 30. En el generador, un período entero vale siempre lo mismo, aunque termine en febrero.
+- El generador y el Excel reemplazan todo el cronograma, solo si las amortizaciones suman 100. A mano puede quedar incompleto: los valores calculados quedan vacíos.
+- Paridad: un precio en otra moneda se convierte con el dólar del bono. Sin cotización, queda vacía.
+- Los bonos solo se operan a valor razonable. El costo amortizado se habilita en el paso 4 y el CER, en el 5.
+- La posición calcula la paridad en la base, para cualquier instrumento que informe su valor técnico.

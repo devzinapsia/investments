@@ -1,6 +1,6 @@
 # Progreso — investments
 
-**Última actualización:** 29/12/2026
+**Última actualización:** 31/12/2026
 
 **Hecho:** análisis funcional (FRD), diseño de la etapa 1, política de seguridad y, de la etapa 1:
 - **Paso 1** (aprobado): estructura, permisos, maestros y herencia de parámetros.
@@ -25,12 +25,14 @@ Parte 4, renovación, desarrollada (plazos fijos `19.0.1.4.0`). Con esto termina
 
 Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, índices y repaso general (22 hojas).
 
-**Siguiente:** paso 7, diseño de bonos, escrito en `docs/etapa-3-bonos-diseno.md`. Aprobado el 30/12/2026. Paso 1 de bonos, cambios en la base, desarrollado (base `19.0.1.18.0`, plazos fijos `19.0.1.5.0`, se actualizan juntos). Sigue el paso 2 (bono y cronograma), con su plan a aprobar. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
+**Siguiente:** paso 7, diseño de bonos, escrito en `docs/etapa-3-bonos-diseno.md`. Aprobado el 30/12/2026. Paso 1 de bonos, cambios en la base, desarrollado (base `19.0.1.18.0`, plazos fijos `19.0.1.5.0`, se actualizan juntos). Paso 2, bono y cronograma, desarrollado: módulo nuevo `investment_bond` (`19.0.1.0.0`) y base `19.0.1.19.0`. Sigue el paso 3 (cobros), con su plan a aprobar. La prueba en staging (cliente zinapsia, rama `staging`) la hace el usuario más adelante, con todo junto.
 
 **Instructivo:** `docs/knowledge_inversiones_financieras.zip`, para importar en Knowledge con `knowledge_transfer`. Guía del implementador y guía del usuario. Los textos están en `docs/knowledge/`; se arma con `python3 docs/knowledge/build_knowledge_zip.py`. Actualizarlo con cada cambio funcional. La hoja contable detalla cuentas, diarios, productos y perfiles.
 
 **A resolver en el paso 3 de bonos (cobros)**
 - Lo comprado después de la fecha de corte no se tiene que reducir. Hoy la reducción se reparte entre todos los lotes, y no distingue lo vendido y vuelto a comprar entre el corte y el pago.
+- Sin cobros, una valuación posterior a un pago muestra una pérdida que no existe: hasta terminar el paso 3, los bonos son solo para probar.
+- Bloquear los cambios del cronograma en las filas con cobros confirmados.
 - Cobrar las cuentas siempre en el mismo orden, por el último pago con FIFO y costo unificado.
 
 **Pendientes**
