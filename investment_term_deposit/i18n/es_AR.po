@@ -244,12 +244,6 @@ msgid ""
 msgstr "Tasa anual que paga la entidad si un plazo fijo UVA se precancela. Reemplaza al ajuste y al interés."
 
 #. module: investment_term_deposit
-#. odoo-python
-#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
-msgid "Another user is working on this term deposit. Try again in a moment."
-msgstr "Otro usuario está trabajando con este plazo fijo. Intente de nuevo en un momento."
-
-#. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__currency_id
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect__currency_id
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_collect_line__currency_id

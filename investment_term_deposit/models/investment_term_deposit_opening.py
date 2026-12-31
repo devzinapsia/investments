@@ -75,5 +75,6 @@ class InvestmentTermDepositOpening(models.TransientModel):
     def action_load(self):
         self.ensure_one()
         # The deposit comes from the browser: its rights are checked there.
-        self.deposit_id._load_opening(self.date, self.interest, self.rate, self.without_entry, self.adjustment)
+        with self.deposit_id._log_rejection("opening balance"):
+            self.deposit_id._load_opening(self.date, self.interest, self.rate, self.without_entry, self.adjustment)
         return {"type": "ir.actions.act_window_close"}

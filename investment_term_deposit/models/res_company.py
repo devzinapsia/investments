@@ -1,5 +1,4 @@
-from odoo import _, fields, models
-from odoo.tools import formatLang
+from odoo import fields, models
 
 
 class ResCompany(models.Model):

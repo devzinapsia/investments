@@ -171,12 +171,13 @@ class InvestmentTermDepositCollect(models.TransientModel):
             raise UserError(_("The withholdings and charges must be greater than zero."))
         charges = [{"product_id": line.product_id.id, "amount": line.amount} for line in self.line_ids]
         deposit = deposit.with_company(deposit.company_id)
-        if self.is_renewal:
-            return self._renew(deposit, charges)
-        if self.is_early:
-            deposit._cancel_early(self.date, self.interest, self.early_rate, charges)
-        else:
-            deposit._collect(self.date, charges, adjustment=self.adjustment, interest=self.interest)
+        with deposit._log_rejection("collect"):
+            if self.is_renewal:
+                return self._renew(deposit, charges)
+            if self.is_early:
+                deposit._cancel_early(self.date, self.interest, self.early_rate, charges)
+            else:
+                deposit._collect(self.date, charges, adjustment=self.adjustment, interest=self.interest)
         return {"type": "ir.actions.act_window_close"}
 
     def _renew(self, deposit, charges):

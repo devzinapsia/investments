@@ -2,13 +2,12 @@ import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, LockError, UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tools import format_date, formatLang
 
 _logger = logging.getLogger(__name__)
 
-SEQUENCE_CODE = "investment.term.deposit"
 INSTRUMENT_TYPE = "investment_term_deposit.instrument_type_term_deposit"
 MATURITY_ACTIVITY = "investment_term_deposit.mail_activity_type_maturity"
 OPEN_STATES = ("active", "matured")
@@ -41,6 +40,7 @@ class InvestmentTermDeposit(models.Model):
     _rec_names_search = ["name", "certificate"]
     _check_company_auto = True
     _fixed_field = False  # a draft can change its account; see write()
+    _number = ("investment.term.deposit", "Investment term deposits", "PF", "start_date")
 
     name = fields.Char(string="Number", readonly=True, copy=False, index="trigram")
     state = fields.Selection(
@@ -372,28 +372,17 @@ class InvestmentTermDeposit(models.Model):
         if not self.env.su and not self.env.user.has_group("investment_portfolio.group_investment_accountant"):
             raise AccessError(_("Only accountants can collect, cancel or load the opening balance of term deposits."))
 
-    def _lock_deposit(self, states):
-        """Lock it, so it cannot be constituted or collected twice."""
-        self.ensure_one()
-        self.flush_recordset()
-        try:
-            self.lock_for_update(allow_referencing=True)
-        except LockError as error:
-            raise UserError(_("Another user is working on this term deposit. Try again in a moment.")) from error
-        self.invalidate_recordset(["state"])
-        if self.state not in states:
-            raise UserError(_("%(deposit)s is not in the right state for this action.", deposit=self.display_name))
-
     # ------------------------------------------------------------------
     # Constitution
     # ------------------------------------------------------------------
     def action_constitute(self):
         self.check_access("write")
         for deposit in self.sorted(lambda item: (item.start_date, item.id)):
-            deposit.with_company(deposit.company_id)._constitute()
+            with deposit._log_rejection("constitute"):
+                deposit.with_company(deposit.company_id)._constitute()
 
     def _constitute(self, operation_type="buy", date=None, **vals):
-        self._lock_deposit(("draft",))
+        self._lock_record("draft")
         self._check_company()
         self._check_journal()
         self._check_start_index()
@@ -425,7 +414,7 @@ class InvestmentTermDeposit(models.Model):
         self._check_opening_values(date, interest, rate, adjustment)
         rate = 1.0 if self.currency_id == self.company_currency_id else rate
         interest, adjustment = self.currency_id.round(interest), self.currency_id.round(adjustment)
-        self._lock_deposit(("draft",))
+        self._lock_record("draft")
         self._get_flow_record().write({"opening_interest": interest, "opening_adjustment": adjustment})
         self.with_company(self.company_id)._constitute(
             "opening", date, acquisition_date=self.start_date, rate=rate, opening_without_entry=without_entry,
@@ -471,17 +460,6 @@ class InvestmentTermDeposit(models.Model):
                 "the account at the institution.",
                 account=self.account_id.display_name, currency=self.currency_id.name,
             ))
-
-    def _next_name(self):
-        # sudo: users have no rights on sequences. One per company, created
-        # the first time it is needed.
-        Sequence = self.env["ir.sequence"].sudo().with_company(self.company_id)
-        if not Sequence.search_count([("code", "=", SEQUENCE_CODE), ("company_id", "=", self.company_id.id)], limit=1):
-            Sequence.create({
-                "name": "Investment term deposits", "code": SEQUENCE_CODE, "company_id": self.company_id.id,
-                "prefix": "PF/%(range_year)s/", "padding": 5, "use_date_range": True,
-            })
-        return Sequence.next_by_code(SEQUENCE_CODE, sequence_date=self.start_date)
 
     def _get_instrument_name(self):
         return _("Term deposit %(number)s", number=self.certificate or self.name)
@@ -567,7 +545,7 @@ class InvestmentTermDeposit(models.Model):
 
         :param interest: as the institution paid it
         """
-        self._lock_deposit(OPEN_STATES)
+        self._lock_record(*OPEN_STATES)
         self._check_journal()
         if self.deposit_type != "uva":
             raise UserError(_("Only the term deposits in UVA can be cancelled before their maturity."))
@@ -584,7 +562,7 @@ class InvestmentTermDeposit(models.Model):
         :param adjustment: only in UVA, as the institution paid it
         :param interest: only in UVA. The one of the others is in the certificate
         """
-        self._lock_deposit(OPEN_STATES)
+        self._lock_record(*OPEN_STATES)
         self._check_journal()
         if date < self.maturity_date:
             raise UserError(_(
