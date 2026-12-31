@@ -157,11 +157,6 @@ msgid ""
 msgstr "Devengado antes de la carga inicial. No es un resultado del período actual."
 
 #. module: investment_term_deposit
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__accrued_interest
-msgid "Accrued interest"
-msgstr "Interés devengado"
-
-#. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit_opening__interest
 msgid ""
 "Accrued up to the cut-off date. It can be changed to match the accounting."
@@ -385,12 +380,6 @@ msgstr "Capital e intereses: menos las retenciones y los cargos."
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__certificate
 msgid "Certificate"
 msgstr "Certificado"
-
-#. module: investment_term_deposit
-#: model:ir.model.fields,help:investment_term_deposit.field_investment_position_report__index_adjustment
-msgid ""
-"Change of the capital of the term deposit up to the date of the position."
-msgstr "Variación del capital del plazo fijo hasta la fecha de la posición."
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,help:investment_term_deposit.field_investment_term_deposit__accrued_adjustment
@@ -827,13 +816,6 @@ msgid "Interest collected"
 msgstr "Interés cobrado"
 
 #. module: investment_term_deposit
-#: model:ir.model.fields,help:investment_term_deposit.field_investment_position_report__accrued_interest
-msgid ""
-"Interest of the term deposit up to the date of the position, in its "
-"currency."
-msgstr "Interés del plazo fijo hasta la fecha de la posición, en su moneda."
-
-#. module: investment_term_deposit
 #: model:ir.model,name:investment_term_deposit.model_investment_instrument
 msgid "Investment instrument"
 msgstr "Instrumento de inversión"
@@ -1022,17 +1004,14 @@ msgstr "Vencimientos"
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__maturity_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__maturity_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__maturity_date
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__maturity_date
-#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_position_report_view_search
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Maturity"
 msgstr "Vencimiento"
 
 #. module: investment_term_deposit
-#: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_position_report_view_search
 #: model_terms:ir.ui.view,arch_db:investment_term_deposit.investment_term_deposit_view_search
 msgid "Maturity month"
 msgstr "Mes de vencimiento"
@@ -1233,13 +1212,6 @@ msgstr "Operaciones de %(deposit)s"
 msgid ""
 "Part of the interest for the days elapsed. It is booked by the valuations."
 msgstr "Parte del interés por los días transcurridos. Lo registran las valuaciones."
-
-#. module: investment_term_deposit
-#: model:ir.model.fields,help:investment_term_deposit.field_investment_valuation_line__index_result
-msgid ""
-"Part of the price or interest result that comes from the adjustment of the "
-"capital."
-msgstr "Parte del resultado por precio o interés que surge del ajuste del capital."
 
 #. module: investment_term_deposit
 #: model:ir.model,name:investment_term_deposit.model_account_payment_register
@@ -1740,9 +1712,7 @@ msgstr "UVA"
 #. module: investment_term_deposit
 #. odoo-python
 #: code:addons/investment_term_deposit/models/investment_operation.py:0
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_position_report__index_adjustment
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect__adjustment
-#: model:ir.model.fields,field_description:investment_term_deposit.field_investment_valuation_line__index_result
 msgid "UVA adjustment"
 msgstr "Ajuste UVA"
 
