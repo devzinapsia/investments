@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Command
 
 from .res_company import COST_METHODS, COST_SCOPES
 
@@ -86,9 +87,15 @@ class InvestmentSettings(models.TransientModel):
         company = self.env.company
         for name, company_field in self._get_company_fields().items():
             if name in fields_list:
-                value = company[company_field]
-                values[name] = value.id if isinstance(value, models.BaseModel) else value
+                values[name] = self._convert_company_value(name, company[company_field])
         return values
+
+    @api.model
+    def _convert_company_value(self, name, value):
+        """Value of a field of the form, to write it or to use it as default."""
+        if self._fields[name].type == "many2many":
+            return [Command.set(value.ids)]
+        return value.id if isinstance(value, models.BaseModel) else value
 
     def execute(self):
         """Save the settings; called by the Settings screen (base_settings)."""
@@ -103,8 +110,7 @@ class InvestmentSettings(models.TransientModel):
         vals = {}
         for name, company_field in self._get_company_fields().items():
             if self[name] != company[company_field]:
-                value = self[name]
-                vals[company_field] = value.id if isinstance(value, models.BaseModel) else value
+                vals[company_field] = self._convert_company_value(name, self[name])
         if vals:
             # sudo: investment administrators cannot write companies. Limited
             # to the fields above and to the active company, after the checks.

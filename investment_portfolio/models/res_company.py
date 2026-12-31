@@ -98,6 +98,16 @@ class ResCompany(models.Model):
                     "The journal %(journal)s uses fiscal documents. The withholdings need a purchase journal without them.",
                     journal=withholding.display_name))
 
+    def _get_investment_due_dates(self, start, end):
+        """What the company has to collect between two dates. Extension point:
+        each asset module adds its own, in the language of the environment.
+
+        :return: list of dicts: key (the same in every call), record, date,
+            title, lines (texts of the detail) and is_done
+        """
+        self.ensure_one()
+        return []
+
     def _check_investment_lock_dates(self, date, journals):
         self.ensure_one()
         # sudo: operators cannot read every setting of the company. The
