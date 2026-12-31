@@ -332,8 +332,9 @@ msgstr "Archivado"
 #: model:ir.model.fields,help:investment_bond.field_investment_operation__effective_rate
 msgid ""
 "At amortized cost, the one that makes the payments of the schedule equal to "
-"what was paid, with the purchase charges, over 365 days."
-msgstr "A costo amortizado, la que iguala los pagos del cronograma con lo que se pagó, incluidos los gastos de compra, sobre 365 días."
+"what was paid, with the purchase charges, over 365 days. With an index, it "
+"is the real one: without the adjustment."
+msgstr "A costo amortizado, la que iguala los pagos del cronograma con lo pagado, con los gastos de compra, sobre 365 días. Con un índice es la real: sin el ajuste."
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__message_attachment_count
@@ -400,14 +401,6 @@ msgstr "Bonos"
 #. odoo-python
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid ""
-"Bonds adjusted by CER at amortized cost are not available yet. Use an "
-"accounting profile at fair value."
-msgstr "Los bonos ajustados por CER a costo amortizado todavía no están disponibles. Use un perfil contable a valor razonable."
-
-#. module: investment_bond
-#. odoo-python
-#: code:addons/investment_bond/models/investment_operation.py:0
-msgid ""
 "Bonds are not measured at cost. Use an accounting profile at fair value or "
 "at amortized cost."
 msgstr "Los bonos no se miden al costo. Use un perfil contable a valor razonable o a costo amortizado."
@@ -432,6 +425,11 @@ msgid "Bonds with an incomplete schedule"
 msgstr "Bonos con el cronograma incompleto"
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__is_book_value_missing
+msgid "Book value missing"
+msgstr "Falta el valor contable"
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__index_lag_days
 msgid "Business days before"
 msgstr "Días hábiles de anticipación"
@@ -440,6 +438,11 @@ msgstr "Días hábiles de anticipación"
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_instrument__adjustment_index__cer
 msgid "CER"
 msgstr "CER"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_valuation_line__issue__index
+msgid "CER not loaded"
+msgstr "CER no cargado"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
@@ -721,6 +724,7 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_ledger__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__display_name
@@ -927,6 +931,7 @@ msgstr "Cómo se cuentan los días para el interés corrido y para generar el cr
 #: model:ir.model.fields,field_description:investment_bond.field_investment_holiday__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_ledger__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__id
@@ -1079,6 +1084,7 @@ msgstr "Índice que ajusta el capital y la renta del bono. Vacío si no tiene. S
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__index_value
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation_line__index_value
 msgid "Index used"
 msgstr "Índice usado"
 
@@ -1162,6 +1168,11 @@ msgstr "Instrumento de inversión"
 #: model:ir.model,name:investment_bond.model_investment_instrument_type
 msgid "Investment instrument type"
 msgstr "Tipo de instrumento de inversión"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_ledger
+msgid "Investment ledger"
+msgstr "Libro de movimientos de inversión"
 
 #. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_opening_import
@@ -1465,9 +1476,9 @@ msgstr "Número del comprobante de la entidad."
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_position_report__effective_rate
 msgid ""
-"Of the bonds at amortized cost, from their current book value. Only in the "
-"current position."
-msgstr "De los bonos a costo amortizado, según su valor contable vigente. Solo en la posición actual."
+"Of the bonds at amortized cost, from their current book value. With an "
+"index, the real one. Only in the current position."
+msgstr "De los bonos a costo amortizado, desde su valor contable actual. Con un índice, la real. Solo en la posición actual."
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_charge__product_id
@@ -2270,6 +2281,14 @@ msgid "There are no collections"
 msgstr "No hay cobros"
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_valuation_view_form
+msgid ""
+"There are no holidays loaded, so the date of the CER may be wrong. Load them in Configuration &gt; Holidays.\n"
+"                    Years:"
+msgstr "No hay feriados cargados, por eso la fecha del CER puede estar mal. Cárguelos en Configuración &gt; Feriados. Años:"
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
 msgid ""
 "There are no holidays loaded, so the date of the index may be wrong. Load them in Configuration &gt;\n"
@@ -2309,6 +2328,13 @@ msgid ""
 msgstr "No hay CER del %(date)s, el que ajusta %(bond)s. Cárguelo en Precios > Índices UVA y CER."
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_opening_import_view_form
+msgid ""
+"These bonds are adjusted by an index and are measured at amortized cost, but some rows have no book value.\n"
+"                    Enter it with the adjustment: otherwise the adjustment until the cut-off date is booked later as interest:"
+msgstr "Estos bonos se ajustan por un índice y se miden a costo amortizado, pero algunas filas no tienen valor contable. Ingréselo con el ajuste incluido: si no, el ajuste hasta la fecha de corte se registra después como interés:"
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_valuation_view_form
 msgid ""
 "These bonds have an incomplete schedule, so it is not known if a payment is "
@@ -2321,6 +2347,13 @@ msgid ""
 "They are used to count the business days of the bonds adjusted by CER. "
 "Saturdays and Sundays are not needed."
 msgstr "Se usan para contar los días hábiles de los bonos ajustados por CER. No hace falta cargar sábados ni domingos."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+msgid ""
+"This bond is adjusted by an index and is measured at amortized cost. Enter the book value at the cut-off\n"
+"                    date, with the adjustment: otherwise the adjustment until that date is booked later as interest."
+msgstr "Este bono se ajusta por un índice y se mide a costo amortizado. Ingrese el valor contable a la fecha de corte, con el ajuste incluido: si no, el ajuste hasta esa fecha se registra después como interés."
 
 #. module: investment_bond
 #: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_collection_payment_uniq
@@ -2474,6 +2507,11 @@ msgid "Without adjustment"
 msgstr "Sin ajuste"
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__missing_book_values
+msgid "Without book value"
+msgstr "Sin valor contable"
+
+#. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "Without the adjustment: the CER of %(date)s is not loaded yet."
@@ -2497,6 +2535,8 @@ msgstr "Anual"
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__missing_holiday_years
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__missing_holiday_years
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missing_holiday_years
+#: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__missing_holiday_years
 msgid "Years without holidays"
 msgstr "Años sin feriados"
 

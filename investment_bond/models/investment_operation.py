@@ -22,10 +22,23 @@ class InvestmentOperation(models.Model):
     effective_rate = fields.Float(
         string="Effective annual rate (%)", digits=(16, 4), compute="_compute_effective_rate",
         help="At amortized cost, the one that makes the payments of the schedule equal to what was paid, with the purchase "
-             "charges, over 365 days.")
+             "charges, over 365 days. With an index, it is the real one: without the adjustment.")
     has_effective_rate = fields.Boolean(string="Has effective rate", compute="_compute_effective_rate")
     missed_payment_date = fields.Date(
         string="Payment in progress", compute="_compute_opening_bond")
+    is_book_value_missing = fields.Boolean(
+        string="Book value missing", compute="_compute_is_book_value_missing")
+
+    missing_holiday_years = fields.Char(string="Years without holidays", compute="_compute_missing_holiday_years")
+
+    @api.depends("state", "trade_date", "instrument_id.adjustment_index", "instrument_id.index_lag_days", "company_id", "profile_id")
+    def _compute_missing_holiday_years(self):
+        """A missing holiday gives the index of other day, without an error."""
+        for operation in self:
+            bond = operation.instrument_id
+            operation.missing_holiday_years = (
+                operation.state in (False, "draft", "waiting") and operation.trade_date and bond.adjustment_index
+                and operation._is_amortized_cost() and bond._get_missing_index_years(operation.trade_date))
 
     # ------------------------------------------------------------------
     # Opening balance of a bond that has already paid
@@ -47,6 +60,16 @@ class InvestmentOperation(models.Model):
                 "opening_residual_value": residual, "missed_payment_date": missed,
                 "remaining_cost": operation._get_fixed_amount()
                 if operation.state in (False, "draft") and operation.is_original_cost else operation.gross_amount})
+
+    @api.depends("state", "operation_type", "opening_book_value", "instrument_id.adjustment_index", "company_id", "profile_id")
+    def _compute_is_book_value_missing(self):
+        """The cost of the purchase is not adjusted: as a book value, the past
+        adjustment would become interest until the maturity."""
+        for operation in self:
+            operation.is_book_value_missing = bool(
+                operation.state in (False, "draft") and operation.operation_type == "opening"
+                and operation.instrument_id.adjustment_index and not operation.opening_book_value
+                and operation._is_amortized_cost())
 
     @api.onchange("operation_type", "instrument_id")
     def _onchange_original_cost(self):
@@ -128,11 +151,16 @@ class InvestmentOperation(models.Model):
         """At amortized cost, what was earned until today is not part of the
         result of the operation. The exchange difference is not booked here:
         the valuation, the sale and the collection already tell it apart."""
+        is_payment = self.operation_type == "payment"
         for pool in pools:
-            if (not pool._is_amortized_cost() or pool._compare_quantity(pool.quantity, 0) <= 0
-                    or pool._get_booked_date() >= self.trade_date):
+            if not pool._is_amortized_cost() or pool._compare_quantity(pool.quantity, 0) <= 0:
                 continue
-            items = pool._get_accrued_interest(self.trade_date)
+            booked = pool._get_booked_date()
+            # A payment may use other index than what was booked on its date.
+            if booked > self.trade_date or (booked == self.trade_date and not (
+                    is_payment and self.instrument_id.adjustment_index)):
+                continue
+            items = pool._get_accrued_interest(self.trade_date, is_payment)
             if items is None:
                 raise UserError(_(
                     "The interest of %(bond)s until %(date)s cannot be calculated. Review its schedule of payments and the "
@@ -207,13 +235,12 @@ class InvestmentOperation(models.Model):
 
     def _validate_amortized_cost(self, is_waiting):
         bond = self.instrument_id
-        if bond.adjustment_index:
-            raise UserError(_("Bonds adjusted by CER at amortized cost are not available yet. Use an accounting profile at "
-                              "fair value."))
         if not bond.is_schedule_complete:
             raise UserError(_(
                 "The schedule of %(bond)s is not complete: the amortized cost needs every payment until the maturity.",
                 bond=bond.display_name))
+        if bond.adjustment_index and not is_waiting:
+            bond._check_index_loaded(self.company_id, bond._get_day_index_date(self.trade_date))
         if self.operation_type not in ("buy", "opening"):
             return
         if not self._get_entitled_payments():
@@ -257,7 +284,9 @@ class InvestmentOperation(models.Model):
         selected, taken = pool._get_amortized_cost(
             own, payment._get_amortization_ratio(), previous, self.record_date, total, self.trade_date)
         currency, company_currency = pool.currency_id, pool.company_currency_id
-        amount = sum(currency.round(own * value / 100) for value in (payment.income_amount, payment.amortization_amount))
+        # The collection has checked that the index is loaded.
+        ratio = payment._get_index_ratio(self.company_id)
+        amount = sum(currency.round(own * value * ratio / 100) for value in (payment.income_amount, payment.amortization_amount))
 
         def _set_value(item, value, holding, names):
             """:param holding: pool or lot, whose value in both currencies gives the rate of the part"""
@@ -316,7 +345,8 @@ class InvestmentOperation(models.Model):
             operation.estimated_adjustment += amount
             operation.estimated_result -= amount
 
-    @api.depends("operation_type", "instrument_id.payment_ids", "account_id", "quantity", "gross_amount", "charges_amount", "rate",
+    @api.depends("operation_type", "instrument_id.payment_ids", "instrument_id.adjustment_index", "instrument_id.index_base_value",
+                 "account_id", "quantity", "gross_amount", "charges_amount", "rate",
                  "trade_date", "acquisition_date", "opening_book_value", "state", "currency_id")
     def _compute_effective_rate(self):
         """Of what is bought or loaded, on its own."""
@@ -336,6 +366,8 @@ class InvestmentOperation(models.Model):
                     value += operation.charges_amount
                 if operation.currency_id != bond.currency_id:
                     value = value * operation.rate / rate if rate else 0.0
+            ratio = bond._get_index_ratio(operation.company_id, bond._get_day_index_date(operation.trade_date))
+            value = value / ratio if ratio else 0.0
             percent = Pool._get_annual_percent(Pool._solve_rate(value, [
                 payment._get_flow(operation.trade_date, operation.quantity)
                 for payment in operation._get_entitled_payments()]))

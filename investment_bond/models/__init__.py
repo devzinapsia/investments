@@ -7,6 +7,7 @@ from . import investment_settings
 from . import investment_valuation
 from . import investment_instrument
 from . import investment_cost_pool
+from . import investment_ledger
 from . import investment_operation
 from . import investment_opening_import
 from . import investment_position_report

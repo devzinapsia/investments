@@ -9,6 +9,17 @@ class InvestmentValuation(models.Model):
     price_result = fields.Monetary(string="Price or interest result")
     incomplete_bonds = fields.Char(string="Bonds with an incomplete schedule", compute="_compute_incomplete_bonds")
 
+    missing_holiday_years = fields.Char(string="Years without holidays", compute="_compute_missing_holiday_years")
+
+    @api.depends("state", "date", "line_ids.pool_id")
+    def _compute_missing_holiday_years(self):
+        """See ``investment.operation``."""
+        for valuation in self:
+            pools = valuation.line_ids.pool_id.filtered(lambda pool: pool._is_amortized_cost())
+            valuation.missing_holiday_years = (
+                valuation.state == "draft" and valuation.date
+                and pools.instrument_id._get_missing_index_years(valuation.date))
+
     @api.depends("state", "line_ids.pool_id")
     def _compute_incomplete_bonds(self):
         """Their pending payments cannot be known, so nothing stops them."""
@@ -49,7 +60,11 @@ class InvestmentValuation(models.Model):
         if pool._is_amortized_cost():
             vals["effective_rate"] = price.rate or 0.0 if price else 0.0
             if vals["issue"] == "price":
-                vals["issue"] = "schedule"
+                vals["issue"] = "schedule" if pool._get_index_factor(self.date) else "index"
+            elif not vals["issue"]:
+                vals["index_result"] = pool._get_index_adjustment(self.date)
+                if pool.instrument_id.adjustment_index:
+                    vals["index_value"] = pool._get_index_value(self.date)
         return vals
 
 
@@ -58,8 +73,10 @@ class InvestmentValuationLine(models.Model):
 
     price_result = fields.Monetary(string="Price or interest result")
     effective_rate = fields.Float(string="Effective annual rate (%)", digits=(16, 4), aggregator=None)
+    index_value = fields.Float(string="Index used", digits=(16, 6), readonly=True, aggregator=None)
     issue = fields.Selection(
-        selection_add=[("schedule", "Schedule not complete")], ondelete={"schedule": "set null"})
+        selection_add=[("schedule", "Schedule not complete"), ("index", "CER not loaded")],
+        ondelete={"schedule": "set null", "index": "set null"})
 
     def _get_lot_ratios(self, lots):
         """Each lot has its own effective rate."""

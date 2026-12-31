@@ -13,7 +13,8 @@ class InvestmentPositionReport(models.Model):
 
     effective_rate = fields.Float(
         string="Effective annual rate (%)", digits=(16, 4), compute="_compute_effective_rate",
-        help="Of the bonds at amortized cost, from their current book value. Only in the current position.")
+        help="Of the bonds at amortized cost, from their current book value. With an index, the real one. Only in the "
+             "current position.")
     has_effective_rate = fields.Boolean(string="Has effective rate", compute="_compute_effective_rate")
 
     @api.depends("pool_id")
@@ -35,11 +36,12 @@ class InvestmentPositionReport(models.Model):
         known = bonds._get_bond_values(day)
         for bond in bonds:
             item = known.get(bond, {})
-            interest = item.get("interest")
+            interest, ratio = item.get("interest"), item.get("ratio")
             values[bond] = {
                 "maturity_date": bond.maturity_date or None, "residual_value": item.get("residual"),
                 "technical_value": item.get("technical"),
                 # For one nominal: the position multiplies it by the quantity.
                 "accrued_interest": None if interest is None else interest / 100,
+                "index_adjustment": item["residual"] * (ratio - 1) / 100 if bond.adjustment_index and ratio else None,
             }
         return values

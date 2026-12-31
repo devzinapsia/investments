@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.investment_portfolio.models.investment_opening_import import InvestmentOpeningImport as BaseImport
@@ -8,6 +8,20 @@ class InvestmentOpeningImport(models.TransientModel):
     _inherit = "investment.opening.import"
 
     _column_types = {**BaseImport._column_types, "cost_kind": ("text", False)}
+
+    missing_book_values = fields.Char(string="Without book value", compute="_compute_missing_book_values")
+
+    @api.depends("line_ids.book_value", "line_ids.instrument_id", "company_id")
+    def _compute_missing_book_values(self):
+        """See ``investment.operation.is_book_value_missing``."""
+        for wizard in self:
+            company, lines = wizard.company_id, wizard.line_ids.filtered(
+                lambda line: line.instrument_id.adjustment_index and not line.book_value)
+            # sudo: only the method of the holding, of the company of the file.
+            Pool = self.env["investment.cost.pool"].sudo()
+            bonds = lines.instrument_id.filtered(lambda bond, company=company: Pool._get_measurement(
+                company, bond, bond._get_effective_parameter("profile_id", company)[0].sudo()) == "amortized_cost")
+            wizard.missing_book_values = ", ".join(bonds.mapped("display_name"))
 
     def _get_columns(self):
         return [*super()._get_columns(), ("cost_kind", _("Cost of the bond"), 20)]

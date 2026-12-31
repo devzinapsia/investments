@@ -188,6 +188,21 @@ class InvestmentInstrument(models.Model):
         self.ensure_one()
         return self.env["investment.holiday"]._go_back(day, self.index_lag_days)
 
+    def _get_day_index_date(self, day):
+        """The same, but the date of a payment can be other one."""
+        self.ensure_one()
+        payment = self.payment_ids.filtered(lambda item: item.payment_date == day)
+        return payment._get_index_date() if payment else self._get_index_date(day)
+
+    def _get_missing_index_years(self, day):
+        """Years without holidays, if they decide the index of a date."""
+        periods = []
+        for bond in self.filtered("adjustment_index"):
+            payment = bond.payment_ids.filtered(lambda item: item.payment_date == day)
+            if not payment.index_date:
+                periods.append((bond._get_index_date(day), day))
+        return ", ".join(map(str, self.env["investment.holiday"]._get_missing_years(periods)))
+
     def _get_index_value(self, company, index_date):
         return self.env["investment.index"]._get_value(company, self.adjustment_index, index_date)
 

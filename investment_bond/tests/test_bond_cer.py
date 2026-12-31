@@ -199,9 +199,9 @@ class TestBondCer(BondCommon):
     # ------------------------------------------------------------------
     # Rules
     # ------------------------------------------------------------------
-    def test_amortized_cost_is_not_available(self):
+    def test_adjustment_is_fixed_at_amortized_cost(self):
         self.profile_a.measurement_method = "amortized_cost"
-        with self.assertRaisesRegex(UserError, "not available yet"):
+        with self.assertRaisesRegex(UserError, "no CER"), self.env.cr.savepoint():
             self._buy()
         self.bond.adjustment_index = False
         self._buy()

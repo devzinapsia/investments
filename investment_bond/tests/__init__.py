@@ -6,4 +6,5 @@ from . import test_i18n
 from . import test_security
 from . import test_bond_collection
 from . import test_bond_amortized_cost
+from . import test_bond_cer_amortized_cost
 from . import test_bond_flows

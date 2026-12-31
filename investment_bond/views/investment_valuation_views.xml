@@ -6,6 +6,10 @@
         <field name="inherit_id" ref="investment_portfolio.investment_valuation_view_form"/>
         <field name="arch" type="xml">
             <sheet position="before">
+                <div class="alert alert-warning" role="alert" invisible="not missing_holiday_years">
+                    There are no holidays loaded, so the date of the CER may be wrong. Load them in Configuration &gt; Holidays.
+                    Years: <field name="missing_holiday_years" class="oe_inline"/>
+                </div>
                 <div class="alert alert-warning" role="alert" invisible="not incomplete_bonds">
                     These bonds have an incomplete schedule, so it is not known if a payment is pending:
                     <field name="incomplete_bonds" readonly="1"/>
@@ -14,8 +18,11 @@
             <xpath expr="//field[@name='line_ids']/list/field[@name='price_result']" position="before">
                 <field name="effective_rate" readonly="1" optional="hide" invisible="not effective_rate"/>
             </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='index_result']" position="before">
+                <field name="index_value" readonly="1" optional="hide" invisible="not index_value"/>
+            </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='price']" position="attributes">
-                <attribute name="invisible">issue in ('price', 'waiting', 'payment', 'schedule')</attribute>
+                <attribute name="invisible">issue in ('price', 'waiting', 'payment', 'schedule', 'index')</attribute>
             </xpath>
         </field>
     </record>

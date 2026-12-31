@@ -5,6 +5,13 @@
         <field name="model">investment.opening.import</field>
         <field name="inherit_id" ref="investment_portfolio.investment_opening_import_view_form"/>
         <field name="arch" type="xml">
+            <field name="line_ids" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not is_checked or error_count or not missing_book_values">
+                    These bonds are adjusted by an index and are measured at amortized cost, but some rows have no book value.
+                    Enter it with the adjustment: otherwise the adjustment until the cut-off date is booked later as interest:
+                    <field name="missing_book_values"/>
+                </div>
+            </field>
             <xpath expr="//field[@name='line_ids']/list/field[@name='cost']" position="after">
                 <field name="is_original_cost" column_invisible="parent.error_count" optional="show"/>
             </xpath>

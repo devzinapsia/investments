@@ -28,6 +28,15 @@
                 <attribute name="required">operation_type == 'opening' and is_original_cost</attribute>
             </field>
             <xpath expr="//sheet" position="before">
+                <field name="is_book_value_missing" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not missing_holiday_years">
+                    There are no holidays loaded, so the date of the CER may be wrong. Load them in Configuration &gt; Holidays.
+                    Years: <field name="missing_holiday_years" class="oe_inline"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not is_book_value_missing">
+                    This bond is adjusted by an index and is measured at amortized cost. Enter the book value at the cut-off
+                    date, with the adjustment: otherwise the adjustment until that date is booked later as interest.
+                </div>
                 <div class="alert alert-warning mb-0" role="alert" invisible="state != 'draft' or not missed_payment_date">
                     The payment of <field name="missed_payment_date" class="oe_inline"/> is in progress. If the bond was bought
                     up to its record date, enter the original purchase date: otherwise it will not be proposed for collection.
