@@ -1,0 +1,200 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* investment_portfolio_calendar
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 12:02+0000\n"
+"PO-Revision-Date: 2026-12-27 12:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+"Language: es_AR\n"
+
+#. module: investment_portfolio_calendar
+#. odoo-python
+#: code:addons/investment_portfolio_calendar/models/res_company.py:0
+msgid ""
+"%(user)s needs access to Investments and to %(company)s to have the due "
+"dates in the calendar."
+msgstr "%(user)s necesita acceso a Inversiones y a %(company)s para tener los vencimientos en el calendario."
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__alarm_id
+msgid "Alarm"
+msgstr "Alarma"
+
+#. module: investment_portfolio_calendar
+#: model_terms:ir.ui.view,arch_db:investment_portfolio_calendar.investment_settings_view_form
+msgid "Calendar"
+msgstr "Calendario"
+
+#. module: investment_portfolio_calendar
+#. odoo-python
+#: code:addons/investment_portfolio_calendar/models/investment_settings.py:0
+msgid "Calendars updated. Next events: %(count)s."
+msgstr "Calendarios actualizados. Próximos eventos: %(count)s."
+
+#. module: investment_portfolio_calendar
+#. odoo-python
+#: code:addons/investment_portfolio_calendar/models/investment_settings.py:0
+msgid "Choose the people and save the settings first."
+msgstr "Primero elija las personas y guarde los ajustes."
+
+#. module: investment_portfolio_calendar
+#: model:ir.model,name:investment_portfolio_calendar.model_res_company
+msgid "Companies"
+msgstr "Compañías"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: investment_portfolio_calendar
+#. odoo-python
+#: code:addons/investment_portfolio_calendar/models/investment_calendar_entry.py:0
+msgid "Company: %(company)s"
+msgstr "Compañía: %(company)s"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__date
+msgid "Date"
+msgstr "Fecha"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__display_name
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_settings__display_name
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_res_company__display_name
+msgid "Display Name"
+msgstr "Nombre en pantalla"
+
+#. module: investment_portfolio_calendar
+#: model_terms:ir.ui.view,arch_db:investment_portfolio_calendar.investment_settings_view_form
+msgid "Due dates in the calendar of"
+msgstr "Vencimientos en el calendario de"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__event_id
+msgid "Event"
+msgstr "Evento"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__id
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_settings__id
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model,name:investment_portfolio_calendar.model_investment_calendar_entry
+msgid "Investment calendar entry"
+msgstr "Evento de inversiones en el calendario"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model,name:investment_portfolio_calendar.model_investment_settings
+msgid "Investment settings"
+msgstr "Ajustes de inversiones"
+
+#. module: investment_portfolio_calendar
+#: model:ir.actions.server,name:investment_portfolio_calendar.ir_cron_sync_calendar_ir_actions_server
+msgid "Investments: due dates in the calendars"
+msgstr "Inversiones: vencimientos en los calendarios"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__key
+msgid "Key"
+msgstr "Clave"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: investment_portfolio_calendar
+#. odoo-python
+#: code:addons/investment_portfolio_calendar/models/investment_settings.py:0
+msgid "Only investment administrators can change these settings."
+msgstr "Solo los administradores de inversiones pueden cambiar estos ajustes."
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_settings__calendar_user_ids
+msgid "People"
+msgstr "Personas"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_res_company__investment_calendar_user_ids
+msgid "People with the investment due dates in their calendar"
+msgstr "Personas con los vencimientos de inversiones en su calendario"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_settings__calendar_alarm_id
+#: model_terms:ir.ui.view,arch_db:investment_portfolio_calendar.investment_settings_view_form
+msgid "Reminder"
+msgstr "Recordatorio"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_res_company__investment_calendar_alarm_id
+msgid "Reminder of the investment due dates"
+msgstr "Recordatorio de los vencimientos de inversiones"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__signature
+msgid "Signature"
+msgstr "Firma"
+
+#. module: investment_portfolio_calendar
+#. odoo-python
+#: code:addons/investment_portfolio_calendar/models/investment_settings.py:0
+msgid "The active company has changed. Open the settings again."
+msgstr "La compañía activa cambió. Abra los ajustes de nuevo."
+
+#. module: investment_portfolio_calendar
+#: model_terms:ir.ui.view,arch_db:investment_portfolio_calendar.investment_settings_view_form
+msgid ""
+"The events last all day. In Argentina, the notification of one day before is"
+" shown from 5 in the morning until noon, to whoever has Odoo open. Each "
+"person can change it in the event."
+msgstr "Los eventos son de todo el día. En Argentina, la notificación de un día antes se muestra desde las 5 de la mañana hasta el mediodía, a quien tenga Odoo abierto. Cada persona puede cambiarla en el evento."
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.constraint,message:investment_portfolio_calendar.constraint_investment_calendar_entry_key_uniq
+msgid "The person already has this due date in the calendar."
+msgstr "La persona ya tiene este vencimiento en el calendario."
+
+#. module: investment_portfolio_calendar
+#: model_terms:ir.ui.view,arch_db:investment_portfolio_calendar.investment_settings_view_form
+msgid ""
+"They get a private event, with its amount, for each maturity and payment of "
+"the next 12 months. If empty, no events are created."
+msgstr "Reciben un evento privado, con su importe, por cada vencimiento y pago de los próximos 12 meses. Vacío, no se crean eventos."
+
+#. module: investment_portfolio_calendar
+#: model_terms:ir.ui.view,arch_db:investment_portfolio_calendar.investment_settings_view_form
+msgid "Update now"
+msgstr "Actualizar ahora"
+
+#. module: investment_portfolio_calendar
+#: model:ir.model.fields,field_description:investment_portfolio_calendar.field_investment_calendar_entry__user_id
+msgid "User"
+msgstr "Usuario"

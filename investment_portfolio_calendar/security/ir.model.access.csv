@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_investment_calendar_entry_admin,investment.calendar.entry admin,model_investment_calendar_entry,investment_portfolio.group_investment_admin,1,0,0,0

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_settings_view_form" model="ir.ui.view">
+        <field name="name">investment.settings.form.calendar</field>
+        <field name="model">investment.settings</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="prices" position="after">
+                <block title="Calendar" name="calendar">
+                    <setting id="investment_calendar_users" string="Due dates in the calendar of"
+                             help="They get a private event, with its amount, for each maturity and payment of the next 12 months. If empty, no events are created.">
+                        <field name="calendar_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <button name="action_sync_calendar" type="object" string="Update now" icon="fa-refresh"
+                                class="btn-link ps-0" invisible="not calendar_user_ids"/>
+                    </setting>
+                    <setting id="investment_calendar_alarm" string="Reminder"
+                             help="The events last all day. In Argentina, the notification of one day before is shown from 5 in the morning until noon, to whoever has Odoo open. Each person can change it in the event.">
+                        <field name="calendar_alarm_id" options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>
