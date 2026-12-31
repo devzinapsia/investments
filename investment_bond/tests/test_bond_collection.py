@@ -156,6 +156,23 @@ class TestBondCollection(CollectionCommon):
         self.assertEqual(operation.charge_move_id.amount_untaxed, 50)
         self._assert_books()
 
+    def test_withholdings_have_their_own_document(self):
+        self._trade("buy", 100000, 62)
+        product = self._new_service(
+            self.asset_account.copy({"code": "TWH1"}), is_investment_withholding=True)
+        self.profile_a.charge_product_ids += product
+        collection = self._collection(confirm=False)
+        collection.charge_ids = [(0, 0, {
+            "account_id": self.broker_account.id, "product_id": product.id, "amount": 50})]
+        collection.action_confirm()
+        operation = collection.line_ids.operation_id
+        self.assertFalse(operation.charge_move_id)
+        self.assertRecordValues(operation.withholding_move_id, [{"amount_total": 50, "state": "posted"}])
+        self._assert_books()
+        collection.action_cancel()
+        self.assertEqual(operation.withholding_move_id.amount_residual, 0)
+        self._assert_books()
+
     def test_foreign_bond(self):
         """One rate for every account, and the income apart from the exchange difference."""
         self.bond.currency_id = self.foreign
