@@ -181,6 +181,7 @@
                         <group string="Result" invisible="state in ('draft', 'waiting') or operation_type in ('dividend', 'split', 'cost_change')">
                             <field name="cost_amount"/>
                             <field name="adjustment_amount" invisible="not adjustment_amount"/>
+                            <field name="accrual_amount" invisible="not accrual_amount"/>
                             <field name="sale_result" invisible="operation_type != 'sell'"/>
                             <field name="sale_result" string="Amortization result" invisible="operation_type != 'payment'"/>
                             <field name="fx_result" invisible="operation_type not in ('sell', 'payment') or not is_foreign"/>
@@ -275,6 +276,7 @@
                                     <field name="charge_move_id" invisible="not charge_move_id"/>
                                     <field name="withholding_move_id" invisible="not withholding_move_id"/>
                                     <field name="result_move_id" invisible="not result_move_id"/>
+                                    <field name="accrual_move_id" invisible="not accrual_move_id"/>
                                 </group>
                             </group>
                         </page>

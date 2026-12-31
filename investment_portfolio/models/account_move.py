@@ -3,7 +3,7 @@ from odoo.exceptions import AccessError, UserError
 
 DOCUMENT_ROLES = [("asset", "Asset"), ("charges", "Charges"), ("result", "Result"), ("opening", "Opening balance"),
                   ("valuation", "Valuation"), ("dividend", "Dividend"),
-                  ("withholding", "Withholdings")]
+                  ("withholding", "Withholdings"), ("accrual", "Accrued interest")]
 LINK_FIELDS = {"investment_operation_id", "investment_valuation_id", "investment_role"}
 # What sets the amounts, the accounts and the period of a document. The number,
 # the document type and the due date can still be completed.

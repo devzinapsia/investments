@@ -262,15 +262,15 @@ class InvestmentCostPool(models.Model):
         lots = self.lot_ids.filtered(lambda lot: self._compare_quantity(lot.remaining_quantity, 0) > 0)
         whole = self.quantity
         if self.cost_method == "fifo" and record_date:
-            lots = lots.filtered(lambda lot: lot.date <= record_date and not (
-                payment_date and lot.operation_id.operation_type == "opening" and lot.operation_id.trade_date >= payment_date))
+            lots = lots.filtered(lambda lot: self._is_lot_entitled(lot, record_date, payment_date))
             # With unified cost a sale takes the oldest lots, even if its
             # account had bought them later: there may be less left than what
             # the accounts still have, and never gives more than its value.
             whole = max(sum(lots.mapped("remaining_quantity")), total)
         share = ratio * quantity / whole if self._compare_quantity(whole, 0) > 0 else 0.0
         consumptions = previous.consumption_ids.filtered(lambda item: not item.reversed)
-        lines = previous.ledger_ids.filtered(lambda line: line.pool_id == self)
+        # The interest booked before them was already in the value they shared.
+        lines = previous.ledger_ids.filtered(lambda line: line.pool_id == self and not line.is_accrual)
         selected = []
         for lot in lots:
             own = consumptions.filtered(lambda item, lot=lot: item.lot_id == lot)
@@ -296,6 +296,41 @@ class InvestmentCostPool(models.Model):
                 "is_adjustment_mixed": is_mixed,
             }
         return selected, taken
+
+    def _get_kept_quantities(self, record_date, payment_date):
+        """Units of the record date still held, by account of the pool: the
+        lowest balance since then. What is bought again later is new.
+
+        :return: dict {account id: units}
+        """
+        self.ensure_one()
+        domain = [
+            ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
+            ("account_id", "!=", False), ("operation_id", "!=", False),
+            ("reversal_of_id", "=", False), ("reversal_ids", "=", False)]
+        if self.cost_scope == "account":
+            domain.append(("account_id", "=", self.account_id.id))
+        # sudo: movements of the company of the pool, only their units.
+        # By operation: a change of the cost takes and gives back the holding.
+        movements = self.env["investment.ledger"].sudo()._read_group(
+            domain, ["account_id", "operation_id"], ["quantity:sum", "id:min"])
+        movements = [
+            (operation._get_entitlement_date(payment_date), number, account, quantity)
+            for account, operation, quantity, number in movements]
+        balances, kept = {}, {}
+        for day, _number, account, quantity in sorted(movements, key=lambda item: item[:2]):
+            balance = balances[account.id] = self._round_quantity(balances.get(account.id, 0.0) + quantity)
+            if day <= record_date:
+                kept[account.id] = balance
+            elif account.id in kept:
+                kept[account.id] = min(kept[account.id], balance)
+        return {account: max(quantity, 0.0) for account, quantity in kept.items()}
+
+    def _is_lot_entitled(self, lot, record_date, payment_date):
+        """Whether the units of a lot receive a payment. An opening balance of
+        that day or later was loaded without its capital."""
+        return lot.date <= record_date and not (
+            payment_date and lot.operation_id.operation_type == "opening" and lot.operation_id.trade_date >= payment_date)
 
     @api.model
     def _get_empty_state(self):
@@ -356,7 +391,8 @@ class InvestmentCostPool(models.Model):
             lines = self.env["investment.ledger"].search([
                 ("pool_id", "=", pool.id), ("reversal_of_id", "=", False), ("reversal_ids", "=", False),
             ], order="id")
-            for (operation, valuation), group in lines.grouped(lambda line: (line.operation_id, line.valuation_id)).items():
+            for (operation, valuation, _accrual), group in lines.grouped(
+                    lambda line: (line.operation_id, line.valuation_id, line.is_accrual)).items():
                 last_operation, last_valuation = operation or last_operation, valuation or last_valuation
                 quantity = pool._round_quantity(sum(group.mapped("quantity")))
                 kind = group._get_kind()

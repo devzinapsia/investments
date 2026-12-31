@@ -34,6 +34,10 @@ class InvestmentOperation(models.Model):
         "account.move", string="Result or opening entry", readonly=True, copy=False, ondelete="restrict",
         index="btree_not_null",
     )
+    accrual_move_id = fields.Many2one(
+        "account.move", string="Accrued interest entry", readonly=True, copy=False, ondelete="restrict",
+        index="btree_not_null",
+    )
     move_ids = fields.One2many(
         "account.move", "investment_operation_id", string="Documents", readonly=True,
         groups="account.group_account_readonly,account.group_account_invoice",
@@ -63,7 +67,8 @@ class InvestmentOperation(models.Model):
 
     def _get_current_moves(self):
         """The documents in force, without the reversals."""
-        return self.asset_move_id | self.charge_move_id | self.withholding_move_id | self.result_move_id
+        return (self.asset_move_id | self.charge_move_id | self.withholding_move_id | self.result_move_id
+                | self.accrual_move_id)
 
     def _get_payable_moves(self):
         return (self.asset_move_id | self.charge_move_id | self.withholding_move_id).filtered(
@@ -273,14 +278,17 @@ class InvestmentOperation(models.Model):
     def _prepare_payment_move_vals(self, profile):
         """Vendor credit note of the income and the amortization, so it is
         reconciled with the collection. The income is a result, as in the
-        dividends, and ``_process_payment`` leaves it out of the holding.
-        Decision D-11: both have to change together."""
+        dividends, unless the value of the holding includes it. Decision D-11."""
         product = self.instrument_id._get_effective_parameter("product_id", self.company_id)[0]
         name = self.instrument_id.display_name
+        income_vals = {"account_id": self.asset_account_id.id, "analytic_distribution": False}
+        if not self._is_income_in_value():
+            income_vals = {
+                "account_id": profile.interest_income_account_id.id, "analytic_distribution": self.analytic_distribution}
         lines = [
             (self.income_amount, {
                 "name": _("Income of %(instrument)s", instrument=name),
-                "account_id": profile.interest_income_account_id.id, "analytic_distribution": self.analytic_distribution}),
+                **income_vals}),
             (self.amortization_amount, {
                 "product_id": product.id, "name": _("Amortization of %(instrument)s", instrument=name),
                 "account_id": self.asset_account_id.id, "analytic_distribution": False}),
@@ -371,11 +379,28 @@ class InvestmentOperation(models.Model):
                 self.asset_account_id, total, _("Result of %(instrument)s", instrument=self.instrument_id.display_name)))
         return {**self._prepare_move_vals("result", "entry", profile.misc_journal_id), "line_ids": lines}
 
+    def _get_asset_account(self):
+        """The one of the holding: a change of the cost rule has none."""
+        return self.asset_account_id or self.sudo().ledger_ids.pool_id.asset_account_id[:1]
+
+    def _prepare_accrual_move_vals(self, profile):
+        """Interest booked before the operation. It is not part of its result."""
+        amount = self.accrual_amount
+        account = profile.interest_income_account_id if amount > 0 else profile.interest_expense_account_id
+        name = _("Accrued interest of %(instrument)s", instrument=self.instrument_id.display_name)
+        return {
+            **self._prepare_move_vals("accrual", "entry", profile.misc_journal_id),
+            "line_ids": [
+                self._prepare_entry_line(self._get_asset_account(), amount, name),
+                self._prepare_entry_line(account, -amount, name, self.analytic_distribution)],
+        }
+
     def _prepare_opening_move_vals(self, profile):
         name = _("Opening balance of %(instrument)s", instrument=self.instrument_id.display_name)
         # From the ledger, so both say the same: the cost and what it had gained.
-        amount_currency = sum(self.ledger_ids.mapped(lambda line: line.amount_currency + line.adjustment_currency))
-        balance = sum(self.ledger_ids.mapped(lambda line: line.cost + line.adjustment))
+        lines = self.ledger_ids.filtered(lambda line: not line.is_accrual)
+        amount_currency = sum(lines.mapped(lambda line: line.amount_currency + line.adjustment_currency))
+        balance = sum(lines.mapped(lambda line: line.cost + line.adjustment))
         return {
             **self._prepare_move_vals("opening", "entry", profile.misc_journal_id),
             "line_ids": [
@@ -398,7 +423,9 @@ class InvestmentOperation(models.Model):
         operation = self.with_env(self._get_document_env())
         profile = operation.profile_id
         Move = operation.env["account.move"]
-        asset = charge = withholding = entry = Move
+        asset = charge = withholding = entry = accrual = Move
+        if not operation.company_currency_id.is_zero(operation.accrual_amount):
+            accrual = Move.create(operation._prepare_accrual_move_vals(profile))
         charges = operation._get_billed_charges()
         if operation.operation_type in ("buy", "sell"):
             asset = Move.create(operation._prepare_asset_move_vals(profile))
@@ -417,7 +444,7 @@ class InvestmentOperation(models.Model):
         elif operation.operation_type == "opening" and not operation.opening_without_entry:
             entry = Move.create(operation._prepare_opening_move_vals(profile))
         vals = {"asset_move_id": asset.id, "charge_move_id": charge.id, "withholding_move_id": withholding.id,
-                "result_move_id": entry.id}
+                "result_move_id": entry.id, "accrual_move_id": accrual.id}
         if charge:
             # From the bill: Odoo may round the taxes per line or per document.
             sign = -1 if operation.operation_type in INCOME_TYPES else 1
@@ -426,7 +453,7 @@ class InvestmentOperation(models.Model):
         operation.write(vals)
         operation._check_documents()
         if operation.company_id.investment_posting_mode == "auto":
-            to_post = asset | withholding | entry
+            to_post = asset | withholding | entry | accrual
             # The number of a fiscal document is known when it arrives.
             if charge and not self._uses_fiscal_documents(charge.journal_id):
                 to_post |= charge
@@ -439,8 +466,9 @@ class InvestmentOperation(models.Model):
         asset, charge, entry = self.asset_move_id, self.charge_move_id, self.result_move_id
         currency, company_currency = self.currency_id, self.company_currency_id
         withholding = self.withholding_move_id
-        moves = asset | charge | withholding | entry
-        ok = all(move.date == self.trade_date for move in asset | withholding | entry)
+        accrual = self.accrual_move_id
+        moves = asset | charge | withholding | entry | accrual
+        ok = all(move.date == self.trade_date for move in asset | withholding | entry | accrual)
         if asset:
             ok = ok and not asset.amount_tax and not currency.compare_amounts(asset.amount_total, self.gross_amount)
         if charge:
@@ -451,7 +479,7 @@ class InvestmentOperation(models.Model):
             ok = ok and not currency.compare_amounts(withholding.amount_total, withheld)
         if moves:
             balance = sum(moves.line_ids.filtered(
-                lambda line: line.account_id == self.asset_account_id).mapped("balance"))
+                lambda line: line.account_id == self._get_asset_account()).mapped("balance"))
             ok = ok and not company_currency.compare_amounts(balance, sum(
                 self.ledger_ids.mapped(lambda line: line.cost + line.adjustment)))
         if not ok:
@@ -532,7 +560,7 @@ class InvestmentOperation(models.Model):
         reversals = to_reverse._reverse_moves(defaults, cancel=True) if to_reverse else to_reverse
         # The credit note of the charges is not made by this flow: check its account too.
         balance = sum((posted | reversals | credits).line_ids.filtered(
-            lambda line: line.account_id == operation.asset_account_id).mapped("balance"))
+            lambda line: line.account_id == operation._get_asset_account()).mapped("balance"))
         if not operation.company_currency_id.is_zero(balance):
             raise UserError(_(
                 "The documents of %(operation)s do not match its cost. Nothing was saved.",

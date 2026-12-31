@@ -84,17 +84,31 @@ class InvestmentLotConsumption(models.Model):
 
 
 class InvestmentLotAdjustment(models.Model):
-    """What a valuation added to each lot, with FIFO. Written only by the valuation flow."""
+    """What a valuation, or the interest booked before an operation, added to
+    each lot with FIFO. Written only by their flows."""
 
     _name = "investment.lot.adjustment"
     _description = "Investment lot adjustment"
     _order = "id"
     _rec_name = "lot_id"
 
-    line_id = fields.Many2one("investment.valuation.line", required=True, index=True, ondelete="cascade")
+    line_id = fields.Many2one("investment.valuation.line", index=True, ondelete="cascade")
+    operation_id = fields.Many2one("investment.operation", index="btree_not_null", ondelete="restrict")
     lot_id = fields.Many2one("investment.lot", required=True, index=True, ondelete="restrict")
     company_id = fields.Many2one(related="lot_id.company_id", store=True, index=True, precompute=True)
     company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
     currency_id = fields.Many2one(related="lot_id.currency_id", string="Original currency")
     adjustment = fields.Monetary(string="Holding adjustment", currency_field="company_currency_id")
     adjustment_currency = fields.Monetary(string="Adjustment in original currency")
+
+    _origin_required = models.Constraint(
+        "CHECK ((line_id IS NULL) != (operation_id IS NULL))", "An adjustment comes from a valuation or from an operation.")
+
+    def _undo(self):
+        for item in self:
+            lot = item.lot_id
+            lot.write({
+                "remaining_adjustment": item.company_currency_id.round(lot.remaining_adjustment - item.adjustment),
+                "remaining_adjustment_currency": item.currency_id.round(
+                    lot.remaining_adjustment_currency - item.adjustment_currency),
+            })

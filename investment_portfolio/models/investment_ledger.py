@@ -22,7 +22,7 @@ class InvestmentLedger(models.Model):
     company_currency_id = fields.Many2one(related="company_id.currency_id", string="Company currency")
     account_id = fields.Many2one(
         "investment.account", index=True, ondelete="restrict",
-        help="Empty in the valuation of a cost unified per company.",
+        help="Empty in the valuation and the accrued interest of a cost unified per company.",
     )
     instrument_id = fields.Many2one("investment.instrument", required=True, index=True, ondelete="restrict")
     quantity = fields.Float(digits=QUANTITY_PRECISION)
@@ -34,6 +34,8 @@ class InvestmentLedger(models.Model):
     adjustment = fields.Monetary(string="Holding adjustment", currency_field="company_currency_id")
     adjustment_currency = fields.Monetary(string="Adjustment in original currency")
     is_adjustment_mixed = fields.Boolean(string="Mixed adjustment")
+    is_accrual = fields.Boolean(
+        string="Accrued interest", help="Interest earned up to the date of the operation, booked before it.")
     reversal_of_id = fields.Many2one("investment.ledger", string="Reversal of", ondelete="restrict")
     reversal_ids = fields.One2many("investment.ledger", "reversal_of_id", string="Reversals")
 
@@ -42,7 +44,8 @@ class InvestmentLedger(models.Model):
     )
 
     _origin_required = models.Constraint(
-        "CHECK ((operation_id IS NULL) != (valuation_id IS NULL) AND (account_id IS NOT NULL OR valuation_id IS NOT NULL))",
+        "CHECK ((operation_id IS NULL) != (valuation_id IS NULL) AND "
+        "(account_id IS NOT NULL OR valuation_id IS NOT NULL OR is_accrual))",
         "A movement comes from an operation of an account or from a valuation.",
     )
 
@@ -53,7 +56,7 @@ class InvestmentLedger(models.Model):
 
     def _get_kind(self):
         """See ``investment.cost.pool._get_next_state``."""
-        if self.valuation_id or self.operation_id.operation_type == "split":
+        if self.valuation_id or self.operation_id.operation_type == "split" or any(self.mapped("is_accrual")):
             return "adjust"
         quantity = sum(self.mapped("quantity"))
         if self.operation_id.operation_type == "payment" and not quantity:
@@ -65,7 +68,8 @@ class InvestmentLedger(models.Model):
             **{name: line[name].id for name in (
                 "operation_id", "valuation_id", "pool_id", "company_id", "account_id", "instrument_id", "currency_id")},
             **{name: -line[name] for name in ("quantity", *AMOUNT_FIELDS)},
-            "date": line.date, "is_adjustment_mixed": line.is_adjustment_mixed, "reversal_of_id": line.id,
+            "date": line.date, "is_adjustment_mixed": line.is_adjustment_mixed, "is_accrual": line.is_accrual,
+            "reversal_of_id": line.id,
         } for line in self])
 
     def write(self, vals):

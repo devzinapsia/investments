@@ -194,6 +194,11 @@ class InvestmentValuation(models.Model):
         """
         return {}
 
+    def _get_quote_value(self, pool, price):
+        """Value of the holding in the currency of the price. Extension point,
+        for the values that are not a price for each unit."""
+        return pool.quantity * price.price / pool.instrument_id.price_base
+
     def _get_pending_pools(self, pools):
         """Extension point: holdings that cannot be valued because a payment
         already due was not registered."""
@@ -292,7 +297,7 @@ class InvestmentValuation(models.Model):
             vals["issue"] = "rate" if price else "price"
             return vals
         company_currency = self.company_currency_id
-        value_currency = price.currency_id.round(pool.quantity * price.price / pool.instrument_id.price_base)
+        value_currency = price.currency_id.round(self._get_quote_value(pool, price))
         new_value = company_currency.round(value_currency * rate)
         change = company_currency.round(new_value - pool.book_value)
         fx_result = gap_result = 0.0
@@ -459,12 +464,7 @@ class InvestmentValuation(models.Model):
         env = self.env["investment.operation"]._get_clean_env(self.company_id)
         moves = self.with_env(env).move_ids
         self.company_id._check_investment_lock_dates(self.date, moves.journal_id)
-        for item in lines.lot_adjustment_ids:
-            item.lot_id.write({
-                "remaining_adjustment": item.company_currency_id.round(item.lot_id.remaining_adjustment - item.adjustment),
-                "remaining_adjustment_currency": item.currency_id.round(
-                    item.lot_id.remaining_adjustment_currency - item.adjustment_currency),
-            })
+        lines.lot_adjustment_ids._undo()
         movements._create_reversals()
         pools._rebuild_from_ledger()
         valuation.write({
@@ -588,18 +588,23 @@ class InvestmentValuationLine(models.Model):
         pool._apply_movement(movement, "adjust")
         pool.last_valuation_id = valuation
 
+    def _get_lot_ratios(self, lots):
+        """Part of the new value of each lot. Every unit is worth the same.
+        Extension point."""
+        return {lot: lot.remaining_quantity / self.pool_id.quantity for lot in lots}
+
     def _apply_to_lots(self):
-        """Every unit is worth the same: each lot gets what it needs to reach
-        its part of the new value. The last one takes the cents."""
+        """Each lot gets what it needs to reach its part of the new value. The
+        last one takes the cents."""
         pool = self.pool_id
         lots = pool.lot_ids.filtered(
             lambda lot: pool._compare_quantity(lot.remaining_quantity, 0) > 0).sorted(lambda lot: (lot.date, lot.id))
         company_currency, currency = self.company_currency_id, self.price_currency_id
         pending, pending_currency = self.result, self.adjustment_currency
         new_currency = pool.amount_currency + pool.adjustment_currency + self.adjustment_currency
-        vals_list = []
+        vals_list, ratios = [], self._get_lot_ratios(lots)
         for lot in lots:
-            ratio = lot.remaining_quantity / pool.quantity
+            ratio = ratios[lot]
             adjustment, adjustment_currency = pending, pending_currency
             if lot != lots[-1]:
                 adjustment = company_currency.round(

@@ -544,9 +544,28 @@ msgid "Accounts at institutions"
 msgstr "Cuentas en entidades"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__is_accrual
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__accrual_amount
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__accrued_interest
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__account_move__investment_role__accrual
 msgid "Accrued interest"
 msgstr "Interés devengado"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__accrual_move_id
+msgid "Accrued interest entry"
+msgstr "Asiento de interés devengado"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "Accrued interest of %(instrument)s"
+msgstr "Interés devengado de %(instrument)s"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__lot_adjustment_ids
+msgid "Accrued interest of the lots"
+msgstr "Interés devengado de los lotes"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__date
@@ -743,6 +762,11 @@ msgstr "Importe por unidad"
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation_charge__amount
 msgid "Amount without VAT."
 msgstr "Importe sin IVA."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_lot_adjustment_origin_required
+msgid "An adjustment comes from a valuation or from an operation."
+msgstr "Un ajuste viene de una valuación o de una operación."
 
 #. module: investment_portfolio
 #: model_terms:ir.actions.act_window,help:investment_portfolio.action_investment_instrument
@@ -1974,8 +1998,10 @@ msgstr "Vacía en los splits y en los cambios de la regla de costo: se aplican a
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_ledger__account_id
-msgid "Empty in the valuation of a cost unified per company."
-msgstr "Vacía en la valuación de un costo unificado por compañía."
+msgid ""
+"Empty in the valuation and the accrued interest of a cost unified per "
+"company."
+msgstr "Vacía en la valuación y en el interés devengado de un costo unificado por compañía."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_cost_pool__account_id
@@ -2836,6 +2862,16 @@ msgstr "Instrumentos"
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
 msgid "Interest accounts"
 msgstr "Cuentas de intereses"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__accrual_amount
+msgid "Interest earned by the holding up to the operation, booked before it."
+msgstr "Interés que ganó la tenencia hasta la operación, registrado antes de ella."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_ledger__is_accrual
+msgid "Interest earned up to the date of the operation, booked before it."
+msgstr "Interés ganado hasta la fecha de la operación, registrado antes de ella."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__interest_expense_account_id
@@ -4051,6 +4087,7 @@ msgstr "Carga inicial de %(instrument)s"
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__operation_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__operation_id
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_adjustment__operation_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__operation_id
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__operation_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_search

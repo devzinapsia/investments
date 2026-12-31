@@ -44,9 +44,9 @@ FLOW_FIELDS = {
     "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
     "lot_ids", "consumption_ids", "ledger_ids", "old_cost_method", "old_cost_scope",
     "asset_account_id", "asset_move_id", "charge_move_id", "withholding_move_id",
-    "result_move_id", "move_ids",
+    "result_move_id", "accrual_move_id", "accrual_amount", "lot_adjustment_ids", "move_ids",
 }
-FLOW_LISTS = {"lot_ids", "consumption_ids", "ledger_ids", "move_ids"}
+FLOW_LISTS = {"lot_ids", "consumption_ids", "ledger_ids", "lot_adjustment_ids", "move_ids"}
 # Calculated and stored, and calculated again on confirmation.
 COMPUTED_FIELDS = {
     "company_id", "partner_id", "gross_amount", "gross_company_amount", "charges_amount", "net_amount",
@@ -219,6 +219,11 @@ class InvestmentOperation(models.Model):
     )
 
     lot_ids = fields.One2many("investment.lot", "operation_id", string="Lots created", readonly=True)
+    lot_adjustment_ids = fields.One2many(
+        "investment.lot.adjustment", "operation_id", string="Accrued interest of the lots", readonly=True)
+    accrual_amount = fields.Monetary(
+        string="Accrued interest", currency_field="company_currency_id", readonly=True, copy=False,
+        help="Interest earned by the holding up to the operation, booked before it.")
     consumption_ids = fields.One2many(
         "investment.lot.consumption", "operation_id", string="Lots consumed", readonly=True)
     ledger_ids = fields.One2many("investment.ledger", "operation_id", string="Movements", readonly=True)
@@ -608,6 +613,7 @@ class InvestmentOperation(models.Model):
             vals, asset_account = {}, self.env["account.account"]
         else:
             vals, asset_account = self._process_holding(profile)
+            vals["accrual_amount"] = sum(self.ledger_ids.filtered("is_accrual").mapped("adjustment"))
         # sudo: protected fields, after every check above.
         self.sudo().write({
             **vals,
@@ -766,16 +772,20 @@ class InvestmentOperation(models.Model):
         # sudo: operators cannot read journals. Only to know the lock dates;
         # the exceptions are still the ones of the user.
         profile = profile.sudo()
-        # The bill of the charges is not here: Odoo books it in the next open
-        # period, as any bill that arrives late.
-        journals = {
+        journals = self._get_dated_journals(profile)
+        if self._get_withholdings():
+            journals |= self._get_withholding_journal(profile)
+        self.company_id._check_investment_lock_dates(self.trade_date, journals)
+
+    def _get_dated_journals(self, profile):
+        """Journals of what is booked on the trade date. The bill of the
+        charges is not here: Odoo books it in the next open period, as any
+        bill that arrives late."""
+        return {
             "buy": profile.asset_journal_id, "dividend": profile.asset_journal_id,
             **dict.fromkeys(COMPANY_TYPES, profile.misc_journal_id.browse()),
             **dict.fromkeys(("sell", "payment"), profile.asset_journal_id | profile.misc_journal_id),
         }.get(self.operation_type, profile.misc_journal_id)
-        if self._get_withholdings():
-            journals |= self._get_withholding_journal(profile)
-        self.company_id._check_investment_lock_dates(self.trade_date, journals)
 
     def _check_chronology(self, pools):
         # An account without holding could not notice them in its pool.
@@ -924,22 +934,58 @@ class InvestmentOperation(models.Model):
             return adjustment, 0.0, True
         return adjustment, adjustment, False
 
+    def _get_lot_values(self, cost, amount_currency):
+        """Currency the cost is kept in. Extension point.
+
+        :return: currency, cost in it, its exchange rate and the gap with the
+            dollar of the instrument
+        """
+        self.ensure_one()
+        return self.currency_id, amount_currency, self.rate, self._get_dollar_gap()
+
+    def _book_accrual(self, pool, items):
+        """Interest earned until the operation, so it is not mixed with its
+        result. Cancelling the operation reverses it too.
+
+        :param items: list of dicts with adjustment, adjustment_currency and,
+            with FIFO, the lot they belong to
+        """
+        self.ensure_one()
+        totals = {name: sum(item[name] for item in items) for name in ("adjustment", "adjustment_currency")}
+        if not any(totals.values()):
+            return
+        movement = {**totals, "currency_id": pool.currency_id.id}
+        self._create_ledger([{"pool_id": pool.id, "account_id": pool.account_id.id, "is_accrual": True, **movement}])
+        if pool.cost_method == "fifo":
+            for item in items:
+                lot = item["lot"]
+                lot.write({
+                    "remaining_adjustment": lot.company_currency_id.round(lot.remaining_adjustment + item["adjustment"]),
+                    "remaining_adjustment_currency": lot.currency_id.round(
+                        lot.remaining_adjustment_currency + item["adjustment_currency"])})
+            # sudo: nobody writes it directly, only a validated operation.
+            self.env["investment.lot.adjustment"].sudo().create([{
+                "operation_id": self.id, "lot_id": item["lot"].id, "adjustment": item["adjustment"],
+                "adjustment_currency": item["adjustment_currency"]} for item in items])
+        pool._apply_movement(movement, "adjust")
+
     def _process_acquisition(self, pool, profile):
         cost, amount_currency = self._get_acquisition_cost(profile)
+        currency, amount_currency, rate, gap = self._get_lot_values(cost, amount_currency)
         adjustment, adjustment_currency, is_mixed = self._get_opening_adjustment(cost)
         self._create_lots([{
             "pool_id": pool.id, "account_id": self.account_id.id,
             "date": self.acquisition_date or self.trade_date,
             "initial_quantity": self.quantity, "remaining_quantity": self.quantity,
-            "cost": cost, "remaining_cost": cost, "currency_id": self.currency_id.id,
-            "amount_currency": amount_currency, "remaining_amount_currency": amount_currency, "rate": self.rate,
+            "cost": cost, "remaining_cost": cost, "currency_id": currency.id,
+            "amount_currency": amount_currency, "remaining_amount_currency": amount_currency, "rate": rate,
             # With the average it is only in the pool.
             "remaining_adjustment": adjustment if pool.cost_method == "fifo" else 0.0,
             "remaining_adjustment_currency": adjustment_currency if pool.cost_method == "fifo" else 0.0,
-            "dollar_gap": self._get_dollar_gap(),
+            "dollar_gap": gap,
         }])
         movement = {
-            "quantity": self.quantity, "cost": cost, "currency_id": self.currency_id.id, "amount_currency": amount_currency,
+            "quantity": self.quantity, "cost": cost, "currency_id": currency.id, "amount_currency": amount_currency,
             "adjustment": adjustment, "adjustment_currency": adjustment_currency, "is_adjustment_mixed": is_mixed}
         self._create_ledger([{"pool_id": pool.id, "account_id": self.account_id.id, **movement}])
         pool._apply_movement(movement, "in", self)
@@ -981,14 +1027,15 @@ class InvestmentOperation(models.Model):
     def _process_payment(self, pool):
         """Income and amortization of a security. The amortization reduces the
         value of the holding and not its units, until the last payment takes
-        everything the account has left. The income does not change it.
+        everything the account has left. The income does not change it, unless
+        ``_is_income_in_value``.
 
         Units sold after the record date are paid too, but there is no value
         to reduce: their amortization is a result. The ones bought after it
         are not paid, so they keep their value.
         """
         available = pool._get_available_quantity(self.company_id, self.instrument_id, self.account_id)
-        kept = self._get_kept_quantities(pool)
+        kept = pool._get_kept_quantities(self.record_date, self.trade_date) if self.record_date else {}
         own = kept.get(self.account_id.id, 0.0) if self.record_date else available
         previous, quantity = self._get_previous_payments(pool), 0.0
         if float_compare(self.amortization_ratio, 1, precision_digits=9) >= 0:
@@ -1001,14 +1048,30 @@ class InvestmentOperation(models.Model):
             selected = pool._select_lots(quantity)
             taken = pool._get_disposal_cost(quantity, selected)
         else:
-            selected, taken = pool._get_amortized_cost(
-                min(self.quantity, own), self.amortization_ratio, previous, self.record_date, sum(kept.values()),
-                self.trade_date)
+            selected, taken = self._get_payment_value(pool, own, previous, sum(kept.values()))
         gap = sum(item["amount_currency"] * item["lot"]._get_pending_gap() for item in selected)
         self._consume_lots(selected)
         self._take_from_pool(pool, taken, quantity)
-        return self._get_disposal_results(
-            taken, gap, self.company_currency_id.round(self.amortization_amount * self.rate))
+        amount = self.company_currency_id.round(self.amortization_amount * self.rate)
+        if self._is_income_in_value():
+            amount += self.company_currency_id.round(self.income_amount * self.rate)
+        return self._get_disposal_results(taken, gap, amount)
+
+    def _is_income_in_value(self):
+        """Extension point: whether the value of the holding already includes
+        the income of a payment, so collecting it is not a result."""
+        return False
+
+    def _get_payment_value(self, pool, own, previous, total):
+        """What a payment takes from the holding. Extension point.
+
+        :param own: units of the account that are paid and still held
+        :param total: the same, for every account of the pool
+        :return: see ``investment.cost.pool._get_amortized_cost``
+        """
+        self.ensure_one()
+        return pool._get_amortized_cost(
+            min(self.quantity, own), self.amortization_ratio, previous, self.record_date, total, self.trade_date)
 
     def _get_entitlement_date(self, payment_date):
         """Day from which the units of the operation count for a payment. An
@@ -1020,36 +1083,6 @@ class InvestmentOperation(models.Model):
         if self.operation_type != "opening":
             return self.trade_date
         return date.max if payment_date <= self.trade_date else self.acquisition_date or self.trade_date
-
-    def _get_kept_quantities(self, pool):
-        """Units of the record date still held, by account of the pool: the
-        lowest balance since then. What is bought again later is new.
-
-        :return: dict {account id: units}, empty without a record date
-        """
-        if not self.record_date:
-            return {}
-        domain = [
-            ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
-            ("account_id", "!=", False), ("operation_id", "!=", False),
-            ("reversal_of_id", "=", False), ("reversal_ids", "=", False)]
-        if pool.cost_scope == "account":
-            domain.append(("account_id", "=", self.account_id.id))
-        # sudo: movements of the company of the operation, only their units.
-        # By operation: a change of the cost takes and gives back the holding.
-        movements = self.env["investment.ledger"].sudo()._read_group(
-            domain, ["account_id", "operation_id"], ["quantity:sum", "id:min"])
-        movements = [
-            (operation._get_entitlement_date(self.trade_date), number, account, quantity)
-            for account, operation, quantity, number in movements]
-        balances, kept = {}, {}
-        for day, _number, account, quantity in sorted(movements, key=lambda item: item[:2]):
-            balance = balances[account.id] = pool._round_quantity(balances.get(account.id, 0.0) + quantity)
-            if day <= self.record_date:
-                kept[account.id] = balance
-            elif account.id in kept:
-                kept[account.id] = min(kept[account.id], balance)
-        return {account: max(quantity, 0.0) for account, quantity in kept.items()}
 
     def _get_previous_payments(self, pool):
         """The same payment in the other accounts of a unified cost. Every
@@ -1213,6 +1246,7 @@ class InvestmentOperation(models.Model):
                     lot.remaining_adjustment_currency + consumption.adjustment_currency),
             })
             consumption.reversed = True
+        self.lot_adjustment_ids.sudo()._undo()
         # Untouched since they were created: this is the last operation.
         self.lot_ids.sudo().write({
             "remaining_quantity": 0, "remaining_cost": 0, "remaining_amount_currency": 0,
