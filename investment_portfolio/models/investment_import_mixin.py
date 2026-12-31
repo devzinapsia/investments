@@ -233,6 +233,12 @@ class InvestmentImportMixin(models.AbstractModel):
                               column=label, limit=f"{MAX_NUMBER:.0f}"))
         return float(value)
 
+    def _parse_amount(self, value, label, required):
+        """A number where zero is valid, and the same as empty."""
+        if value is None or not isinstance(value, bool) and value == 0:
+            return 0.0
+        return self._parse_number(value, label, required)
+
     def _parse_date(self, value, label, required):
         if value is None and not required:
             return None
@@ -278,6 +284,7 @@ class InvestmentImportMixin(models.AbstractModel):
             "date": book.add_format({"num_format": "dd/mm/yyyy"}),
             "number": book.add_format({"num_format": "#,##0.00####"}),
         }
+        formats["amount"] = formats["number"]
         sheet = book.add_worksheet(_("Data")[:31])
         sheet.freeze_panes(1, 0)
         for index, (key, label, width) in enumerate(self._get_columns()):

@@ -17,7 +17,10 @@ DISPLAY_CURRENCIES = [("company", "Local currency"), ("official", "Official doll
 # Totals left empty when a line does not have the value.
 OPTIONAL_AMOUNTS = ("market_value", "cost_display", "gain")
 # See _get_fixed_income_values.
-FIXED_INCOME_FIELDS = ("maturity_date", "accrued_interest", "index_adjustment")
+FIXED_INCOME_FIELDS = {
+    "maturity_date": "date", "accrued_interest": "numeric", "index_adjustment": "numeric", "residual_value": "numeric",
+    "parity": "numeric",
+}
 
 
 class InvestmentPositionReport(models.Model):
@@ -102,6 +105,19 @@ class InvestmentPositionReport(models.Model):
         string="Index adjustment", currency_field="instrument_currency_id", readonly=True, aggregator=None,
         help="Change of the capital by its index up to the date of the position.",
     )
+    residual_value = fields.Float(
+        string="Residual value", digits=(16, 4), readonly=True, aggregator=None,
+        help="Capital not paid back yet, for each 100 original nominals.",
+    )
+    parity = fields.Float(
+        string="% parity", digits=(16, 2), readonly=True, aggregator=None,
+        help="Price over the technical value: the residual value plus the accrued interest. A price in other currency "
+             "is converted with the dollar of the instrument.",
+    )
+    has_accrued_interest = fields.Boolean(string="Has accrued interest", readonly=True)
+    has_index_adjustment = fields.Boolean(string="Has index adjustment", readonly=True)
+    has_residual_value = fields.Boolean(string="Has residual value", readonly=True)
+    has_parity = fields.Boolean(string="Has parity", readonly=True)
 
     @api.model
     def _get_position_date(self):
@@ -126,12 +142,35 @@ class InvestmentPositionReport(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _get_price_rate(self, price, company, day):
-        """Company currency per unit of the currency of the price. Prices in
-        dollars use the dollar of the instrument; the rest, the official rate."""
+        """Company currency per unit of the currency of the price."""
+        return self._get_instrument_rate(price.instrument_id, price.currency_id, company, day)
+
+    @api.model
+    def _get_instrument_rate(self, instrument, currency, company, day):
+        """Company currency per unit of ``currency``. Dollars use the one of
+        the instrument; the rest, the official rate."""
         Rate, dollar = self.env["investment.fx.rate"], "official"
-        if price.currency_id == Rate._get_dollar() != company.currency_id:
-            dollar = price.instrument_id._get_dollar_type(company, day)
-        return Rate._get_rates(company, dollar, [day], price.currency_id).get(day)
+        if currency == Rate._get_dollar() != company.currency_id:
+            dollar = instrument._get_dollar_type(company, day)
+        return Rate._get_rates(company, dollar, [day], currency).get(day)
+
+    @api.model
+    def _get_parity(self, instrument, price, technical_value, company, day):
+        """Price over the technical value, both for the price base.
+
+        :param technical_value: in the main currency of the instrument
+        :return: percentage, or None if anything is missing
+        """
+        if not price or not technical_value:
+            return None
+        amount = price.price
+        if price.currency_id != instrument.currency_id:
+            price_rate = self._get_price_rate(price, company, day)
+            main_rate = self._get_instrument_rate(instrument, instrument.currency_id, company, day)
+            if not price_rate or not main_rate:
+                return None
+            amount *= price_rate / main_rate
+        return 100 * amount / technical_value
 
     @api.model
     def _get_position_data(self, day, display, companies=None):
@@ -170,10 +209,12 @@ class InvestmentPositionReport(models.Model):
                 key = price and (price.currency_id, instrument._get_dollar_type(company, day))
                 if price and key not in price_rates:
                     price_rates[key] = self._get_price_rate(price, company, day)
+                values = fixed_income.get(instrument, {})
+                values["parity"] = self._get_parity(instrument, price, values.pop("technical_value", None), company, day)
                 data["values"].append({
                     "company": company, "instrument": instrument, "price": price,
                     "price_rate": price and price_rates[key], "display_rate": display_rates[instrument],
-                    **dict.fromkeys(FIXED_INCOME_FIELDS), **fixed_income.get(instrument, {}),
+                    **dict.fromkeys(FIXED_INCOME_FIELDS), **values,
                 })
             if display != "company":
                 for dollar, group in groups.items():
@@ -183,7 +224,8 @@ class InvestmentPositionReport(models.Model):
     @api.model
     def _get_fixed_income_values(self, instruments, day):
         """Extension point: maturity and, per unit, accrued interest and index
-        adjustment. What is unknown is left out.
+        adjustment. Also the residual value and the technical value for the
+        price base; the last one gives the parity. What is unknown is left out.
 
         :return: dict {instrument: dict with the names of the fields}
         """
@@ -330,7 +372,7 @@ class InvestmentPositionReport(models.Model):
              *(item[name] for name in FIXED_INCOME_FIELDS)]
             for item in data["values"]
         ], {"company_id": "int", "instrument_id": "int", "price_id": "int", "price": "numeric", "price_rate": "numeric",
-            "display_rate": "numeric", "maturity_date": "date", "accrued_interest": "numeric", "index_adjustment": "numeric"})
+            "display_rate": "numeric", **FIXED_INCOME_FIELDS})
         costs = self._values_table(list(data["costs"].items()), {"pool_id": "int", "cost": "numeric"})
         is_company = display == "company"
         return SQL("""
@@ -389,6 +431,8 @@ class InvestmentPositionReport(models.Model):
                        value.price_id,
                        value.price,
                        value.maturity_date,
+                       value.residual_value,
+                       value.parity,
                        ROUND(holding.quantity * value.accrued_interest, main_currency.decimal_places) AS accrued_interest,
                        ROUND(holding.quantity * value.index_adjustment, main_currency.decimal_places) AS index_adjustment,
                        ROUND(
@@ -459,7 +503,13 @@ class InvestmentPositionReport(models.Model):
                    line.line_amount AS amount_currency,
                    line.maturity_date,
                    line.accrued_interest,
-                   line.index_adjustment
+                   line.accrued_interest IS NOT NULL AS has_accrued_interest,
+                   line.index_adjustment,
+                   line.index_adjustment IS NOT NULL AS has_index_adjustment,
+                   line.residual_value,
+                   line.residual_value IS NOT NULL AS has_residual_value,
+                   line.parity,
+                   line.parity IS NOT NULL AS has_parity
               FROM line
               JOIN investment_account account ON account.id = line.account_id
               JOIN investment_instrument instrument ON instrument.id = line.instrument_id

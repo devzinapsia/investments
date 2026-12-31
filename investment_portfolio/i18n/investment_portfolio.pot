@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:11+0000\n"
-"PO-Revision-Date: 2026-12-30 21:11+0000\n"
+"POT-Creation-Date: 2026-12-31 11:53+0000\n"
+"PO-Revision-Date: 2026-12-31 11:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -25,6 +25,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__portfolio_percent
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_list
 msgid "% of portfolio"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__parity
+msgid "% parity"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1062,6 +1067,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__cancelled_date
 msgid "Cancelled on"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__residual_value
+msgid "Capital not paid back yet, for each 100 original nominals."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2272,6 +2282,11 @@ msgid "Has Message"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_accrued_interest
+msgid "Has accrued interest"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__has_dollar_amount
 msgid "Has amount in dollars"
 msgstr ""
@@ -2292,6 +2307,11 @@ msgid "Has gain"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_index_adjustment
+msgid "Has index adjustment"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_market_value
 msgid "Has market value"
 msgstr ""
@@ -2299,6 +2319,16 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__has_waiting
 msgid "Has operations waiting for the close"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_parity
+msgid "Has parity"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_residual_value
+msgid "Has residual value"
 msgstr ""
 
 #. module: investment_portfolio
@@ -4224,6 +4254,14 @@ msgid "Price in dollars"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__parity
+msgid ""
+"Price over the technical value: the residual value plus the accrued "
+"interest. A price in other currency is converted with the dollar of the "
+"instrument."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__price_result
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__price_result
 msgid "Price result"
@@ -4448,6 +4486,11 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__remaining_quantity
 msgid "Remaining quantity"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__residual_value
+msgid "Residual value"
 msgstr ""
 
 #. module: investment_portfolio

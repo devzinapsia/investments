@@ -29,6 +29,11 @@ msgid "% of portfolio"
 msgstr "% de cartera"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__parity
+msgid "% parity"
+msgstr "% de paridad"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__return_percent
 msgid "% return"
 msgstr "% de rendimiento"
@@ -1064,6 +1069,11 @@ msgstr "Cancelada por"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__cancelled_date
 msgid "Cancelled on"
 msgstr "Cancelada el"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__residual_value
+msgid "Capital not paid back yet, for each 100 original nominals."
+msgstr "Capital que falta devolver, cada 100 nominales originales."
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__operation_type__dividend
@@ -2273,6 +2283,11 @@ msgid "Has Message"
 msgstr "Tiene un mensaje"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_accrued_interest
+msgid "Has accrued interest"
+msgstr "Tiene interés devengado"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__has_dollar_amount
 msgid "Has amount in dollars"
 msgstr "Tiene importe en dólares"
@@ -2293,6 +2308,11 @@ msgid "Has gain"
 msgstr "Tiene ganancia"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_index_adjustment
+msgid "Has index adjustment"
+msgstr "Tiene ajuste por índice"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_market_value
 msgid "Has market value"
 msgstr "Tiene valor de mercado"
@@ -2301,6 +2321,16 @@ msgstr "Tiene valor de mercado"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__has_waiting
 msgid "Has operations waiting for the close"
 msgstr "Tiene operaciones esperando el cierre"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_parity
+msgid "Has parity"
+msgstr "Tiene paridad"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__has_residual_value
+msgid "Has residual value"
+msgstr "Tiene valor residual"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__has_dollar_result
@@ -4225,6 +4255,14 @@ msgid "Price in dollars"
 msgstr "Precio en dólares"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__parity
+msgid ""
+"Price over the technical value: the residual value plus the accrued "
+"interest. A price in other currency is converted with the dollar of the "
+"instrument."
+msgstr "Precio dividido por el valor técnico: el valor residual más el interés devengado. Un precio en otra moneda se convierte con el dólar del instrumento."
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation__price_result
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__price_result
 msgid "Price result"
@@ -4450,6 +4488,11 @@ msgstr "Costo remanente en moneda original"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__remaining_quantity
 msgid "Remaining quantity"
 msgstr "Cantidad remanente"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__residual_value
+msgid "Residual value"
+msgstr "Valor residual"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_account__activity_user_id
@@ -4740,7 +4783,11 @@ msgid ""
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
-msgstr "Estado según las actividades\nVencida: ya pasó la fecha límite\nHoy: hoy es la fecha de la actividad\nPlaneada: futuras actividades."
+msgstr ""
+"Estado según las actividades\n"
+"Vencida: ya pasó la fecha límite\n"
+"Hoy: hoy es la fecha de la actividad\n"
+"Planeada: futuras actividades."
 
 #. module: investment_portfolio
 #: model:ir.actions.act_window,name:investment_portfolio.action_investment_operation_fund

@@ -50,8 +50,14 @@
                 <field name="cost" optional="hide"/>
                 <field name="book_value" optional="hide" sum="Total book value"/>
                 <field name="maturity_date" optional="hide"/>
-                <field name="index_adjustment" optional="hide" invisible="not maturity_date"/>
-                <field name="accrued_interest" optional="hide" invisible="not maturity_date"/>
+                <field name="has_index_adjustment" column_invisible="True"/>
+                <field name="has_accrued_interest" column_invisible="True"/>
+                <field name="has_residual_value" column_invisible="True"/>
+                <field name="has_parity" column_invisible="True"/>
+                <field name="index_adjustment" optional="hide" invisible="not has_index_adjustment"/>
+                <field name="accrued_interest" optional="hide" invisible="not has_accrued_interest"/>
+                <field name="residual_value" optional="hide" invisible="not has_residual_value"/>
+                <field name="parity" optional="hide" invisible="not has_parity"/>
                 <field name="amount_currency" optional="hide"/>
                 <field name="currency_id" optional="hide"/>
                 <field name="cost_method" optional="hide"/>
