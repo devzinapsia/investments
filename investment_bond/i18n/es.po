@@ -77,6 +77,14 @@ msgstr "%(bond)s no tiene pagos por cobrar."
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"%(bond)s matured on %(date)s: there is nothing left to load at the cut-off "
+"date."
+msgstr "%(bond)s venció el %(date)s: no queda nada para cargar a la fecha de corte."
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "%(bond)s, %(date)s"
@@ -93,6 +101,12 @@ msgstr "%(collection)s no se puede confirmar antes de la fecha de pago."
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "%(collection)s is not in the right state for this action."
 msgstr "%(collection)s no está en el estado adecuado para esta acción."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "%(column)s must be Original or Remaining."
+msgstr "%(column)s debe ser Original o Restante."
 
 #. module: investment_bond
 #. odoo-python
@@ -362,6 +376,14 @@ msgid "Bonds have no splits nor dividends."
 msgstr "Los bonos no tienen splits ni dividendos."
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid ""
+"Bonds with a payment in progress: enter the original purchase date, or the "
+"payment is not proposed for collection."
+msgstr "Bonos con un pago en curso: complete la fecha de compra original; si no, ese pago no se propone para cobrar."
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__incomplete_bonds
 msgid "Bonds with an incomplete schedule"
 msgstr "Bonos con el cronograma incompleto"
@@ -505,6 +527,21 @@ msgid "Corporate bond"
 msgstr "Obligación negociable"
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "Cost of the bond"
+msgstr "Costo del bono"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid ""
+"Cost of the bond: only for bonds. Original, if the total cost is the one of "
+"the purchase: what was amortized since then is taken from it. Remaining or "
+"empty, if it is what is left at the cut-off date."
+msgstr "Costo del bono: solo para bonos. Original, si el costo total es el de la compra: se le descuenta lo amortizado desde entonces. Restante o vacío, si es lo que queda a la fecha de corte."
+
+#. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond
 msgid "Create the first bond"
 msgstr "Cree el primer bono"
@@ -591,6 +628,8 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__display_name
@@ -767,6 +806,8 @@ msgstr "Cómo se cuentan los días para el interés corrido y para generar el cr
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__id
@@ -926,6 +967,16 @@ msgid "Investment instrument type"
 msgstr "Tipo de instrumento de inversión"
 
 #. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_opening_import
+msgid "Investment opening balance import"
+msgstr "Importación de carga inicial de inversiones"
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_opening_import_line
+msgid "Investment opening balance import line"
+msgstr "Línea de importación de carga inicial de inversiones"
+
+#. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_operation
 msgid "Investment operation"
 msgstr "Operación de inversión"
@@ -977,6 +1028,11 @@ msgstr "Emisor"
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__income_amount
 msgid "It can be changed to match what the institution paid."
 msgstr "Se puede cambiar para que coincida con lo que pagó la entidad."
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__is_original_cost
+msgid "It is the original cost"
+msgstr "Es el costo original"
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__write_uid
@@ -1058,6 +1114,11 @@ msgstr "Error al enviar el mensaje"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__message_ids
 msgid "Messages"
 msgstr "Mensajes"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missed_payment_date
+msgid "Payment in progress"
+msgstr "Pago en curso"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_search
@@ -1231,9 +1292,21 @@ msgid "Only draft collections can be deleted."
 msgstr "Solo se pueden eliminar los cobros en borrador."
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid "Only draft operations can be changed. Cancel it and register it again."
+msgstr "Solo se pueden modificar las operaciones en borrador. Cancélela y cárguela de nuevo."
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__nominal_rate
 msgid "Only informative."
 msgstr "Solo informativa."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid "Only the opening balances of bonds have an original cost."
+msgstr "Solo las cargas iniciales de bonos tienen costo original."
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_form
@@ -1249,6 +1322,17 @@ msgstr "Operación"
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
 msgid "Operations"
 msgstr "Operaciones"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "Original"
+msgstr "Original"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__is_original_cost
+msgid "Original cost"
+msgstr "Costo original"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
@@ -1338,6 +1422,14 @@ msgid "Provincial bond"
 msgstr "Bono provincial"
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid ""
+"Quantity of a bond: always the original nominals, also if part of the "
+"capital was paid back."
+msgstr "Cantidad de un bono: siempre los nominales originales, aunque ya se haya devuelto parte del capital."
+
+#. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__3
 msgid "Quarterly"
 msgstr "Trimestral"
@@ -1389,6 +1481,17 @@ msgid ""
 msgstr "Se registran desde los pagos de bonos o desde la ficha de cada bono."
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "Remaining"
+msgstr "Restante"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__remaining_cost
+msgid "Remaining cost"
+msgstr "Costo restante"
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__residual_value
 msgid "Residual value"
 msgstr "Valor residual"
@@ -1397,6 +1500,11 @@ msgstr "Valor residual"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__residual_after
 msgid "Residual value after"
 msgstr "Valor residual posterior"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__opening_residual_value
+msgid "Residual value at the cut-off date"
+msgstr "Valor residual a la fecha de corte"
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__technical_value
@@ -1581,6 +1689,14 @@ msgid "The days of notice cannot be negative."
 msgstr "Los días de aviso no pueden ser negativos."
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_operation__is_original_cost
+msgid ""
+"The exact total cost is what the bond was bought for. The part of the "
+"capital paid back since then is taken from it, with the schedule of the "
+"bond. If not set, it is what is left of the cost at the cut-off date."
+msgstr "El costo total exacto es el de la compra del bono. Se le descuenta la parte del capital devuelta desde entonces, según el cronograma. Sin marcar, es lo que queda del costo a la fecha de corte."
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
 msgid "The file is ready to import."
 msgstr "El archivo está listo para importar."
@@ -1663,6 +1779,12 @@ msgstr "Se van a revertir las operaciones de todas las cuentas. ¿Quiere continu
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "The original cost of a bond needs its original purchase date."
+msgstr "El costo original de un bono necesita su fecha de compra original."
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_import.py:0
 msgid "The payment date is repeated in the file."
 msgstr "La fecha de pago está repetida en el archivo."
@@ -1672,6 +1794,11 @@ msgstr "La fecha de pago está repetida en el archivo."
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "The payment is no longer in the schedule of the bond."
 msgstr "El pago ya no está en el cronograma del bono."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+msgid "The payment of"
+msgstr "El pago del"
 
 #. module: investment_bond
 #: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_notice_payment_uniq
@@ -1748,6 +1875,14 @@ msgstr "El cronograma de %(bond)s no está completo: las amortizaciones deben su
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"The schedule of %(bond)s is not complete: what is left of the original cost "
+"cannot be calculated. Complete it, or enter the remaining cost."
+msgstr "El cronograma de %(bond)s no está completo: no se puede calcular lo que queda del costo original. Complételo o cargue el costo restante."
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "The state of a collection is set by its own flow."
 msgstr "El estado de un cobro lo define su propio circuito."
@@ -1786,6 +1921,14 @@ msgstr "Estos bonos tienen el cronograma incompleto, así que no se sabe si hay 
 #: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_collection_payment_uniq
 msgid "This payment already has a collection in the company."
 msgstr "Este pago ya tiene un cobro en la compañía."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"To calculate what is left of the original cost, enter the exact total cost "
+"and the original purchase date."
+msgstr "Para calcular lo que queda del costo original, complete el costo total exacto y la fecha de compra original."
 
 #. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_payment__status__overdue
@@ -1906,3 +2049,12 @@ msgstr "Anual"
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "You have no access to that company."
 msgstr "No tiene acceso a esa compañía."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+msgid ""
+"is in progress. If the bond was bought\n"
+"                    up to its record date, enter the original purchase date: otherwise it will not be proposed for collection."
+msgstr ""
+"está en curso. Si el bono se compró\n"
+"                    hasta su fecha de corte, complete la fecha de compra original: si no, no se propondrá para cobrar."

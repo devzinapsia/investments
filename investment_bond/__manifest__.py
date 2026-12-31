@@ -1,6 +1,6 @@
 {
     "name": "Inversiones: bonos",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Accounting/Accounting",
     "summary": "Bonos, obligaciones negociables y letras: cronograma de pagos, valor residual, interés corrido y paridad",
     "author": "Zinapsia",
@@ -21,6 +21,7 @@
         "views/investment_bond_import_views.xml",
         "views/investment_instrument_views.xml",
         "views/investment_operation_views.xml",
+        "views/investment_opening_import_views.xml",
         "views/investment_position_views.xml",
         "views/investment_settings_views.xml",
         "views/investment_valuation_views.xml",

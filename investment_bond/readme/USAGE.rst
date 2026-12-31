@@ -12,5 +12,8 @@
    **Register collection**, or use the same button in the schedule of the bond. Review the
    nominals, the income and the amortization, add the withholdings and confirm. Only
    accountants cancel a collection.
+#. To load a bond bought before using the module, register an opening balance with its original
+   nominals. The cost is what is left at the cut-off date, or the original one: in that case
+   mark it, enter the original purchase date, and what was amortized since then is taken from it.
 #. In the position, the filter **Bonds** and the optional columns show the maturity, the
    accrued interest, the residual value and the parity.

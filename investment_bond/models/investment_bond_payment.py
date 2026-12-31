@@ -99,10 +99,19 @@ class InvestmentBondPayment(models.Model):
         """
         Pool = self.env["investment.cost.pool"]
         # sudo: only the nominals, of the company given by the caller.
-        groups = self.env["investment.ledger"].sudo()._read_group([
+        Ledger = self.env["investment.ledger"].sudo()
+        domain = [
             ("company_id", "=", company.id), ("instrument_id", "in", self.instrument_id._origin.ids),
-            ("account_id", "!=", False), ("quantity", "!=", 0),
-        ], ["instrument_id", "account_id", "date:day"], ["quantity:sum"])
+            ("account_id", "!=", False), ("quantity", "!=", 0)]
+        # The opening balances apart: from when they count depends on the payment.
+        openings = {}
+        for instrument, account, operation, quantity in Ledger._read_group(
+                [*domain, ("operation_id.operation_type", "=", "opening")],
+                ["instrument_id", "account_id", "operation_id"], ["quantity:sum"]):
+            openings.setdefault(instrument.id, []).append((account.id, operation, quantity))
+        groups = Ledger._read_group(
+            [*domain, ("operation_id.operation_type", "!=", "opening")],
+            ["instrument_id", "account_id", "date:day"], ["quantity:sum"])
         movements = {}
         for instrument, account, day, quantity in groups:
             movements.setdefault(instrument.id, {}).setdefault(account.id, []).append((day, quantity))
@@ -114,11 +123,16 @@ class InvestmentBondPayment(models.Model):
             for instrument, accounts in movements.items()}
         result = {}
         for payment in self.filtered("payment_date"):
-            held = {}
-            for account, (days, totals) in balances.get(payment.instrument_id._origin.id, {}).items():
-                index = bisect_right(days, payment._get_record_date())
-                if index and Pool._compare_quantity(totals[index - 1], 0) > 0:
-                    held[account] = Pool._round_quantity(totals[index - 1])
+            held, bond, record_date = {}, payment.instrument_id._origin.id, payment._get_record_date()
+            for account, (days, totals) in balances.get(bond, {}).items():
+                index = bisect_right(days, record_date)
+                held[account] = totals[index - 1] if index else 0.0
+            for account, operation, quantity in openings.get(bond, []):
+                if operation._get_entitlement_date(payment.payment_date) <= record_date:
+                    held[account] = held.get(account, 0.0) + quantity
+            held = {
+                account: Pool._round_quantity(quantity) for account, quantity in held.items()
+                if Pool._compare_quantity(quantity, 0) > 0}
             if held:
                 result[payment] = held
         return result

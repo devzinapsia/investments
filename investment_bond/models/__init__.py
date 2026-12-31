@@ -6,6 +6,7 @@ from . import investment_settings
 from . import investment_valuation
 from . import investment_instrument
 from . import investment_operation
+from . import investment_opening_import
 from . import investment_position_report
 from . import investment_bond_schedule
 from . import investment_bond_import

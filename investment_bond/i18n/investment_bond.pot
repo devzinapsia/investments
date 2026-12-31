@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:41+0000\n"
-"PO-Revision-Date: 2026-12-31 12:41+0000\n"
+"POT-Creation-Date: 2026-12-31 15:19+0000\n"
+"PO-Revision-Date: 2026-12-31 15:19+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -76,6 +76,14 @@ msgstr ""
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"%(bond)s matured on %(date)s: there is nothing left to load at the cut-off "
+"date."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "%(bond)s, %(date)s"
@@ -91,6 +99,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "%(collection)s is not in the right state for this action."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "%(column)s must be Original or Remaining."
 msgstr ""
 
 #. module: investment_bond
@@ -359,6 +373,14 @@ msgid "Bonds have no splits nor dividends."
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid ""
+"Bonds with a payment in progress: enter the original purchase date, or the "
+"payment is not proposed for collection."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_valuation__incomplete_bonds
 msgid "Bonds with an incomplete schedule"
 msgstr ""
@@ -502,6 +524,21 @@ msgid "Corporate bond"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "Cost of the bond"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid ""
+"Cost of the bond: only for bonds. Original, if the total cost is the one of "
+"the purchase: what was amortized since then is taken from it. Remaining or "
+"empty, if it is what is left at the cut-off date."
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond
 msgid "Create the first bond"
 msgstr ""
@@ -588,6 +625,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__display_name
@@ -762,6 +801,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_position_report__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__id
@@ -921,6 +962,16 @@ msgid "Investment instrument type"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_opening_import
+msgid "Investment opening balance import"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_opening_import_line
+msgid "Investment opening balance import line"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_operation
 msgid "Investment operation"
 msgstr ""
@@ -971,6 +1022,11 @@ msgstr ""
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__amortization_amount
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__income_amount
 msgid "It can be changed to match what the institution paid."
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__is_original_cost
+msgid "It is the original cost"
 msgstr ""
 
 #. module: investment_bond
@@ -1052,6 +1108,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__message_ids
 msgid "Messages"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missed_payment_date
+msgid "Payment in progress"
 msgstr ""
 
 #. module: investment_bond
@@ -1226,8 +1287,20 @@ msgid "Only draft collections can be deleted."
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid "Only draft operations can be changed. Cancel it and register it again."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_payment__nominal_rate
 msgid "Only informative."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid "Only the opening balances of bonds have an original cost."
 msgstr ""
 
 #. module: investment_bond
@@ -1243,6 +1316,17 @@ msgstr ""
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
 msgid "Operations"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "Original"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__is_original_cost
+msgid "Original cost"
 msgstr ""
 
 #. module: investment_bond
@@ -1333,6 +1417,14 @@ msgid "Provincial bond"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid ""
+"Quantity of a bond: always the original nominals, also if part of the "
+"capital was paid back."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__3
 msgid "Quarterly"
 msgstr ""
@@ -1384,6 +1476,17 @@ msgid ""
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "Remaining"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__remaining_cost
+msgid "Remaining cost"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__residual_value
 msgid "Residual value"
 msgstr ""
@@ -1391,6 +1494,11 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__residual_after
 msgid "Residual value after"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__opening_residual_value
+msgid "Residual value at the cut-off date"
 msgstr ""
 
 #. module: investment_bond
@@ -1572,6 +1680,14 @@ msgid "The days of notice cannot be negative."
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_operation__is_original_cost
+msgid ""
+"The exact total cost is what the bond was bought for. The part of the "
+"capital paid back since then is taken from it, with the schedule of the "
+"bond. If not set, it is what is left of the cost at the cut-off date."
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
 msgid "The file is ready to import."
 msgstr ""
@@ -1654,6 +1770,12 @@ msgstr ""
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_opening_import.py:0
+msgid "The original cost of a bond needs its original purchase date."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_import.py:0
 msgid "The payment date is repeated in the file."
 msgstr ""
@@ -1662,6 +1784,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "The payment is no longer in the schedule of the bond."
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+msgid "The payment of"
 msgstr ""
 
 #. module: investment_bond
@@ -1737,6 +1864,14 @@ msgstr ""
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"The schedule of %(bond)s is not complete: what is left of the original cost "
+"cannot be calculated. Complete it, or enter the remaining cost."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "The state of a collection is set by its own flow."
 msgstr ""
@@ -1774,6 +1909,14 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.constraint,message:investment_bond.constraint_investment_bond_collection_payment_uniq
 msgid "This payment already has a collection in the company."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_operation.py:0
+msgid ""
+"To calculate what is left of the original cost, enter the exact total cost "
+"and the original purchase date."
 msgstr ""
 
 #. module: investment_bond
@@ -1894,4 +2037,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "You have no access to that company."
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_operation_view_form
+msgid ""
+"is in progress. If the bond was bought\n"
+"                    up to its record date, enter the original purchase date: otherwise it will not be proposed for collection."
 msgstr ""

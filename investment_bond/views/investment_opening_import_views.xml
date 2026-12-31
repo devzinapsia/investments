@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="investment_opening_import_view_form" model="ir.ui.view">
+        <field name="name">investment.opening.import.form.bond</field>
+        <field name="model">investment.opening.import</field>
+        <field name="inherit_id" ref="investment_portfolio.investment_opening_import_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']/list/field[@name='cost']" position="after">
+                <field name="is_original_cost" column_invisible="parent.error_count" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

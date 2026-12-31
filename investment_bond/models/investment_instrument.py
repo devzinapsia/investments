@@ -237,6 +237,24 @@ class InvestmentInstrument(models.Model):
             ("company_id", "=", company.id), ("instrument_id.type_id.behavior", "=", "bond")])
         return self.browse(used.instrument_id.ids)
 
+    def _get_remaining_capital(self, acquisition_date, day):
+        """Part of the capital outstanding at the purchase that was still to
+        be paid back at a later date: 1 if nothing was amortized in between.
+        A purchase after a record date does not receive that payment."""
+        self.ensure_one()
+        remaining = 1.0
+        for payment in self.payment_ids.filtered(
+                lambda item: item.payment_date and item.payment_date <= day and item._get_record_date() >= acquisition_date):
+            remaining *= 1 - payment._get_amortization_ratio()
+        return remaining
+
+    def _is_matured(self, day):
+        self.ensure_one()
+        if self.payment_ids and not self.is_schedule_complete:
+            # The maturity is only the last payment loaded so far.
+            return False
+        return bool(self.maturity_date and self.maturity_date <= day)
+
     def _get_pending_payments(self, company, day):
         """Payments up to a date that the company has to collect and has not
         registered. The only rule: it is used by the operations, the

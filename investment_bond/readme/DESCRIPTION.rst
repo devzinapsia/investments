@@ -21,10 +21,12 @@ financieras*.
 * **Pending payments:** they stop the valuation of the bond, unless it is left out with a
   reason, and its operations from the payment date on.
 * **Notices:** an activity before each payment, for the user chosen in the settings.
+* **Bonds bought before using the module:** the opening balance takes what is left of the
+  cost, or calculates it from the original one. The payments up to that date are taken as
+  collected.
 * **Measurement:** only fair value for now.
 
-Not included yet: amortized cost, CER, variable rate, dollar linked and dual bonds, and the
-opening balance of bonds with payments already collected.
+Not included yet: amortized cost, CER, variable rate, dollar linked and dual bonds.
 
 After uninstalling the module, the operations of the collections stay, but they can no
 longer be cancelled.
