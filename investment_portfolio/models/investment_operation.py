@@ -1,5 +1,6 @@
 import logging
 from contextlib import contextmanager
+from datetime import date
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
@@ -1001,12 +1002,24 @@ class InvestmentOperation(models.Model):
             taken = pool._get_disposal_cost(quantity, selected)
         else:
             selected, taken = pool._get_amortized_cost(
-                min(self.quantity, own), self.amortization_ratio, previous, self.record_date, sum(kept.values()))
+                min(self.quantity, own), self.amortization_ratio, previous, self.record_date, sum(kept.values()),
+                self.trade_date)
         gap = sum(item["amount_currency"] * item["lot"]._get_pending_gap() for item in selected)
         self._consume_lots(selected)
         self._take_from_pool(pool, taken, quantity)
         return self._get_disposal_results(
             taken, gap, self.company_currency_id.round(self.amortization_amount * self.rate))
+
+    def _get_entitlement_date(self, payment_date):
+        """Day from which the units of the operation count for a payment. An
+        opening balance brings units the company already had: they count from
+        their original purchase, but never for a payment up to the cut-off
+        date, which was collected before.
+        """
+        self.ensure_one()
+        if self.operation_type != "opening":
+            return self.trade_date
+        return date.max if payment_date <= self.trade_date else self.acquisition_date or self.trade_date
 
     def _get_kept_quantities(self, pool):
         """Units of the record date still held, by account of the pool: the
@@ -1025,9 +1038,12 @@ class InvestmentOperation(models.Model):
         # sudo: movements of the company of the operation, only their units.
         # By operation: a change of the cost takes and gives back the holding.
         movements = self.env["investment.ledger"].sudo()._read_group(
-            domain, ["account_id", "operation_id"], ["quantity:sum", "date:min", "id:min"])
+            domain, ["account_id", "operation_id"], ["quantity:sum", "id:min"])
+        movements = [
+            (operation._get_entitlement_date(self.trade_date), number, account, quantity)
+            for account, operation, quantity, number in movements]
         balances, kept = {}, {}
-        for account, _operation, quantity, day, _id in sorted(movements, key=lambda item: item[3:]):
+        for day, _number, account, quantity in sorted(movements, key=lambda item: item[:2]):
             balance = balances[account.id] = pool._round_quantity(balances.get(account.id, 0.0) + quantity)
             if day <= self.record_date:
                 kept[account.id] = balance

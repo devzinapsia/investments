@@ -243,7 +243,7 @@ class InvestmentCostPool(models.Model):
             "is_adjustment_mixed": is_mixed,
         }
 
-    def _get_amortized_cost(self, quantity, ratio, previous, record_date=None, total=0.0):
+    def _get_amortized_cost(self, quantity, ratio, previous, record_date=None, total=0.0, payment_date=None):
         """Cost and accumulated adjustment that an amortization takes. Every
         unit has the same outstanding capital, so every lot gives its part.
 
@@ -254,13 +254,16 @@ class InvestmentCostPool(models.Model):
         :param record_date: with FIFO, only the lots bought up to this date
             give their part. The average does not tell them apart.
         :param total: the same as ``quantity``, for every account of the pool
+        :param payment_date: an opening balance of this day or later was
+            loaded without the capital of this payment
         :return: selected and taken, as ``_select_lots`` and ``_get_disposal_cost``
         """
         self.ensure_one()
         lots = self.lot_ids.filtered(lambda lot: self._compare_quantity(lot.remaining_quantity, 0) > 0)
         whole = self.quantity
         if self.cost_method == "fifo" and record_date:
-            lots = lots.filtered(lambda lot: lot.date <= record_date)
+            lots = lots.filtered(lambda lot: lot.date <= record_date and not (
+                payment_date and lot.operation_id.operation_type == "opening" and lot.operation_id.trade_date >= payment_date))
             # With unified cost a sale takes the oldest lots, even if its
             # account had bought them later: there may be less left than what
             # the accounts still have, and never gives more than its value.
