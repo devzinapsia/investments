@@ -130,6 +130,7 @@
 <tr><td>CEDEARs</td><td>Inversiones: CEDEARs</td><td>Tipo «CEDEAR»</td></tr>
 <tr><td>Fondos comunes</td><td>Inversiones: fondos comunes</td><td>Tipo «Fondo común de inversión»</td></tr>
 <tr><td>Bonos</td><td>Inversiones: bonos</td><td>Tipos «Bono soberano», «Bono provincial», «Obligación negociable» y «Letra»</td></tr>
+<tr><td>Bonos a vencimiento</td><td>Inversiones: bonos a vencimiento</td><td>En cada bono que se mida a costo amortizado</td></tr>
 <tr><td>Plazos fijos</td><td>Inversiones: plazos fijos</td><td>Tipo «Plazo fijo»</td></tr>
 </tbody>
 </table>
@@ -156,21 +157,21 @@
 <h2>4. Crear los perfiles contables</h2>
 <p>En <em>Inversiones &gt; Configuración &gt; Perfiles contables</em> (administrador), uno por cada columna que se use:</p>
 <table class="table table-bordered">
-<thead><tr><th>Campo</th><th>Acciones argentinas</th><th>CEDEARs y exterior</th><th>Fondos comunes</th><th>Plazos fijos</th></tr></thead>
+<thead><tr><th>Campo</th><th>Acciones argentinas</th><th>CEDEARs y exterior</th><th>Fondos comunes</th><th>Plazos fijos</th><th>Bonos</th><th>Bonos a vencimiento</th></tr></thead>
 <tbody>
-<tr><td>Método de medición</td><td>Valor razonable</td><td>Valor razonable</td><td>Valor razonable</td><td>Costo amortizado</td></tr>
-<tr><td>Diario de compras de activos</td><td>Compras de activos financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
-<tr><td>Diario de compras de cargos</td><td>Vacío: usa el de los ajustes</td><td>Igual</td><td>Igual</td><td>Igual</td></tr>
-<tr><td>Diario de resultados</td><td>Resultados financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
-<tr><td>Cuenta a pagar de inversiones</td><td>Inversiones a pagar</td><td>La misma</td><td>La misma</td><td>La misma</td></tr>
-<tr><td>Intereses ganados y perdidos</td><td>Generales</td><td>Generales</td><td>Generales</td><td>Las de plazos fijos</td></tr>
-<tr><td>Ganancia y pérdida por venta</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td></tr>
-<tr><td>Ganancia y pérdida por tenencia</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td></tr>
-<tr><td>Diferencia de cambio</td><td>No hace falta en pesos</td><td>Sí</td><td>Solo fondos en dólares</td><td>Solo en moneda extranjera</td></tr>
-<tr><td>Diferencia por tipo de dólar</td><td>No</td><td>Sí</td><td>No</td><td>No</td></tr>
-<tr><td>Cuenta de ajuste por índice</td><td>No</td><td>No</td><td>No</td><td>Solo para UVA. Opcional: vacía, usa las de intereses</td></tr>
-<tr><td>Ingresos por dividendos</td><td>Sí</td><td>Sí</td><td>No</td><td>No</td></tr>
-<tr><td>Productos de cargos</td><td>Comisión, derechos y retención</td><td>Comisión, derechos y retención</td><td>Los que cobre el fondo</td><td>Retenciones</td></tr>
+<tr><td>Método de medición</td><td>Valor razonable</td><td>Valor razonable</td><td>Valor razonable</td><td>Costo amortizado</td><td>Valor razonable</td><td>Costo amortizado</td></tr>
+<tr><td>Diario de compras de activos</td><td>Compras de activos financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
+<tr><td>Diario de compras de cargos</td><td>Vacío: usa el de los ajustes</td><td>Igual</td><td>Igual</td><td>Igual</td><td>Igual</td><td>Igual</td></tr>
+<tr><td>Diario de resultados</td><td>Resultados financieros</td><td>El mismo</td><td>El mismo</td><td>El mismo</td><td>El mismo</td><td>El mismo</td></tr>
+<tr><td>Cuenta a pagar de inversiones</td><td>Inversiones a pagar</td><td>La misma</td><td>La misma</td><td>La misma</td><td>La misma</td><td>La misma</td></tr>
+<tr><td>Intereses ganados y perdidos</td><td>Generales</td><td>Generales</td><td>Generales</td><td>Las de plazos fijos</td><td>Generales, para la renta</td><td>Generales</td></tr>
+<tr><td>Ganancia y pérdida por venta</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td><td>Las de bonos</td><td>Las de bonos</td></tr>
+<tr><td>Ganancia y pérdida por tenencia</td><td>Las de acciones</td><td>Las de CEDEARs</td><td>Las de fondos</td><td>No se usan</td><td>Las de bonos</td><td>No se usan</td></tr>
+<tr><td>Diferencia de cambio</td><td>No hace falta en pesos</td><td>Sí</td><td>Solo fondos en dólares</td><td>Solo en moneda extranjera</td><td>Si hay bonos en dólares</td><td>Si hay bonos en dólares</td></tr>
+<tr><td>Diferencia por tipo de dólar</td><td>No</td><td>Sí</td><td>No</td><td>No</td><td>Si hay bonos en dólares</td><td>No</td></tr>
+<tr><td>Cuenta de ajuste por índice</td><td>No</td><td>No</td><td>No</td><td>Solo para UVA. Opcional: vacía, usa las de intereses</td><td>No</td><td>No</td></tr>
+<tr><td>Ingresos por dividendos</td><td>Sí</td><td>Sí</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Productos de cargos</td><td>Comisión, derechos y retención</td><td>Comisión, derechos y retención</td><td>Los que cobre el fondo</td><td>Retenciones</td><td>Comisión, derechos y retención</td><td>Comisión, derechos y retención</td></tr>
 </tbody>
 </table>
 <p>Después, asignarlos:</p>
@@ -271,5 +272,5 @@
 </tbody>
 </table>
 <h3>Sin asiento</h3>
-<p>Los splits y los cambios de método de costo no generan asiento. Las transferencias de títulos tampoco, salvo que cambie la cuenta de Inversiones.</p>
-<p><strong>A validar con el contador:</strong> las cuentas y el método de medición sugeridos para cada perfil, las retenciones como activo, el comprobante de cada entidad y el uso de MEP o CCL en la contabilidad.</p>
+<p>Los splits y los cambios de método de costo no generan asiento. Las transferencias de títulos tampoco, salvo que cambie la cuenta de Inversiones. En un bono a costo amortizado, las transferencias y los cambios de método sí registran el interés ganado hasta ese día.</p>
+<p><strong>A validar con el contador:</strong> las cuentas y el método de medición sugeridos para cada perfil, las retenciones como activo, el comprobante de cada entidad y el dólar elegido para cada instrumento.</p>

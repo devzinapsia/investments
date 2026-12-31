@@ -72,6 +72,13 @@
       "body": "articles/29_ins_bonos.html"
     },
     {
+      "key": "criterios",
+      "parent": "inversiones",
+      "name": "Criterios de funcionamiento",
+      "icon": "⚖️",
+      "body": "articles/34_criterios.html"
+    },
+    {
       "key": "conceptos",
       "parent": "usuario",
       "name": "Conceptos básicos",

@@ -5,10 +5,10 @@
 <thead><tr><th>Puede</th><th>Lectura</th><th>Operador</th><th>Contador</th><th>Administrador</th></tr></thead>
 <tbody>
 <tr><td>Ver posición, operaciones y precios</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
-<tr><td>Cargar y confirmar compras, ventas, transferencias y dividendos; constituir plazos fijos</td><td></td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Cargar y confirmar compras, ventas, transferencias y dividendos; constituir plazos fijos; registrar cobros de bonos</td><td></td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
 <tr><td>Cargar precios, dólares e índices</td><td></td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
 <tr><td>Crear instrumentos y cargar el cronograma de los bonos</td><td></td><td></td><td>Sí</td><td>Sí</td></tr>
-<tr><td>Carga inicial, splits, valuaciones, cancelar y registrar pagos; cobrar, renovar y precancelar plazos fijos</td><td></td><td></td><td>Sí</td><td>Sí</td></tr>
+<tr><td>Carga inicial, splits, valuaciones, cancelar y registrar pagos; cobrar, renovar y precancelar plazos fijos; anular cobros de bonos</td><td></td><td></td><td>Sí</td><td>Sí</td></tr>
 <tr><td>Cuentas, perfiles, tipos y ajustes</td><td></td><td></td><td></td><td>Sí</td></tr>
 <tr><td>Cambiar el método, el alcance o el dólar</td><td></td><td></td><td></td><td>Sí</td></tr>
 </tbody>
@@ -28,6 +28,9 @@
 <tr><td>Diario de las retenciones</td><td>De compras, sin documentos fiscales. Vacío, usa el de compras de activos</td></tr>
 <tr><td>Contrapartida de carga inicial</td><td>La cuenta que se usa si el perfil no tiene una propia</td></tr>
 <tr><td>Antigüedad máxima de los precios</td><td>Cuántos días se puede usar un precio después de su fecha. Vale también para el MEP y el CCL. Inicial: 5</td></tr>
+<tr><td>Aviso antes del vencimiento</td><td>Plazos fijos: cuántos días antes se crea la actividad de aviso. Inicial: 3</td></tr>
+<tr><td>Avisar los pagos a, y Aviso antes del pago</td><td>Bonos: la persona que recibe la actividad y cuántos días antes. Es una sola por compañía. Inicial: 5 días</td></tr>
+<tr><td>Vencimientos en el calendario de, y Recordatorio</td><td>Quiénes ven los vencimientos en su calendario y con cuánta anticipación suena la alarma. Ver <a href="kt-article:calendario">el calendario</a></td></tr>
 <tr><td>Especies de referencia (moneda de la compañía, MEP y CCL)</td><td>El título con el que se calcula el dólar MEP y CCL</td></tr>
 </tbody>
 </table>
@@ -56,10 +59,10 @@
 </ol>
 <p>Un campo vacío hereda. En la solapa <em>Parámetros</em> del instrumento se ve el valor vigente y de dónde viene.</p>
 <h2>5. Cambiar el método, el alcance o el dólar</h2>
-<p>La primera operación de un instrumento fija su método, su alcance y su dólar. Cambiar los ajustes después solo afecta a los instrumentos sin operaciones. Para cambiar uno en uso:</p>
+<p>La primera operación de un instrumento fija su método de costo, su alcance, su dólar y su método de medición. Los tres primeros se pueden cambiar; el de medición, no. Cambiar los ajustes después solo afecta a los instrumentos sin operaciones. Para cambiar uno en uso:</p>
 <ol>
 <li>Entrar en <em>Inversiones &gt; Configuración &gt; Cambiar el método, el alcance o el dólar</em> (administrador).</li>
 <li>Elegir los instrumentos, la fecha efectiva, el nuevo método, alcance o dólar, y escribir el motivo.</li>
 <li>Hacer clic en <strong>Cambiar</strong>.</li>
 </ol>
-<p>El costo total no cambia, no hay asiento y los resultados anteriores quedan igual.</p>
+<p>El costo total no cambia, no hay asiento y los resultados anteriores quedan igual. De PPP a FIFO, cada lote toma el costo promedio de ese día. En un bono a costo amortizado se registra antes el interés ganado.</p>

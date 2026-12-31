@@ -1,0 +1,159 @@
+<h1>Criterios de funcionamiento</h1>
+<p>Las reglas que sigue el módulo y por qué. Sirve para acordarlas con el contador antes de empezar, y para entender después un resultado. El paso a paso de cada tarea está en las demás hojas.</p>
+<p>La columna <strong>Se elige en</strong> dice dónde se configura. Si dice «Fijo», es igual para todas las empresas.</p>
+<h2>1. Contabilidad</h2>
+<table class="table table-bordered">
+<thead><tr><th>Tema</th><th>Criterio</th><th>Se elige en</th></tr></thead>
+<tbody>
+<tr><td>Punto de partida</td><td>Primero se define la contabilidad. El módulo no crea diarios, cuentas ni monedas: solo usa los existentes</td><td>Fijo</td></tr>
+<tr><td>Moneda</td><td>La contabilidad se lleva en la moneda de la compañía. El dólar de cada instrumento solo pasa a esa moneda lo que cotiza en dólares</td><td>Fijo</td></tr>
+<tr><td>Compra y venta</td><td>Factura y nota de crédito de proveedor a la entidad. Nunca una factura de cliente</td><td>Fijo</td></tr>
+<tr><td>Dinero entre cuentas</td><td>Transferencia interna estándar de Contabilidad, fuera del módulo</td><td>Fijo</td></tr>
+<tr><td>Cuenta de Inversiones</td><td>Sale del producto. Queda fija con la primera operación de cada instrumento</td><td>Tipo o instrumento</td></tr>
+<tr><td>Cuentas de resultado</td><td>Intereses ganados y perdidos son obligatorias. Las demás son opcionales: vacías, usan las de intereses</td><td>Perfil contable</td></tr>
+<tr><td>Fecha contable</td><td>La de concertación, no la de pago</td><td>Fijo</td></tr>
+<tr><td>Período cerrado</td><td>La operación se rechaza. La factura de cargos es la excepción: pasa al siguiente período abierto, como cualquier factura que llega tarde</td><td>Fijo</td></tr>
+<tr><td>Publicación</td><td>Automática al confirmar, o en borrador para que alguien los revise</td><td>Ajustes</td></tr>
+<tr><td>Documentos</td><td>Sus importes, cuentas y fechas no se modifican desde Contabilidad: se cancela la operación. Contabilidad puede publicarlos y completar el comprobante de los cargos</td><td>Fijo</td></tr>
+<tr><td>Diferencia de cambio al pagar</td><td>La registra Odoo al conciliar, con las cuentas de la compañía. No es la del perfil</td><td>Contabilidad</td></tr>
+</tbody>
+</table>
+<h2>2. Medición y costo</h2>
+<table class="table table-bordered">
+<thead><tr><th>Tema</th><th>Criterio</th><th>Se elige en</th></tr></thead>
+<tbody>
+<tr><td>Método de medición</td><td>Valor razonable: sigue al precio. Costo amortizado: devenga interés. Costo: no se actualiza. Los plazos fijos devengan siempre, y los bonos no aceptan Costo. Queda fijo con la primera operación</td><td>Perfil contable</td></tr>
+<tr><td>Método de costo</td><td>PPP o FIFO. Inicial: PPP</td><td>Ajustes, tipo o instrumento</td></tr>
+<tr><td>Alcance</td><td>Por cuenta o unificado por compañía. Inicial: por cuenta</td><td>Ajustes, tipo o instrumento</td></tr>
+<tr><td>Cuándo se fija</td><td>Con la primera operación. Si se cancelan todas, vuelve a tomar los ajustes</td><td>Fijo</td></tr>
+<tr><td>Cambiarlo después</td><td>Solo el administrador, con fecha y motivo. El costo total y lo ya registrado no cambian. De PPP a FIFO, cada lote toma el costo promedio de ese día</td><td>Cambiar el método, el alcance o el dólar</td></tr>
+<tr><td>Comisiones de compra</td><td>A valor razonable son gasto. Con los otros métodos se suman al costo, sin IVA, si la entidad las informa en cada boleto. Las que factura aparte son siempre gasto</td><td>Perfil y cuenta en entidad</td></tr>
+<tr><td>Comisiones de venta</td><td>Siempre gasto</td><td>Fijo</td></tr>
+<tr><td>Resultado de una venta</td><td>Importe menos <strong>valor contable</strong>, no menos costo original: lo ya valuado no se registra dos veces</td><td>Fijo</td></tr>
+<tr><td>Compras en distintas monedas, con PPP</td><td>El resultado no separa la diferencia de cambio hasta vender toda la tenencia. El total es correcto</td><td>Fijo</td></tr>
+<tr><td>Comprobante de los cargos</td><td>El que emita cada entidad, en un diario fiscal o no fiscal</td><td>Cuenta en entidad, perfil o ajustes, en ese orden</td></tr>
+<tr><td>Retenciones</td><td>Son impuestos, no comisiones: van en su propio documento, sin IVA y en un diario no fiscal</td><td>Producto, con la marca Retención de inversiones</td></tr>
+</tbody>
+</table>
+<h2>3. Dólar, precios e índices</h2>
+<table class="table table-bordered">
+<thead><tr><th>Tema</th><th>Criterio</th><th>Se elige en</th></tr></thead>
+<tbody>
+<tr><td>Dónde se usan MEP y CCL</td><td>Solo en CEDEARs, acciones del exterior y bonos. Acciones argentinas, fondos y plazos fijos usan el oficial</td><td>Tipo o instrumento</td></tr>
+<tr><td>Dólar inicial</td><td>Oficial en CEDEARs y bonos. CCL en acciones del exterior</td><td>Tipo o instrumento</td></tr>
+<tr><td>Euros y otras monedas</td><td>Siempre la cotización oficial de Contabilidad</td><td>Fijo</td></tr>
+<tr><td>Falta una cotización</td><td>No se reemplaza por otra ni se usa 1. Hay que cargarla o esperar el cierre</td><td>Fijo</td></tr>
+<tr><td>Falta un precio</td><td>El valor queda vacío: nunca cero. Un precio sirve 5 días, salvo que se configure otro plazo</td><td>Ajustes</td></tr>
+<tr><td>UVA</td><td>Solo vale el de la fecha exacta</td><td>Fijo</td></tr>
+<tr><td>Costo en dólares</td><td>Cada compra a la cotización de su día. Es informativo</td><td>Fijo</td></tr>
+<tr><td>Precio usado en una valuación</td><td>No se modifica mientras la valuación esté confirmada</td><td>Fijo</td></tr>
+</tbody>
+</table>
+<h2>4. Operaciones</h2>
+<table class="table table-bordered">
+<thead><tr><th>Tema</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td>Fechas</td><td>No se aceptan fechas futuras, ni operaciones anteriores a la última de la misma tenencia o a su última valuación</td></tr>
+<tr><td>Corregir</td><td>Lo confirmado no se edita: se cancela, de lo último a lo primero, y se carga de nuevo. Los documentos se revierten con su fecha original</td></tr>
+<tr><td>Boleto</td><td>No se repite en la misma cuenta, salvo que la operación anterior esté cancelada</td></tr>
+<tr><td>Cantidad</td><td>No se vende ni se transfiere más de lo que hay en esa cuenta, sin contar lo reservado por ventas que esperan el cierre</td></tr>
+<tr><td>Transferencia de títulos</td><td>No cambia el costo total. Con FIFO viajan los lotes con su costo; con PPP, el costo promedio</td></tr>
+<tr><td>Dividendos</td><td>Son ingreso al registrarlos, sobre la tenencia a la fecha de registro. No bloquean otras operaciones</td></tr>
+<tr><td>Splits</td><td>Uno por instrumento para todas las cuentas. No cambian el costo ni generan asiento</td></tr>
+<tr><td>Fondos</td><td>Manda el importe exacto de la entidad. Se tolera hasta 0,1 % de diferencia con el valor de cuotaparte</td></tr>
+<tr><td>Esperar cierre</td><td>Los datos que faltan se completan solos, pero la operación la confirma siempre una persona</td></tr>
+<tr><td>Liquidada</td><td>El estado cambia solo cuando no queda saldo, y vuelve a Confirmada si se rompe la conciliación</td></tr>
+<tr><td>Numeración</td><td>Una por compañía: OPI para operaciones, COB para cobros de bonos, VAL para valuaciones, PF para plazos fijos</td></tr>
+</tbody>
+</table>
+<h3>Analítica</h3>
+<p>La <strong>Distribución analítica</strong> de la operación es opcional. Para seguir un proyecto, se elige su cuenta analítica: no hay un campo aparte.</p>
+<table class="table table-bordered">
+<thead><tr><th>Lleva analítica</th><th>No lleva</th></tr></thead>
+<tbody>
+<tr><td>Comisiones que son gasto, resultado de la venta, dividendos, renta e interés registrado con una operación</td><td>La cuenta de Inversiones, las comisiones que son parte del costo, la carga inicial y las valuaciones de fin de mes</td></tr>
+</tbody>
+</table>
+<h2>5. Posición y cierre</h2>
+<table class="table table-bordered">
+<thead><tr><th>Tema</th><th>Criterio</th></tr></thead>
+<tbody>
+<tr><td>Qué incluye</td><td>Lo confirmado hasta la fecha elegida, aunque no esté pagado. Lo cancelado no aparece, tampoco en fechas pasadas</td></tr>
+<tr><td>Costo unificado</td><td>Cada cuenta muestra su cantidad al costo promedio de la compañía</td></tr>
+<tr><td>Totales</td><td>Si falta un dato, el total queda vacío. La cantidad solo se suma para un mismo instrumento</td></tr>
+<tr><td>% de cartera</td><td>Sobre el valor de mercado total de la compañía, aunque haya filtros</td></tr>
+<tr><td>Valuación</td><td>Va a resultados, con precio, tipo de cambio e interés separados. Registra solo lo que cambió desde la anterior</td></tr>
+<tr><td>Orden</td><td>Se valúa antes de cargar las operaciones del mes siguiente. Se revierte solo la última</td></tr>
+<tr><td>Falta un dato</td><td>No se confirma, salvo que se excluya esa tenencia con un motivo</td></tr>
+</tbody>
+</table>
+<h2>6. Carga inicial</h2>
+<ul>
+<li>La hace el contador, a una fecha de corte, y entra al <strong>valor contable</strong> de los libros. La posición conserva el costo original.</li>
+<li>Puede llevar asiento contra una cuenta de contrapartida, o no llevarlo si el saldo ya está en la apertura.</li>
+<li>El archivo se carga completo o no se carga. La referencia evita repetir filas.</li>
+</ul>
+<h2>7. Plazos fijos</h2>
+<ul>
+<li>El interés se devenga en cada valuación, sin precios. En UVA, el ajuste del capital va separado del interés.</li>
+<li>Ajuste e interés propuestos se pueden corregir al cobrar, para coincidir con el banco.</li>
+<li>Se renuevan con un botón. «Al vencer» solo propone la opción: nada se renueva solo. En UVA, renovar el capital es renovar el capital <strong>ajustado</strong>.</li>
+<li>Solo se precancelan los UVA. Se cobra interés simple sobre el capital original, sin ajuste. Lo devengado de más se revierte en las mismas cuentas y con la fecha de la precancelación, aunque sea de un ejercicio anterior.</li>
+<li><strong>A confirmar con un certificado real:</strong> que el banco no pague nada del ajuste al precancelar.</li>
+</ul>
+<h2>8. Bonos</h2>
+<ul>
+<li>El precio es cada 100 nominales originales, con el interés corrido incluido. Los nominales no bajan con las amortizaciones.</li>
+<li>El interés corrido pagado al comprar queda dentro del costo.</li>
+<li>Cada pago se registra una vez por compañía, para todas las cuentas y en orden. Un pago pendiente frena la valuación y las operaciones de ese bono.</li>
+<li>Cobra quien lo tenía en la fecha de corte. Lo vendido y vuelto a comprar después cuenta como nuevo.</li>
+</ul>
+<table class="table table-bordered">
+<thead><tr><th></th><th>Valor razonable</th><th>Costo amortizado</th></tr></thead>
+<tbody>
+<tr><td>Interés</td><td>Dentro del precio</td><td>Se devenga a la tasa efectiva anual, sobre 365 días</td></tr>
+<tr><td>Renta al cobrarla</td><td>Ingreso</td><td>Baja el valor contable: el ingreso ya se registró</td></tr>
+<tr><td>Amortización</td><td>Baja el valor contable en proporción. La diferencia es resultado</td><td>Baja el valor contable, sin resultado</td></tr>
+<tr><td>Varias compras</td><td>Según PPP o FIFO</td><td>Con PPP, una tasa que se recalcula en cada compra. Con FIFO, una por compra</td></tr>
+<tr><td>Cambio de cronograma</td><td>No cambia lo registrado</td><td>Igual. La tasa nueva rige desde la última valuación u operación</td></tr>
+</tbody>
+</table>
+<p>El detalle está en <a href="kt-article:bonos">Bonos, obligaciones negociables y letras</a> y <a href="kt-article:costo_amortizado">Bonos a costo amortizado</a>.</p>
+<h2>9. Avisos y calendario</h2>
+<ul>
+<li>Las actividades de aviso y los eventos del calendario son independientes. Solo informan: ninguno registra asientos.</li>
+<li>Las personas que ven los vencimientos en su calendario se eligen en los ajustes. Los eventos son privados y muestran importes.</li>
+<li>Si alguien sincroniza su calendario con Google u Outlook, esos importes salen de Odoo.</li>
+</ul>
+<h2>10. Permisos, compañías e historial</h2>
+<ul>
+<li>El operador carga y confirma. El contador cancela, valúa, registra pagos y hace la carga inicial. El administrador configura.</li>
+<li>Los parámetros valen por compañía. Un instrumento puede ser compartido o de una sola; las cuentas en entidades y los perfiles son siempre de una.</li>
+<li>Cada operación, parámetro y valuación guarda quién lo cambió y cuándo.</li>
+<li>El módulo no opera en el mercado: no compra, vende ni mueve dinero.</li>
+</ul>
+<h2>11. Si se desinstala un módulo</h2>
+<table class="table table-bordered">
+<thead><tr><th>Módulo</th><th>Qué pasa</th></tr></thead>
+<tbody>
+<tr><td>Plazos fijos</td><td>Las tenencias y sus documentos quedan como instrumentos comunes. Se pierden los datos del certificado</td></tr>
+<tr><td>Bonos</td><td>Las operaciones y los documentos quedan. Se pierden los cronogramas, y los cobros ya no se pueden anular</td></tr>
+<tr><td>Calendario</td><td>Se borran sus eventos</td></tr>
+</tbody>
+</table>
+<h2>12. Qué no hace todavía</h2>
+<table class="table table-bordered">
+<thead><tr><th>Tema</th><th>Mientras tanto</th></tr></thead>
+<tbody>
+<tr><td>Traer precios y operaciones de la entidad</td><td>Se cargan a mano o con Excel</td></tr>
+<tr><td>Bonos con CER</td><td>No cargarlos: su ajuste no se calcula</td></tr>
+<tr><td>Bonos a tasa variable, dólar linked y duales</td><td>Se pueden seguir a valor razonable, cargando a mano el importe de cada pago</td></tr>
+<tr><td>Desvalorización de un bono que quizá no pague</td><td>El contador la registra a mano en una cuenta aparte, nunca en la de Inversiones: esa tiene que coincidir con el módulo. No se ve en la posición</td></tr>
+<tr><td>Catálogo de bonos</td><td>Se crean a mano. Falta una fuente de datos que se pueda usar</td></tr>
+<tr><td>Costo fiscal y ajuste por inflación</td><td>Fuera del módulo, a cargo del contador</td></tr>
+<tr><td>Cauciones</td><td>No disponibles</td></tr>
+<tr><td>Proyección en el tablero de tesorería</td><td>Usar los calendarios de vencimientos</td></tr>
+</tbody>
+</table>
+<h2>Qué valida el contador antes de producción</h2>
+<p>Los criterios son los mismos para todas las empresas, pero cada contador revisa las cuentas elegidas, el método de medición de cada perfil, el dólar de los CEDEARs y bonos, y si cada retención se puede recuperar.</p>

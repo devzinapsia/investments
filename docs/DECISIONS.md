@@ -247,3 +247,9 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - **Bonos (D-11):** la renta es ingreso al cobrarla y la amortización baja el valor contable en proporción. El interés corrido de la compra queda dentro del costo.
 - **Bonos previos (paso 6):** la carga inicial toma por defecto el costo **restante**; el original se elige. Con el original se descuenta solo lo amortizado desde la compra: costo × residual al corte / residual al comprar. Un pago con la misma fecha que la carga se toma como ya cobrado. Uno en curso se cobra si la fecha original de compra es igual o anterior a su fecha de corte.
 - **Retenciones (D-12):** son impuestos que la entidad descuenta de lo que paga, no una compra. Van separadas de las comisiones, en su propio documento y en un diario no fiscal, sin impuestos. El producto se marca como **Retención de inversiones**. Sin la marca siguen en la factura de cargos, como antes.
+
+**Cantidades grandes (31/12/2026), corregido.** Base `19.0.1.25.0`, bonos `19.0.1.5.0`.
+- Desde unos 280 millones de unidades, el redondeo de Odoo con 6 decimales sumaba 0,000001 a algunas cantidades, y desde 1.000 millones, a todas. Un cobro o una venta total podían rechazarse.
+- Las cantidades usan un campo propio (`investment_portfolio/fields.py`) que redondea exacto. Por debajo de 100 millones el cálculo es el de siempre.
+- Límite: por encima de unos 4.000 millones, un número no guarda 6 decimales. Las cantidades enteras son exactas.
+- Sin script de migración: el tipo de columna no cambia. Una cantidad grabada antes con la millonésima de más no se corrige sola: hay que cancelar y volver a cargar la operación.

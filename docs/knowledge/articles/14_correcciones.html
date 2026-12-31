@@ -7,7 +7,9 @@
 <p>Cuando no queda nada pendiente, la operación pasa sola a <strong>Liquidada</strong>. Si el diario bancario no tiene una cuenta de pagos pendientes, eso ocurre recién al conciliar el extracto. Mientras tanto no se puede registrar otro pago.</p>
 <h2>Factura de cargos en borrador</h2>
 <p>Si el diario de los cargos usa documentos fiscales, la factura espera el tipo y el número de comprobante. Se completan en la factura y después se publica. En un diario sin documentos fiscales se publica al confirmar.</p>
+<p>Si el período de la compra ya está cerrado, la factura de cargos va al siguiente abierto. El resto de la operación se rechaza.</p>
 <h2>Corregir una operación confirmada</h2>
+<p>Los importes, las cuentas y las fechas de sus documentos tampoco se cambian desde Contabilidad.</p>
 <p>No se modifica: se cancela y se carga de nuevo.</p>
 <ol>
 <li>Si ya está conciliada, romper primero la conciliación. Si tiene un pago registrado, cancelarlo.</li>
@@ -20,5 +22,7 @@
 <li>Si la tenencia ya se valuó con esa operación adentro, hay que revertir primero la valuación.</li>
 <li>Un split o un cambio de método solo se cancela si no hay ningún movimiento posterior del instrumento, en ninguna cuenta.</li>
 <li>Los documentos se revierten con su fecha original. Si el período está bloqueado, no se puede.</li>
+<li>El cobro de un bono se anula desde el propio cobro, no desde sus operaciones. Se anula para todas las cuentas juntas.</li>
+<li>En un bono a costo amortizado, al cancelar se revierte también el interés que se había registrado con la operación.</li>
 <li>Si la factura de cargos es fiscal y está publicada, cargar antes la nota de crédito de la entidad.</li>
 </ul>
