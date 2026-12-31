@@ -14,10 +14,10 @@ La etapa 1 no se entrega a clientes sin la 2.
 
 **Opcional:** formulario único de transferencia de fondos.
 
-**Pedido por Zinapsia (31/12/2026), sin diseñar: vencimientos en el Calendario de Odoo.** Vencimientos de plazos fijos y pagos de bonos como eventos de la aplicación Calendario, con sus alarmas.
-- Propuesta: módulo puente `investment_portfolio_calendar` (`auto_install = True`), que depende de la base y de `calendar`. La base define un punto de extensión y cada módulo de activos informa sus fechas, así plazos fijos y bonos siguen sin depender entre sí.
-- Los eventos se crean, mueven y borran con el plazo fijo o el cronograma, sin duplicarse.
-- Decidido: las personas se eligen en Ajustes y los eventos muestran importes (`DECISIONS.md`). A definir en el diseño: con cuánta anticipación suena la alarma.
-- Es lo próximo a planificar: el paso 3 de bonos ya define qué pagos corresponden a la empresa.
+**Vencimientos en el Calendario de Odoo:** desarrollado, módulo puente `investment_portfolio_calendar` (`auto_install = True`). Criterios en `DECISIONS.md`.
 
 **Activos a futuro:** ONs, letras, cauciones, ETFs, cheques de pago diferido, pagarés, fideicomisos, cripto, futuros y opciones.
+
+**Pedido por Zinapsia (31/12/2026), para pensar más adelante: proyección de inversiones en tesorería.** Con el módulo Dashboard y su submódulo de tesorería instalados, ver cómo mostrar y proyectar las inversiones (vencimientos, cobros esperados).
+- Condición: los módulos no se conocen entre sí.
+- Sin diseñar ni decidir. No desarrollar sin un plan aprobado.

@@ -210,9 +210,16 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - A `19.0.1.20.0` en la base y `19.0.1.1.0` en bonos no hay script: tablas y columnas nuevas, y la moneda de cada pago la completa Odoo.
 - Al desinstalar, las operaciones de los cobros quedan y ya no se pueden anular.
 
-**Calendario de Odoo (decidido por Zinapsia, 31/12/2026), sin desarrollar.** Módulo `investment_portfolio_calendar`.
+**Calendario de Odoo (decidido por Zinapsia, 31/12/2026), desarrollado.** Módulo `investment_portfolio_calendar`.
 - Las personas a las que se les actualiza el calendario se eligen en Ajustes: pueden ser varias. Ellas ven los eventos y reciben la alarma.
 - Los eventos muestran importes. Si alguien sincroniza su calendario con Google u Outlook, esos importes salen de Odoo: se acepta.
+- Alarma por defecto: notificación de Odoo un día antes. Se cambia en Ajustes por cualquiera de Calendario.
+- Un evento que la persona borra no se vuelve a crear. Lo cobrado queda como "Cobrado", con el importe real.
+- Un evento privado por persona, sin invitaciones, para los próximos 12 meses. Solo informa y no considera feriados. Las actividades de aviso siguen igual.
+- La base define `res.company._get_investment_due_dates` y cada módulo de activos informa sus fechas. `investment.calendar.entry` guarda qué evento tiene cada persona y lo último que se escribió: así se respeta lo que la persona cambia.
+- Límites de Odoo: la alarma de un día antes de un evento de todo el día empieza a las 5 en Argentina, y el buscador encuentra eventos privados de otros por el texto del título.
+- Los pagos de bonos se identifican por bono y fecha: recargar el cronograma conserva los eventos. Si cambia la fecha de un pago, se crea otro evento, aunque la persona hubiera borrado el anterior.
+- Al desinstalar, se borran sus eventos.
 
 **Criterios contables (decididos por Zinapsia, 31/12/2026).** Cierran D-01, D-02, D-08, D-09, D-10 y la parte de D-11 ya desarrollada. El contador de cada cliente revisa las cuentas elegidas antes de usarlo en producción.
 - **MEP y CCL (D-02):** queda como está. La contabilidad se lleva en la moneda de la compañía; el dólar de cada instrumento solo convierte a esa moneda lo que cotiza en dólares. No se agrega nada más.

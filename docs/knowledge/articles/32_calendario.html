@@ -1,0 +1,49 @@
+<h1>Vencimientos en el calendario</h1>
+<p>Los vencimientos de plazos fijos y los pagos de bonos aparecen en la aplicación <strong>Calendario</strong> de Odoo, con su importe y una alarma. Es solo informativo: no genera asientos ni reemplaza el registro del cobro.</p>
+<p>Requiere el módulo <strong>Inversiones: calendario</strong>, además de Plazos fijos, Bonos o ambos.</p>
+<p><img class="img-fluid" src="kt-image:calendario" alt="Vencimientos de inversiones en el Calendario de Odoo"/></p>
+<h2>Para el implementador: configurarlo</h2>
+<ol>
+<li>Entrar en <em>Inversiones &gt; Configuración &gt; Ajustes</em>, bloque <strong>Calendario</strong> (administrador de Inversiones).</li>
+<li>En <strong>Vencimientos en el calendario de</strong>, elegir las personas. Necesitan acceso a Inversiones y a la compañía.</li>
+<li>Elegir el <strong>Recordatorio</strong>. Por defecto, una notificación de Odoo un día antes. Puede ser también un correo.</li>
+<li>Guardar. Los eventos se crean en ese momento.</li>
+</ol>
+<p>Se configura en cada compañía. Sin personas elegidas, no se crea ningún evento.</p>
+<p><img class="img-fluid" src="kt-image:calendario_ajustes" alt="Personas y recordatorio en los ajustes de Inversiones"/></p>
+<h2>Para el usuario: qué se ve</h2>
+<table class="table table-bordered">
+<thead><tr><th>Evento</th><th>Qué muestra</th></tr></thead>
+<tbody>
+<tr><td>Plazo fijo</td><td>Certificado, entidad e importe al vencimiento. En los UVA, el importe no incluye el ajuste</td></tr>
+<tr><td>Bono</td><td>Nombre, nominales, renta y amortización estimadas, sin retenciones</td></tr>
+</tbody>
+</table>
+<p>El botón del evento abre el plazo fijo o el bono. Se ven los próximos 12 meses.</p>
+<h2>Cómo se actualiza</h2>
+<p>Una vez por día. Para no esperar, el administrador usa <strong>Actualizar ahora</strong> en los Ajustes.</p>
+<table class="table table-bordered">
+<thead><tr><th>Si</th><th>El evento</th></tr></thead>
+<tbody>
+<tr><td>Cambian los nominales o el importe</td><td>Se corrige</td></tr>
+<tr><td>Cambia la fecha de pago de un bono</td><td>Se borra y se crea otro en la fecha nueva, con el recordatorio de los Ajustes</td></tr>
+<tr><td>Se registra el cobro o se renueva</td><td>Queda como <strong>Cobrado</strong> o <strong>Renovado</strong>, con el importe real</td></tr>
+<tr><td>Se vende todo, se precancela o se cancela</td><td>Se borra</td></tr>
+<tr><td>Una persona lo borra</td><td>No se vuelve a crear para esa persona</td></tr>
+<tr><td>Se saca a una persona de los Ajustes</td><td>Se borran los suyos</td></tr>
+</tbody>
+</table>
+<h2>La alarma</h2>
+<ul>
+<li>Los eventos son de todo el día. En Argentina, la notificación de un día antes se muestra desde las 5 de la mañana hasta el mediodía, a quien tenga Odoo abierto.</li>
+<li>Si vence un lunes, ese día es domingo. Para no depender de eso, elegir un recordatorio de más días o por correo. Los que faltan se crean en <em>Calendario &gt; Configuración &gt; Recordatorios</em>, con el modo desarrollador activo.</li>
+<li>Cada persona puede cambiar la alarma de un evento: su cambio se respeta.</li>
+<li>Las actividades de aviso de <a href="kt-article:plazos_fijos">plazos fijos</a> y <a href="kt-article:bonos">bonos</a> siguen funcionando aparte.</li>
+</ul>
+<h2>Quién ve los importes</h2>
+<ul>
+<li>Los eventos son privados: los demás empleados ven solo <strong>Ocupado</strong>.</li>
+<li>Pero el buscador de Odoo encuentra un evento privado si alguien escribe palabras o números de su título. Es un límite de Odoo.</li>
+<li>Si la persona sincroniza su calendario con Google u Outlook, los importes salen de Odoo.</li>
+</ul>
+<p>El calendario no tiene en cuenta los feriados.</p>

@@ -212,6 +212,13 @@
       "body": "articles/30_devengamientos.html"
     },
     {
+      "key": "calendario",
+      "parent": "usuario",
+      "name": "Vencimientos en el calendario",
+      "icon": "🗓️",
+      "body": "articles/32_calendario.html"
+    },
+    {
       "key": "faq_implementador",
       "parent": "implementador",
       "name": "Preguntas y respuestas del implementador",
