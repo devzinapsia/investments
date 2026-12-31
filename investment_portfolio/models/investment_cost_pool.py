@@ -243,7 +243,7 @@ class InvestmentCostPool(models.Model):
             "is_adjustment_mixed": is_mixed,
         }
 
-    def _get_amortized_cost(self, quantity, ratio, previous):
+    def _get_amortized_cost(self, quantity, ratio, previous, record_date=None, total=0.0):
         """Cost and accumulated adjustment that an amortization takes. Every
         unit has the same outstanding capital, so every lot gives its part.
 
@@ -251,15 +251,25 @@ class InvestmentCostPool(models.Model):
         :param ratio: part of the outstanding capital that is paid back
         :param previous: the same payment in other accounts of this pool. The
             parts are over the value before them, so their order is the same.
+        :param record_date: with FIFO, only the lots bought up to this date
+            give their part. The average does not tell them apart.
+        :param total: the same as ``quantity``, for every account of the pool
         :return: selected and taken, as ``_select_lots`` and ``_get_disposal_cost``
         """
         self.ensure_one()
-        has_holding = self._compare_quantity(self.quantity, 0) > 0
-        share = ratio * quantity / self.quantity if has_holding else 0.0
+        lots = self.lot_ids.filtered(lambda lot: self._compare_quantity(lot.remaining_quantity, 0) > 0)
+        whole = self.quantity
+        if self.cost_method == "fifo" and record_date:
+            lots = lots.filtered(lambda lot: lot.date <= record_date)
+            # With unified cost a sale takes the oldest lots, even if its
+            # account had bought them later: there may be less left than what
+            # the accounts still have, and never gives more than its value.
+            whole = max(sum(lots.mapped("remaining_quantity")), total)
+        share = ratio * quantity / whole if self._compare_quantity(whole, 0) > 0 else 0.0
         consumptions = previous.consumption_ids.filtered(lambda item: not item.reversed)
         lines = previous.ledger_ids.filtered(lambda line: line.pool_id == self)
         selected = []
-        for lot in self.lot_ids.filtered(lambda lot: self._compare_quantity(lot.remaining_quantity, 0) > 0):
+        for lot in lots:
             own = consumptions.filtered(lambda item, lot=lot: item.lot_id == lot)
             amounts = {}
             for name in AMOUNT_FIELDS:

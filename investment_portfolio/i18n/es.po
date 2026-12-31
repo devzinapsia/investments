@@ -65,6 +65,14 @@ msgstr "%(account)s tiene %(available)s de %(instrument)s: no se pueden retirar 
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"%(account)s has %(instrument)s bought after the record date of its last "
+"payment, which is not paid for them. Review the date of those purchases."
+msgstr "%(account)s tiene %(instrument)s comprados después de la fecha de corte de su último pago, que no se cobra por ellos. Revise la fecha de esas compras."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation_waiting.py:0
 msgid ""
 "%(account)s has %(reserved)s of %(instrument)s reserved by sales waiting for"

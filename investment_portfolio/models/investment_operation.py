@@ -980,22 +980,57 @@ class InvestmentOperation(models.Model):
         everything the account has left. The income does not change it.
 
         Units sold after the record date are paid too, but there is no value
-        to reduce: their amortization is a result.
+        to reduce: their amortization is a result. The ones bought after it
+        are not paid, so they keep their value.
         """
         available = pool._get_available_quantity(self.company_id, self.instrument_id, self.account_id)
+        kept = self._get_kept_quantities(pool)
+        own = kept.get(self.account_id.id, 0.0) if self.record_date else available
         previous, quantity = self._get_previous_payments(pool), 0.0
         if float_compare(self.amortization_ratio, 1, precision_digits=9) >= 0:
+            if pool._compare_quantity(available, own) > 0:
+                raise UserError(_(
+                    "%(account)s has %(instrument)s bought after the record date of its last payment, which is not paid for "
+                    "them. Review the date of those purchases.",
+                    account=self.account_id.display_name, instrument=self.instrument_id.display_name))
             quantity = available
             selected = pool._select_lots(quantity)
             taken = pool._get_disposal_cost(quantity, selected)
         else:
             selected, taken = pool._get_amortized_cost(
-                min(self.quantity, available), self.amortization_ratio, previous)
+                min(self.quantity, own), self.amortization_ratio, previous, self.record_date, sum(kept.values()))
         gap = sum(item["amount_currency"] * item["lot"]._get_pending_gap() for item in selected)
         self._consume_lots(selected)
         self._take_from_pool(pool, taken, quantity)
         return self._get_disposal_results(
             taken, gap, self.company_currency_id.round(self.amortization_amount * self.rate))
+
+    def _get_kept_quantities(self, pool):
+        """Units of the record date still held, by account of the pool: the
+        lowest balance since then. What is bought again later is new.
+
+        :return: dict {account id: units}, empty without a record date
+        """
+        if not self.record_date:
+            return {}
+        domain = [
+            ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
+            ("account_id", "!=", False), ("operation_id", "!=", False),
+            ("reversal_of_id", "=", False), ("reversal_ids", "=", False)]
+        if pool.cost_scope == "account":
+            domain.append(("account_id", "=", self.account_id.id))
+        # sudo: movements of the company of the operation, only their units.
+        # By operation: a change of the cost takes and gives back the holding.
+        movements = self.env["investment.ledger"].sudo()._read_group(
+            domain, ["account_id", "operation_id"], ["quantity:sum", "date:min", "id:min"])
+        balances, kept = {}, {}
+        for account, _operation, quantity, day, _id in sorted(movements, key=lambda item: item[3:]):
+            balance = balances[account.id] = pool._round_quantity(balances.get(account.id, 0.0) + quantity)
+            if day <= self.record_date:
+                kept[account.id] = balance
+            elif account.id in kept:
+                kept[account.id] = min(kept[account.id], balance)
+        return {account: max(quantity, 0.0) for account, quantity in kept.items()}
 
     def _get_previous_payments(self, pool):
         """The same payment in the other accounts of a unified cost. Every
@@ -1058,6 +1093,7 @@ class InvestmentOperation(models.Model):
         if self.state == "draft":
             self._check_chronology(pools)
             self._check_waiting(pools)
+            self._prepare_holding(pools)
         return pools
 
     def _process_split(self):

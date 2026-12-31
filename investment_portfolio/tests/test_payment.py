@@ -130,6 +130,115 @@ class TestPayment(InvestmentCommon):
                 self._assert_books()
                 savepoint.rollback()
 
+    def test_purchase_after_the_record_date(self):
+        """Not paid: with FIFO it keeps its cost, and the average mixes it."""
+        for method, taken in (("fifo", 6200), ("average", 5933.33)):
+            with self.subTest(method=method), self.env.cr.savepoint() as savepoint:
+                self.instrument.cost_method = method
+                self._operation("buy", 100000, 62)
+                self._operation("buy", 50000, 54, days=9)
+                before = self._state()
+                payment = self._payment(2000, 10000, 0.1, record_date=self.day + timedelta(days=8))
+                self.assertAlmostEqual(payment.cost_amount, taken, 2)
+                if method == "fifo":
+                    self.assertEqual(payment.consumption_ids.lot_id.mapped("cost"), [62000])
+                self._assert_books()
+                payment.action_cancel()
+                self.assertEqual(self._state(), before)
+                savepoint.rollback()
+
+    def test_sold_and_bought_again(self):
+        """What is bought again is new: only 60,000 of the 100,000 are left."""
+        for method, taken in (("fifo", 3720), ("average", 3528)):
+            with self.subTest(method=method), self.env.cr.savepoint() as savepoint:
+                self.instrument.cost_method = method
+                self._operation("buy", 100000, 62)
+                self._operation("sell", 40000, 62, days=8)
+                self._operation("buy", 40000, 54, days=9)
+                payment = self._payment(2000, 10000, 0.1, record_date=self.day + timedelta(days=7))
+                self.assertAlmostEqual(payment.cost_amount, taken, 2)
+                self.assertAlmostEqual(payment.sale_result, 10000 - taken, 2)
+                self._assert_books()
+                savepoint.rollback()
+
+    def test_unified_fifo_with_the_oldest_lots_sold_by_other_account(self):
+        self.instrument.write({"cost_scope": "company", "cost_method": "fifo"})
+        self._operation("buy", 60000, 60)
+        self._operation("buy", 40000, 70, days=1, account_id=self.bank_account.id)
+        # The second account buys after the record date and sells: the lots
+        # that leave are the oldest ones, of the first account.
+        self._operation("buy", 50000, 80, days=8, account_id=self.bank_account.id)
+        self._operation("sell", 50000, 80, days=9, account_id=self.bank_account.id)
+        before = self._state()
+        record = {"record_date": self.day + timedelta(days=7)}
+        # 10,000 at 60 and 40,000 at 70 are left of the record date.
+        one = self._payment(0, 6000, 0.1, 60000, **record)
+        two = self._payment(0, 4000, 0.1, 40000, account_id=self.bank_account.id, **record)
+        self.assertEqual((one.cost_amount, two.cost_amount), (2040, 1360))
+        self._assert_books()
+        (one | two).action_cancel()
+        self.assertEqual(self._state(), before)
+        two = self._payment(0, 4000, 0.1, 40000, account_id=self.bank_account.id, **record)
+        one = self._payment(0, 6000, 0.1, 60000, **record)
+        self.assertEqual((one.cost_amount, two.cost_amount), (2040, 1360))
+        self._assert_books()
+
+    def test_bought_and_sold_after_the_record_date(self):
+        """The account never had less than the 100,000 of the record date."""
+        # With FIFO, the sale took half of the old lot.
+        for method, taken in (("average", 6200), ("fifo", 3100)):
+            for ratio in (0.1, 1):
+                with self.subTest(method=method, ratio=ratio), self.env.cr.savepoint() as savepoint:
+                    self.instrument.cost_method = method
+                    self._operation("buy", 100000, 62)
+                    self._operation("buy", 50000, 62, days=8)
+                    self._operation("sell", 50000, 62, days=9)
+                    before = self._state()
+                    payment = self._payment(2000, 100000 * ratio, ratio, record_date=self.day + timedelta(days=7))
+                    self.assertEqual(payment.cost_amount, taken if ratio < 1 else 62000)
+                    self.assertEqual(self._pool(self.broker_account).quantity, 100000 if ratio < 1 else 0)
+                    self._assert_books()
+                    payment.action_cancel()
+                    self.assertEqual(self._state(), before)
+                    savepoint.rollback()
+
+    def test_everything_sold_after_the_record_date(self):
+        record = {"record_date": self.day + timedelta(days=7)}
+        for method in ("average", "fifo"):
+            for ratio in (0.1, 1):
+                with self.subTest(method=method, ratio=ratio), self.env.cr.savepoint() as savepoint:
+                    self.instrument.cost_method = method
+                    self._operation("buy", 100000, 62)
+                    self._operation("sell", 100000, 62, days=8)
+                    before = self._state()
+                    payment = self._payment(2000, 10000, ratio, **record)
+                    self.assertEqual((payment.cost_amount, payment.sale_result), (0, 10000))
+                    self._assert_books()
+                    payment.action_cancel()
+                    self.assertEqual(self._state(), before)
+                    savepoint.rollback()
+
+    def test_last_payment_with_later_purchases(self):
+        self._operation("buy", 100000, 62)
+        self._operation("buy", 100, 62, days=9)
+        with self.assertRaisesRegex(UserError, "after the record date"):
+            self._payment(2000, 100000, 1, record_date=self.day + timedelta(days=8))
+
+    def test_cost_change_after_the_record_date(self):
+        """It rewrites the lots, and none of them is a sale nor a purchase."""
+        for old, new in (("average", "fifo"), ("fifo", "average")):
+            with self.subTest(new=new), self.env.cr.savepoint() as savepoint:
+                self.instrument.cost_method = old
+                self._operation("buy", 100000, 62)
+                self.env["investment.operation"].create({
+                    "operation_type": "cost_change", "instrument_id": self.instrument.id,
+                    "trade_date": self.day + timedelta(days=9), "new_cost_method": new, "new_cost_scope": "company",
+                    "reason": "Test"}).action_confirm()
+                payment = self._payment(2000, 10000, 0.1, record_date=self.day + timedelta(days=8))
+                self.assertEqual(payment.cost_amount, 6200)
+                self._assert_books()
+                savepoint.rollback()
+
     def test_last_payment_with_unified_cost(self):
         """With FIFO each account takes the oldest lots, as a sale does: the
         order changes the part of each one, never the total."""
