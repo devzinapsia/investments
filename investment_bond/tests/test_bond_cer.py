@@ -225,6 +225,7 @@ class TestBondCer(BondCommon):
                 record.flush_recordset()
 
     def test_form_proposes_the_base(self):
+        self._holiday(2023, 12, 25)
         self._index(date(2023, 8, 28), 90)
         form = Form(self.env["investment.instrument"], "investment_portfolio.investment_instrument_view_form")
         form.type_id = self.type_bond

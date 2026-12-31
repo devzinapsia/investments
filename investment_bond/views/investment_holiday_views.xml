@@ -5,6 +5,10 @@
         <field name="model">investment.holiday</field>
         <field name="arch" type="xml">
             <list editable="top">
+                <header>
+                    <button name="action_search_new" type="object" string="Get holidays" display="always"
+                            groups="investment_portfolio.group_investment_accountant"/>
+                </header>
                 <field name="date"/>
                 <field name="name"/>
             </list>
@@ -30,7 +34,7 @@
         <field name="res_model">investment.holiday</field>
         <field name="view_mode">list</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Load the holidays of the year</p>
+            <p class="o_view_nocontent_smiling_face">Get the holidays of the year, or load them by hand</p>
             <p>They are used to count the business days of the bonds adjusted by CER. Saturdays and Sundays are not needed.</p>
         </field>
     </record>

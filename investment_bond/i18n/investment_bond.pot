@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:46+0000\n"
-"PO-Revision-Date: 2026-12-31 20:46+0000\n"
+"POT-Creation-Date: 2026-12-31 21:48+0000\n"
+"PO-Revision-Date: 2026-12-31 21:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -112,6 +112,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_opening_import.py:0
 msgid "%(column)s must be Original or Remaining."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "%(count)s holidays were added."
 msgstr ""
 
 #. module: investment_bond
@@ -488,6 +494,12 @@ msgid ""
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_settings__holiday_source__bcra
+#: model:ir.model.fields.selection,name:investment_bond.selection__res_company__investment_holiday_source__bcra
+msgid "Central bank (bank holidays)"
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
 msgid "Check file"
 msgstr ""
@@ -495,6 +507,12 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__is_checked
 msgid "Checked"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "Choose the source of the holidays in Configuration > Settings."
 msgstr ""
 
 #. module: investment_bond
@@ -860,6 +878,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
 msgid "Generate the schedule"
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_holiday_view_list
+msgid "Get holidays"
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_holiday
+msgid "Get the holidays of the year, or load them by hand"
 msgstr ""
 
 #. module: investment_bond
@@ -1283,11 +1311,6 @@ msgid "Lines"
 msgstr ""
 
 #. module: investment_bond
-#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_holiday
-msgid "Load the holidays of the year"
-msgstr ""
-
-#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument_type__behavior
 msgid ""
 "Logic that applies to the instruments of this type. Other modules add their "
@@ -1328,6 +1351,12 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__message_ids
 msgid "Messages"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_settings__holiday_source__interior
+#: model:ir.model.fields.selection,name:investment_bond.selection__res_company__investment_holiday_source__interior
+msgid "Ministry of the Interior (national holidays)"
 msgstr ""
 
 #. module: investment_bond
@@ -1405,6 +1434,12 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_payment__status__none
 msgid "Not in portfolio"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "Not published by the source: %(years)s."
 msgstr ""
 
 #. module: investment_bond
@@ -1492,6 +1527,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "Only accountants can cancel collections."
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "Only accountants can load the holidays."
 msgstr ""
 
 #. module: investment_bond
@@ -1791,6 +1832,13 @@ msgid "Responsible User"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid ""
+"Review these ones, loaded before, that the source does not have: %(dates)s."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__row
 msgid "Row"
 msgstr ""
@@ -1830,6 +1878,13 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_valuation_line__issue__schedule
 msgid "Schedule not complete"
+msgstr ""
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_settings__holiday_source
+#: model:ir.model.fields,field_description:investment_bond.field_res_company__investment_holiday_source
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
+msgid "Source of the holidays"
 msgstr ""
 
 #. module: investment_bond
@@ -2290,6 +2345,12 @@ msgid ""
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "There are no new holidays."
+msgstr ""
+
+#. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond_payment
 msgid "There are no payments"
 msgstr ""
@@ -2432,6 +2493,14 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__held_quantity
 msgid "When the values were proposed."
+msgstr ""
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
+msgid ""
+"Where the button of the holidays searches them, to know the date of the CER."
+" The bank holidays are the ones of the business days of the banks. If empty,"
+" they are loaded by hand."
 msgstr ""
 
 #. module: investment_bond

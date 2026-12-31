@@ -11,7 +11,7 @@ MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
 # Reviewed public methods. A new one must be added here with its attack test.
 PUBLIC_METHODS = {"create", "write", "unlink", "action_generate", "action_recalculate", "action_save",
                   "action_confirm", "action_cancel", "action_collect", "action_collect_payment", "action_open_operations",
-                  "action_open_payments", "action_open_bond_collection"}
+                  "action_open_payments", "action_open_bond_collection", "action_search_new"}
 EDITORS = {"accountant", "admin"}
 MODELS = ("investment.bond.payment", "investment.bond.schedule", "investment.bond.schedule.line",
           "investment.bond.import", "investment.bond.import.line", "investment.bond.collection",

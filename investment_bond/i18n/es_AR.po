@@ -117,6 +117,12 @@ msgstr "%(column)s debe ser Original o Restante."
 
 #. module: investment_bond
 #. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "%(count)s holidays were added."
+msgstr "Feriados agregados: %(count)s."
+
+#. module: investment_bond
+#. odoo-python
 #: code:addons/investment_bond/models/investment_bond_payment.py:0
 msgid "%(date)s: income %(income)s, amortization %(amortization)s"
 msgstr "%(date)s: renta %(income)s, amortización %(amortization)s"
@@ -491,6 +497,12 @@ msgid ""
 msgstr "Capital que queda por devolver después de este pago, cada 100 nominales originales."
 
 #. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_settings__holiday_source__bcra
+#: model:ir.model.fields.selection,name:investment_bond.selection__res_company__investment_holiday_source__bcra
+msgid "Central bank (bank holidays)"
+msgstr "Banco Central (feriados bancarios)"
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_import_view_form
 msgid "Check file"
 msgstr "Revisar archivo"
@@ -499,6 +511,12 @@ msgstr "Revisar archivo"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import__is_checked
 msgid "Checked"
 msgstr "Revisado"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "Choose the source of the holidays in Configuration > Settings."
+msgstr "Elija la fuente de los feriados en Configuración > Ajustes."
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__index_ratio
@@ -866,6 +884,16 @@ msgstr "Generar filas"
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
 msgid "Generate the schedule"
 msgstr "Generar el cronograma"
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_holiday_view_list
+msgid "Get holidays"
+msgstr "Obtener feriados"
+
+#. module: investment_bond
+#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_holiday
+msgid "Get the holidays of the year, or load them by hand"
+msgstr "Obtenga los feriados del año o cárguelos a mano"
 
 #. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__6
@@ -1288,11 +1316,6 @@ msgid "Lines"
 msgstr "Líneas"
 
 #. module: investment_bond
-#: model_terms:ir.actions.act_window,help:investment_bond.action_investment_holiday
-msgid "Load the holidays of the year"
-msgstr "Cargue los feriados del año"
-
-#. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument_type__behavior
 msgid ""
 "Logic that applies to the instruments of this type. Other modules add their "
@@ -1334,6 +1357,12 @@ msgstr "Error al enviar el mensaje"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__message_ids
 msgid "Messages"
 msgstr "Mensajes"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_settings__holiday_source__interior
+#: model:ir.model.fields.selection,name:investment_bond.selection__res_company__investment_holiday_source__interior
+msgid "Ministry of the Interior (national holidays)"
+msgstr "Ministerio del Interior (feriados nacionales)"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_search
@@ -1411,6 +1440,12 @@ msgstr "No anulados"
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_payment__status__none
 msgid "Not in portfolio"
 msgstr "Sin tenencia"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "Not published by the source: %(years)s."
+msgstr "La fuente no publicó: %(years)s."
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
@@ -1498,6 +1533,12 @@ msgstr "Una fila por cada pago del bono, también los que ya se pagaron."
 #: code:addons/investment_bond/models/investment_bond_collection.py:0
 msgid "Only accountants can cancel collections."
 msgstr "Solo los contadores pueden anular cobros."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "Only accountants can load the holidays."
+msgstr "Solo los contadores pueden cargar los feriados."
 
 #. module: investment_bond
 #. odoo-python
@@ -1796,6 +1837,13 @@ msgid "Responsible User"
 msgstr "Usuario responsable"
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid ""
+"Review these ones, loaded before, that the source does not have: %(dates)s."
+msgstr "Revise estos feriados ya cargados, que no están en la fuente: %(dates)s."
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_import_line__row
 msgid "Row"
 msgstr "Fila"
@@ -1836,6 +1884,13 @@ msgstr "Cronograma"
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_valuation_line__issue__schedule
 msgid "Schedule not complete"
 msgstr "Cronograma incompleto"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_settings__holiday_source
+#: model:ir.model.fields,field_description:investment_bond.field_res_company__investment_holiday_source
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
+msgid "Source of the holidays"
+msgstr "Fuente de los feriados"
 
 #. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond
@@ -2307,6 +2362,12 @@ msgstr ""
 "                    y proponga los valores de nuevo. Años:"
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_holiday.py:0
+msgid "There are no new holidays."
+msgstr "No hay feriados nuevos."
+
+#. module: investment_bond
 #: model_terms:ir.actions.act_window,help:investment_bond.action_investment_bond_payment
 msgid "There are no payments"
 msgstr "No hay pagos"
@@ -2452,6 +2513,14 @@ msgstr "Historial de comunicación del sitio web"
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection_line__held_quantity
 msgid "When the values were proposed."
 msgstr "Al momento de proponer los valores."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
+msgid ""
+"Where the button of the holidays searches them, to know the date of the CER."
+" The bank holidays are the ones of the business days of the banks. If empty,"
+" they are loaded by hand."
+msgstr "Dónde los busca el botón de los feriados, para saber la fecha del CER. Los bancarios son los que definen los días hábiles de los bancos. Vacía, se cargan a mano."
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__index_lag_days

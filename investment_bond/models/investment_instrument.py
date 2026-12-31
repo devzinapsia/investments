@@ -155,7 +155,8 @@ class InvestmentInstrument(models.Model):
                     self.env.company, instrument._get_index_date(day))),
             })
 
-    @api.depends("adjustment_index", "index_lag_days", "payment_ids.payment_date", "payment_ids.index_date")
+    @api.depends("adjustment_index", "index_lag_days", "issue_date", "index_base_value", "payment_ids.payment_date",
+                 "payment_ids.index_date")
     def _compute_missing_holiday_years(self):
         Holiday, today = self.env["investment.holiday"], fields.Date.context_today(self)
         for instrument in self:
@@ -166,6 +167,8 @@ class InvestmentInstrument(models.Model):
                     (payment._get_index_date(), payment.payment_date) for payment in instrument.payment_ids
                     if payment.payment_date and not payment.index_date
                     and today <= payment.payment_date <= today + timedelta(days=HOLIDAY_NOTICE_DAYS)]
+                if instrument.issue_date and not instrument.index_base_value:
+                    periods.append((instrument._get_index_date(instrument.issue_date), instrument.issue_date))
                 years = Holiday._get_missing_years(periods)
             instrument.missing_holiday_years = ", ".join(map(str, years))
 
@@ -175,7 +178,11 @@ class InvestmentInstrument(models.Model):
     @api.onchange("adjustment_index", "issue_date", "index_lag_days")
     def _onchange_index_base_date(self):
         if self.adjustment_index and self.issue_date and 0 <= self.index_lag_days <= MAX_LAG_DAYS:
-            self.index_base_date = self._get_index_date(self.issue_date)
+            # Without the holidays of that year it could be other day, and the
+            # base index changes every amount: it is not proposed.
+            day = self._get_index_date(self.issue_date)
+            is_known = not self.env["investment.holiday"]._get_missing_years([(day, self.issue_date)])
+            self.index_base_date = day if is_known else False
             self._onchange_index_base_value()
 
     @api.onchange("index_base_date")

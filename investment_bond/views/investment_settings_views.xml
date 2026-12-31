@@ -15,6 +15,10 @@
                              help="Days before the payment to create the activity.">
                         <field name="bond_notice_days"/>
                     </setting>
+                    <setting id="investment_holiday_source" string="Source of the holidays"
+                             help="Where the button of the holidays searches them, to know the date of the CER. The bank holidays are the ones of the business days of the banks. If empty, they are loaded by hand.">
+                        <field name="holiday_source"/>
+                    </setting>
                 </block>
             </block>
         </field>

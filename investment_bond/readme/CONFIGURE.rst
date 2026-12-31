@@ -12,6 +12,7 @@ Accounting is set up first: this module only selects what already exists.
    *Parameters* tab. Its first operation fixes it.
 #. In *Investments > Configuration > Settings*, choose who is notified of the payments and
    how many days before.
-#. For the bonds adjusted by CER, load the holidays of each year in *Investments >
-   Configuration > Holidays* and the index in *Investments > Prices > UVA and CER indexes*.
+#. For the bonds adjusted by CER, get the holidays of each year in *Investments >
+   Configuration > Holidays*. Their source, the national or the bank holidays, is chosen in
+   *Settings*. The index is in *Investments > Prices > UVA and CER indexes*.
    In the bond, choose the adjustment and enter its base index.
