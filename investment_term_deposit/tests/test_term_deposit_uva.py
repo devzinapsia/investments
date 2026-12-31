@@ -66,6 +66,17 @@ class TestTermDepositUva(TermDepositCommon):
             deposit.action_cancel()
             self._assert_books()
 
+    def test_due_date_of_a_collected_one(self):
+        """The detail adds up to what was collected, not to the projection."""
+        deposit = self._uva()
+        self.assertIn("plus the UVA adjustment", deposit._prepare_due_date()["title"])
+        self._collect(deposit)
+        item = deposit._prepare_due_date()
+        self.assertIn("1,052,100.00", item["title"])
+        self.assertEqual(
+            [line.replace("\N{NO-BREAK SPACE}", " ").split(" ")[-1].strip("$") for line in item["lines"]],
+            ["1,000,000.00", "50,000.00", "2,100.00"])
+
     def test_two_valuations_and_past_the_maturity(self):
         deposit = self._uva()
         self._value(30)
@@ -207,6 +218,7 @@ class TestTermDepositUva(TermDepositCommon):
                 self._assert_books()
                 sale = self._early(deposit, 40)
                 self.assertEqual((deposit.state, deposit.is_early), ("collected", True))
+                self.assertFalse(self.company_a._get_investment_due_dates(self.day, deposit.maturity_date))
                 self.assertEqual((deposit.settled_adjustment, deposit.settled_interest), (0, interest))
                 self.assertAlmostEqual(sale.asset_move_id.amount_total, 1000000 + interest, 2)
                 moves = valuation.move_ids | sale.result_move_id

@@ -194,6 +194,12 @@ msgid "Activity Type Icon"
 msgstr "Icono del tipo de actividad"
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Adjustment: %(amount)s"
+msgstr "Ajuste: %(amount)s"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_collect_line__amount
 msgid "Amount"
 msgstr "Importe"
@@ -375,6 +381,12 @@ msgstr "Capital e intereses: menos las retenciones y los cargos."
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Capital: %(amount)s"
+msgstr "Capital: %(amount)s"
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__certificate
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import_line__certificate
@@ -422,6 +434,12 @@ msgstr "Cobrado"
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid "Collected, renewed and cancelled term deposits cannot be changed."
 msgstr "Los plazos fijos cobrados, renovados y cancelados no se pueden modificar."
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Collected: term deposit %(deposit)s, %(institution)s, %(amount)s"
+msgstr "Cobrado: plazo fijo %(deposit)s, %(institution)s, %(amount)s"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__collection_date
@@ -788,6 +806,12 @@ msgstr "Interés al vencimiento"
 
 #. module: investment_term_deposit
 #. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Interest at maturity: %(amount)s"
+msgstr "Interés al vencimiento: %(amount)s"
+
+#. module: investment_term_deposit
+#. odoo-python
 #: code:addons/investment_term_deposit/models/investment_term_deposit_import.py:0
 msgid ""
 "Interest at maturity: optional. If empty, it is calculated with 365 days."
@@ -814,6 +838,12 @@ msgstr "Interés a la fecha de corte: opcional. Si está vacío, la parte de los
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__settled_interest
 msgid "Interest collected"
 msgstr "Interés cobrado"
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Interest: %(amount)s"
+msgstr "Interés: %(amount)s"
 
 #. module: investment_term_deposit
 #: model:ir.model,name:investment_term_deposit.model_investment_instrument
@@ -1026,6 +1056,20 @@ msgstr "Vencimiento avisado"
 #: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
 msgid "Maturity of the term deposit %(deposit)s"
 msgstr "Vencimiento del plazo fijo %(deposit)s"
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Maturity of the term deposit %(deposit)s, %(institution)s, %(amount)s"
+msgstr "Vence el plazo fijo %(deposit)s, %(institution)s, %(amount)s"
+
+#. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid ""
+"Maturity of the term deposit %(deposit)s, %(institution)s, %(amount)s plus "
+"the UVA adjustment"
+msgstr "Vence el plazo fijo %(deposit)s, %(institution)s, %(amount)s más el ajuste UVA"
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__message_has_error
@@ -1296,6 +1340,12 @@ msgid "Renewed in"
 msgstr "Renovado en"
 
 #. module: investment_term_deposit
+#. odoo-python
+#: code:addons/investment_term_deposit/models/investment_term_deposit.py:0
+msgid "Renewed: term deposit %(deposit)s, %(institution)s, %(amount)s"
+msgstr "Renovado: plazo fijo %(deposit)s, %(institution)s, %(amount)s"
+
+#. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit__user_id
 msgid "Responsible"
 msgstr "Responsable"
@@ -1349,7 +1399,11 @@ msgid ""
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
-msgstr "Estado según las actividades\nVencida: ya pasó la fecha límite\nHoy: hoy es la fecha de la actividad\nPlaneada: futuras actividades."
+msgstr ""
+"Estado según las actividades\n"
+"Vencida: ya pasó la fecha límite\n"
+"Hoy: hoy es la fecha de la actividad\n"
+"Planeada: futuras actividades."
 
 #. module: investment_term_deposit
 #: model:ir.model.fields,field_description:investment_term_deposit.field_investment_term_deposit_import__template_file

@@ -4,7 +4,7 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 from odoo.fields import Command
-from odoo.tools import format_date
+from odoo.tools import format_date, formatLang
 
 _logger = logging.getLogger(__name__)
 
@@ -772,6 +772,37 @@ class InvestmentTermDeposit(models.Model):
         except (UserError, AccessError):
             # One responsible without access must not stop the others.
             _logger.warning("Investment term deposit %s: the maturity could not be notified", self.id)
+
+    def _prepare_due_date(self):
+        """See ``res.company._get_investment_due_dates``."""
+        self.ensure_one()
+        is_done = self.state in ("collected", "renewed")
+        amount = self.sale_operation_id.gross_amount if is_done else self.maturity_amount
+        values = {
+            "deposit": self.certificate or self.name, "institution": self.partner_id.name,
+            "amount": formatLang(self.env, amount, currency_obj=self.currency_id)}
+        if self.state == "renewed":
+            title = _("Renewed: term deposit %(deposit)s, %(institution)s, %(amount)s", **values)
+        elif is_done:
+            title = _("Collected: term deposit %(deposit)s, %(institution)s, %(amount)s", **values)
+        elif self.deposit_type == "uva":
+            title = _("Maturity of the term deposit %(deposit)s, %(institution)s, %(amount)s plus the UVA adjustment", **values)
+        else:
+            title = _("Maturity of the term deposit %(deposit)s, %(institution)s, %(amount)s", **values)
+
+        def _format(value):
+            return formatLang(self.env, value, currency_obj=self.currency_id)
+
+        lines = [_("Capital: %(amount)s", amount=_format(self.capital))]
+        if is_done:
+            if self.settled_adjustment:
+                lines.append(_("Adjustment: %(amount)s", amount=_format(self.settled_adjustment)))
+            lines.append(_("Interest: %(amount)s", amount=_format(self.settled_interest)))
+        else:
+            lines.append(_("Interest at maturity: %(amount)s", amount=_format(self.interest)))
+        return {
+            "key": "deposit-%s" % self.id, "record": self, "date": self.maturity_date, "title": title, "lines": lines,
+            "is_done": is_done}
 
     def _get_notice_summary(self):
         return _("Maturity of the term deposit %(deposit)s", deposit=self.display_name)

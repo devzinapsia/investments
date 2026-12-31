@@ -302,3 +302,34 @@ class TestTermDepositRenewal(TermDepositCommon):
         form.record.action_collect()
         Form(deposit)
         Form(deposit.renewed_to_id)
+
+    def test_due_dates(self):
+        """What is shown in the calendar, in each state."""
+        def _items(start=0, end=60):
+            return self.company_a._get_investment_due_dates(
+                self.day + timedelta(days=start), self.day + timedelta(days=end))
+
+        self._deposit(constitute=False)
+        self.assertFalse(_items())
+        deposit = self._deposit(certificate="CERT-1")
+        [item] = _items()
+        self.assertEqual((item["record"], item["date"], item["is_done"]), (deposit, deposit.maturity_date, False))
+        self.assertIn("1,030,000.00", item["title"])
+        self.assertIn("CERT-1", item["title"])
+        self.assertFalse(_items(end=29))
+        self.assertFalse(_items(start=31))
+        self.assertFalse(self.company_b._get_investment_due_dates(self.day, deposit.maturity_date))
+        key = item["key"]
+        renewed = self._renew(deposit)
+        items = {item["record"]: item for item in _items()}
+        self.assertEqual((items[deposit]["key"], items[deposit]["is_done"]), (key, True))
+        self.assertTrue(items[deposit]["title"].startswith("Renewed"))
+        self.assertFalse(items[renewed]["is_done"])
+        other = self._deposit(certificate="CERT-3")
+        self._collect(other)
+        [item] = [item for item in _items() if item["record"] == other]
+        self.assertTrue(item["title"].startswith("Collected"))
+        self.assertIn("1,030,000.00", item["title"])
+        other.action_cancel_collection()
+        [item] = [item for item in _items() if item["record"] == other]
+        self.assertFalse(item["is_done"])
