@@ -1,6 +1,6 @@
 # Etapa 3, parte C: bonos
 
-Estado: **aprobado por Zinapsia el 30/12/2026**. Pasos 1 y 2 desarrollados. Los puntos marcados **[contador]** se validan con el contador (D-11).
+Estado: **aprobado por Zinapsia el 30/12/2026**. Pasos 1, 2, 3 y 6 desarrollados. Los puntos marcados **[contador]** se validan con el contador (D-11).
 
 ## 1. Alcance
 
@@ -72,7 +72,7 @@ Los bonos CER recientes ajustan con el índice de diez días hábiles antes de l
 | Cobro de renta y amortización | **Nueva.** Un cobro por fila del cronograma, con una operación por cuenta |
 | Transferencia, cambio de método de costo | Las de la base |
 | Split, dividendo | No se ofrecen en bonos |
-| Carga inicial | Nominales originales, costo y valor contable al corte |
+| Carga inicial | Nominales originales, costo (restante u original) y valor contable al corte. Con el original se descuenta lo amortizado desde la compra. Los pagos hasta la fecha de la carga se toman como cobrados |
 
 ### Cobro
 Botón "Registrar pago" en el bono y en la posición. La ventana propone renta y amortización por cuenta, según los nominales de la fecha de corte. Los importes se pueden corregir para coincidir con la entidad, y se cargan retenciones y gastos como en el dividendo.
@@ -198,7 +198,7 @@ Con pausa y aprobación al final de cada paso.
 3. **Cobros** a valor razonable, avisos y control en la valuación.
 4. **Costo amortizado** en pesos y en moneda extranjera.
 5. **CER.**
-6. **Bonos previos** (carga inicial).
+6. **Bonos previos** (carga inicial). Desarrollado.
 7. **Catálogo** e instructivo.
 
 Con los pasos 1 a 3 ya se puede probar un bono a valor de mercado completo.

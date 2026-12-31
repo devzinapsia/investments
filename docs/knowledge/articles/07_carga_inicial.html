@@ -23,6 +23,32 @@
 <li><strong>Sin completarlo:</strong> entran por 100.000 y el resultado del mes sería 60.000, aunque 50.000 sean de antes.</li>
 </ul>
 <p>La posición conserva el costo original, así que la ganancia total sigue siendo 60.000. En moneda extranjera, si el valor contable es distinto del costo, los resultados no separan el precio de la diferencia de cambio hasta vender toda la tenencia. El total es correcto.</p>
+<h2>Bonos que ya cobraron</h2>
+<p>Antes de cargarlo, el bono tiene que tener su <strong>cronograma completo</strong>, también con los pagos ya hechos.</p>
+<ul>
+<li><strong>Cantidad:</strong> siempre los nominales originales, aunque ya se haya devuelto parte del capital.</li>
+<li><strong>Costo restante</strong> (lo normal): el costo que queda en los libros a la fecha de corte. Se escribe tal cual.</li>
+<li><strong>Costo original:</strong> el del boleto de compra. Marcar <strong>Es el costo original</strong> y completar la fecha de compra original. El módulo descuenta el capital devuelto desde esa fecha.</li>
+</ul>
+<p>Ejemplo: 100.000 nominales comprados por 62.000. Después de la compra, el bono devolvió 20 de cada 100.</p>
+<table class="table table-bordered">
+<thead><tr><th>Dato</th><th>Importe</th></tr></thead>
+<tbody>
+<tr><td>Costo original</td><td>62.000</td></tr>
+<tr><td>Capital que queda</td><td>80 %</td></tr>
+<tr><td>Costo con el que entra</td><td>49.600</td></tr>
+<tr><td>Cantidad</td><td>100.000 nominales</td></tr>
+</tbody>
+</table>
+<p>Si se compró cuando ya había amortizado, solo se descuenta lo posterior. Por ejemplo, comprado por 50.000 con valor residual 80 y cargado con 60, entra por 37.500 (50.000 × 60 / 80).</p>
+<p><strong>En el Excel</strong>, la última columna, <em>Costo del bono</em>, dice <em>Original</em> o <em>Restante</em>. Vacía es restante. Las planillas anteriores, sin esa columna, siguen sirviendo.</p>
+<p><strong>Los pagos del bono:</strong></p>
+<ul>
+<li>Con fecha igual o anterior a la de corte de la carga: se toman como ya cobrados. No se piden ni generan asiento.</li>
+<li>En curso: la carga cae entre la fecha de corte del pago y su cobro. Se propone para cobrar si la fecha de compra original está completa y es igual o anterior a la fecha de corte del pago. Sin esa fecha, la operación muestra un aviso.</li>
+<li>Lo vendido entre la fecha de corte del pago y la carga no se incluye en ese cobro.</li>
+</ul>
+<p>Un bono vencido no se puede cargar. El valor contable se escribe a mano, como en las demás inversiones.</p>
 <h2>Plazos fijos vigentes</h2>
 <p>Tienen su propia carga, porque hay que conocer su vencimiento y su tasa. No generan factura ni pago. Después se valúan y se cobran como cualquier otro.</p>
 <p><strong>De a uno:</strong></p>
