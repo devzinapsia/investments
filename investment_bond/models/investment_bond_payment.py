@@ -6,7 +6,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare, format_date
+from odoo.tools import float_compare, format_date, formatLang
 
 # Digits of the amounts for each 100 nominals.
 AMOUNT_DIGITS = 6
@@ -182,6 +182,30 @@ class InvestmentBondPayment(models.Model):
         if float_compare(self.residual_after, 0, precision_digits=AMOUNT_DIGITS) <= 0:
             return 1.0
         return self.amortization_amount / (self.residual_after + self.amortization_amount)
+
+    def _prepare_due_date(self):
+        """See ``res.company._get_investment_due_dates``. By its date: a
+        schedule that is loaded again has other rows for the same payments."""
+        self.ensure_one()
+        is_done = self.status == "collected"
+
+        def _format(amount):
+            return formatLang(self.env, amount, currency_obj=self.currency_id)
+
+        values = {"bond": self.instrument_id.display_name, "amount": _format(self.estimated_amount)}
+        lines = [_("Nominals: %(quantity)s", quantity=formatLang(self.env, self.held_quantity, digits=2))]
+        if is_done:
+            title = _("Collected: %(bond)s, %(amount)s", **values)
+            lines.append(_("Withholdings and charges: %(amount)s", amount=_format(self.collection_id.charges_amount)))
+        else:
+            title = _("Payment of %(bond)s, %(amount)s", **values)
+            lines += [
+                _("Income: %(amount)s", amount=_format(self.held_quantity * self.income_amount / 100)),
+                _("Amortization: %(amount)s", amount=_format(self.held_quantity * self.amortization_amount / 100)),
+                _("Estimated, without withholdings.")]
+        return {
+            "key": "bond-%s-%s" % (self.instrument_id.id, self.payment_date), "record": self.instrument_id,
+            "date": self.payment_date, "title": title, "lines": lines, "is_done": is_done}
 
     def _drop_notices(self, company=None):
         # sudo: the notices are only written by the flow, of the given company

@@ -301,6 +301,32 @@ class TestBondCollection(CollectionCommon):
         self.assertEqual(valuation.result, -1800)
         self._assert_books()
 
+    def test_due_dates(self):
+        """What is shown in the calendar: only what the company collects."""
+        def _items(company=None):
+            self.env.invalidate_all()
+            return (company or self.company_a)._get_investment_due_dates(self.day, date(2024, 12, 31))
+
+        self.assertFalse(_items())
+        self._trade("buy", 100000, 62)
+        first, second = _items()
+        self.assertEqual((first["record"], first["date"], first["is_done"]), (self.bond, date(2024, 3, 11), False))
+        self.assertIn("12,000.00", first["title"])
+        self.assertIn("41,800.00", second["title"])
+        self.assertFalse(_items(self.company_b))
+        collection = self._collection()
+        done = _items()[0]
+        self.assertEqual((done["key"], done["is_done"]), (first["key"], True))
+        self.assertTrue(done["title"].startswith("Collected"))
+        # The same payments, although the schedule is loaded again.
+        collection.action_cancel()
+        self.bond._replace_schedule([{
+            "payment_date": payment.payment_date, "income_amount": payment.income_amount,
+            "amortization_amount": payment.amortization_amount} for payment in self.bond.payment_ids])
+        self.assertEqual([item["key"] for item in _items()], [first["key"], second["key"]])
+        self._trade("sell", 100000, 62, days=1)
+        self.assertFalse(_items())
+
     def test_payment_after_excluding_the_bond(self):
         self._trade("buy", 100000, 62)
         valuation = self._valuation(self._day(20))

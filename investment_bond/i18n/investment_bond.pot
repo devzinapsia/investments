@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:19+0000\n"
-"PO-Revision-Date: 2026-12-31 15:19+0000\n"
+"POT-Creation-Date: 2026-12-31 16:08+0000\n"
+"PO-Revision-Date: 2026-12-31 16:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -234,6 +234,12 @@ msgid "Amortization result"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Amortization: %(amount)s"
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection_charge__amount
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__estimated_amount
 msgid "Amount"
@@ -443,6 +449,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_payment__status__collected
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_search
 msgid "Collected"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Collected: %(bond)s, %(amount)s"
 msgstr ""
 
 #. module: investment_bond
@@ -693,6 +705,12 @@ msgid "Error"
 msgstr ""
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Estimated, without withholdings."
+msgstr ""
+
+#. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__2
 msgid "Every two months"
 msgstr ""
@@ -889,6 +907,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_form
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_list
 msgid "Income per 100"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Income: %(amount)s"
 msgstr ""
 
 #. module: investment_bond
@@ -1111,11 +1135,6 @@ msgid "Messages"
 msgstr ""
 
 #. module: investment_bond
-#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missed_payment_date
-msgid "Payment in progress"
-msgstr ""
-
-#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_search
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_search
 msgid "Month"
@@ -1174,6 +1193,12 @@ msgstr ""
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection_line__quantity
 msgid "Nominals paid"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Nominals: %(quantity)s"
 msgstr ""
 
 #. module: investment_bond
@@ -1360,9 +1385,20 @@ msgid "Payment date"
 msgstr ""
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missed_payment_date
+msgid "Payment in progress"
+msgstr ""
+
+#. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_notice.py:0
 msgid "Payment of %(bond)s of %(date)s (%(company)s)"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Payment of %(bond)s, %(amount)s"
 msgstr ""
 
 #. module: investment_bond
@@ -2021,6 +2057,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__charge_ids
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
 msgid "Withholdings and charges"
+msgstr ""
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Withholdings and charges: %(amount)s"
 msgstr ""
 
 #. module: investment_bond

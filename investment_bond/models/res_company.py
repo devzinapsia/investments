@@ -21,3 +21,9 @@ class ResCompany(models.Model):
                 raise ValidationError(_(
                     "%(user)s needs access to Investments and to %(company)s to be notified.",
                     user=user.name, company=company.name))
+
+    def _get_investment_due_dates(self, start, end):
+        items = super()._get_investment_due_dates(start, end)
+        payments = self.env["investment.instrument"]._get_portfolio_bonds(self).with_company(self).payment_ids.filtered(
+            lambda item: item.payment_date and start <= item.payment_date <= end and item.status != "none")
+        return [*items, *(payment._prepare_due_date() for payment in payments)]

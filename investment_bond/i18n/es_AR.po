@@ -235,6 +235,12 @@ msgid "Amortization result"
 msgstr "Resultado de la amortización"
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Amortization: %(amount)s"
+msgstr "Amortización: %(amount)s"
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection_charge__amount
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_payment__estimated_amount
 msgid "Amount"
@@ -447,6 +453,12 @@ msgstr "Revisado"
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_search
 msgid "Collected"
 msgstr "Cobrado"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Collected: %(bond)s, %(amount)s"
+msgstr "Cobrado: %(bond)s, %(amount)s"
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection_charge__collection_id
@@ -698,6 +710,12 @@ msgid "Error"
 msgstr "Error"
 
 #. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Estimated, without withholdings."
+msgstr "Estimado, sin retenciones."
+
+#. module: investment_bond
 #: model:ir.model.fields.selection,name:investment_bond.selection__investment_bond_schedule__frequency__2
 msgid "Every two months"
 msgstr "Bimestral"
@@ -895,6 +913,12 @@ msgstr "Renta en moneda de la compañía"
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_list
 msgid "Income per 100"
 msgstr "Renta cada 100"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Income: %(amount)s"
+msgstr "Renta: %(amount)s"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
@@ -1116,11 +1140,6 @@ msgid "Messages"
 msgstr "Mensajes"
 
 #. module: investment_bond
-#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missed_payment_date
-msgid "Payment in progress"
-msgstr "Pago en curso"
-
-#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_search
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_search
 msgid "Month"
@@ -1180,6 +1199,12 @@ msgstr "Nominales a la fecha de corte"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection_line__quantity
 msgid "Nominals paid"
 msgstr "Nominales cobrados"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Nominals: %(quantity)s"
+msgstr "Nominales: %(quantity)s"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_search
@@ -1365,10 +1390,21 @@ msgid "Payment date"
 msgstr "Fecha de pago"
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_operation__missed_payment_date
+msgid "Payment in progress"
+msgstr "Pago en curso"
+
+#. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_bond_notice.py:0
 msgid "Payment of %(bond)s of %(date)s (%(company)s)"
 msgstr "Pago de %(bond)s del %(date)s (%(company)s)"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Payment of %(bond)s, %(amount)s"
+msgstr "Pago de %(bond)s, %(amount)s"
 
 #. module: investment_bond
 #. odoo-python
@@ -2033,6 +2069,12 @@ msgstr "Retenciones"
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
 msgid "Withholdings and charges"
 msgstr "Retenciones y cargos"
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_bond_payment.py:0
+msgid "Withholdings and charges: %(amount)s"
+msgstr "Retenciones y cargos: %(amount)s"
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_bond_collection__net_amount
