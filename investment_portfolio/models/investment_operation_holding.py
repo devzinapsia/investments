@@ -100,16 +100,7 @@ class InvestmentOperation(models.Model):
     def _consume_lots(self, selected):
         # sudo: nobody writes the lots directly, only a validated operation.
         for item in selected:
-            lot = item["lot"].sudo()
-            lot.write({
-                "remaining_quantity": lot.pool_id._round_quantity(lot.remaining_quantity - item["quantity"]),
-                "remaining_cost": lot.company_currency_id.round(lot.remaining_cost - item["cost"]),
-                "remaining_amount_currency": lot.currency_id.round(
-                    lot.remaining_amount_currency - item["amount_currency"]),
-                "remaining_adjustment": lot.company_currency_id.round(lot.remaining_adjustment - item["adjustment"]),
-                "remaining_adjustment_currency": lot.currency_id.round(
-                    lot.remaining_adjustment_currency - item["adjustment_currency"]),
-            })
+            item["lot"].sudo()._add_remaining({name: item[name] for name in ("quantity", *AMOUNT_FIELDS)}, sign=-1)
         self.env["investment.lot.consumption"].sudo().create([{
             "lot_id": item["lot"].id, "operation_id": self.id, "quantity": item["quantity"],
             **{name: item[name] for name in AMOUNT_FIELDS},
@@ -154,11 +145,7 @@ class InvestmentOperation(models.Model):
         self._create_ledger([{"pool_id": pool.id, "account_id": pool.account_id.id, "is_accrual": True, **movement}])
         if pool.cost_method == "fifo":
             for item in items:
-                lot = item["lot"]
-                lot.write({
-                    "remaining_adjustment": lot.company_currency_id.round(lot.remaining_adjustment + item["adjustment"]),
-                    "remaining_adjustment_currency": lot.currency_id.round(
-                        lot.remaining_adjustment_currency + item["adjustment_currency"])})
+                item["lot"]._add_remaining({name: item[name] for name in totals})
             # sudo: nobody writes it directly, only a validated operation.
             self.env["investment.lot.adjustment"].sudo().create([{
                 "operation_id": self.id, "lot_id": item["lot"].id, "adjustment": item["adjustment"],
@@ -352,6 +339,7 @@ class InvestmentOperation(models.Model):
         pools = pools.filtered(lambda pool: pool._compare_quantity(pool.quantity, 0) > 0)
         if not pools:
             raise UserError(_("There is no holding of %(name)s.", name=self.instrument_id.display_name))
+        # sudo: only the units of the pools of the operation.
         held = self.env["investment.ledger"].sudo()._read_group(
             [("pool_id", "in", pools.ids)], ["pool_id", "account_id"], ["quantity:sum"])
         for pool in pools:
@@ -378,6 +366,7 @@ class InvestmentOperation(models.Model):
             if lot != lots[-1]:
                 added = pool._round_quantity(lot.remaining_quantity * ratio - lot.remaining_quantity)
             pending = pool._round_quantity(pending - added)
-            lot.remaining_quantity = pool._round_quantity(lot.remaining_quantity + added)
+            lot._add_remaining({"quantity": added})
             vals_list.append({"lot_id": lot.id, "operation_id": self.id, "quantity": -added})
+        # sudo: nobody writes the lots directly, only a validated operation.
         self.env["investment.lot.consumption"].sudo().create(vals_list)

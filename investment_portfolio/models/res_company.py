@@ -62,6 +62,7 @@ class ResCompany(models.Model):
         "currency_id", "investment_local_listing_id", "investment_mep_listing_id", "investment_ccl_listing_id")
     def _check_investment_reference_listings(self):
         dollar = self.env["investment.fx.rate"]._get_dollar()
+        # sudo: who edits the company may have no access to the instruments.
         for company in self.sudo():
             local = company.investment_local_listing_id
             others = company.investment_mep_listing_id | company.investment_ccl_listing_id

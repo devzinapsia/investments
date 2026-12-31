@@ -101,6 +101,7 @@ class InvestmentOperation(models.Model):
 
         The biggest lot and the biggest account take the rounding.
         """
+        # sudo: only the units of the pool of the operation.
         held = [(account, quantity) for account, quantity in self.env["investment.ledger"].sudo()._read_group(
             [("pool_id", "=", pool.id)], ["account_id"], ["quantity:sum"])
             if account and pool._compare_quantity(quantity, 0) > 0]
@@ -119,7 +120,7 @@ class InvestmentOperation(models.Model):
             if not is_fifo:
                 # With the average, every unit has the same cost.
                 ratio = lot.remaining_quantity / pool.quantity
-                amounts = {name: pending_pool[name] if lot == lots[-1] else self._round_amount(name, pool[name] * ratio, lot)
+                amounts = {name: pending_pool[name] if lot == lots[-1] else lot._round_amount(name, pool[name] * ratio)
                            for name in AMOUNT_FIELDS}
                 if not pool.currency_id:
                     amounts.update(amount_currency=own["amount_currency"], adjustment_currency=0.0)
@@ -136,7 +137,7 @@ class InvestmentOperation(models.Model):
                 quantity = pool._round_quantity(quantity)
                 share = quantity / lot.remaining_quantity
                 book, trace = (
-                    {name: self._round_amount(name, pending[name] if is_last else total[name] * share, lot)
+                    {name: lot._round_amount(name, pending[name] if is_last else total[name] * share)
                      for name in AMOUNT_FIELDS}
                     for pending, total in ((pending_book, amounts), (pending_own, own)))
                 pending_quantity = pool._round_quantity(pending_quantity - quantity)
@@ -150,11 +151,6 @@ class InvestmentOperation(models.Model):
                         "currency": pool.currency_id, "is_mixed": pool.is_adjustment_mixed, "was_fifo": is_fifo,
                     })
         return pieces
-
-    @api.model
-    def _round_amount(self, name, amount, lot):
-        currency = lot.currency_id if name in ("amount_currency", "adjustment_currency") else lot.company_currency_id
-        return currency.round(amount)
 
     def _prepare_cost_change_lot(self, piece, gap):
         """With FIFO the lot has the book cost. With the average it keeps the
@@ -214,6 +210,7 @@ class InvestmentOperation(models.Model):
     def _record_cost_change(self, pools):
         """Without holdings nothing moves, but an empty movement leaves the
         change in the ledger, in its order among the other operations."""
+        # sudo: only the last movement of the pools of the operation.
         last = self.env["investment.ledger"].sudo().search([
             ("pool_id", "in", pools.ids), ("account_id", "!=", False)], order="id desc", limit=1)
         self._create_ledger([{"pool_id": last.pool_id.id, "account_id": last.account_id.id}])

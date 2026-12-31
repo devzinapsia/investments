@@ -1,11 +1,47 @@
+import re
 from datetime import timedelta
+from pathlib import Path
 
 from odoo import fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.fields import Command
+from odoo.modules import get_module_path
 from odoo.tests import new_test_user
+from odoo.tools.translate import CodeTranslations
 
 GROUP = "investment_portfolio.group_investment_%s"
+
+
+class TranslationChecks:
+    """Checks of the translations of a module, for its own test class."""
+
+    allow_inherited_tests_method = True  # Odoo skips them otherwise
+    module = None
+    # A term of the Python code and its translation.
+    sample = ()
+
+    def _entries(self, name):
+        path = Path(get_module_path(self.module)) / "i18n" / name
+        return path.read_text(encoding="utf-8").strip().split("\n\n")[1:]
+
+    def test_no_empty_translation(self):
+        for name in ("es.po", "es_AR.po"):
+            for block in self._entries(name):
+                self.assertFalse(re.search(r'^msgstr ""\Z', block, re.M), "%s: %s" % (name, block))
+
+    def test_same_terms_in_every_file(self):
+        terms = [
+            {re.search(r"^msgid .*?(?=^msgstr)", block, re.M | re.S).group() for block in self._entries(name)}
+            for name in (self.module + ".pot", "es.po", "es_AR.po")
+        ]
+        self.assertEqual(terms[0], terms[1])
+        self.assertEqual(terms[0], terms[2])
+
+    def test_python_strings_are_translated_at_run_time(self):
+        term, translation = self.sample
+        for lang in ("es", "es_AR"):
+            translations = CodeTranslations().get_python_translations(self.module, lang)
+            self.assertEqual(translations.get(term), translation)
 
 
 class InvestmentCommon(AccountTestInvoicingCommon):

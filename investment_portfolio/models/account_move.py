@@ -50,6 +50,7 @@ class AccountMove(models.Model):
         linked = self.filtered("investment_operation_id")
         super(AccountMove, self - linked)._compute_date()
         for move in linked:
+            # sudo: as above.
             move.date = move.sudo().investment_operation_id.trade_date
 
     # ------------------------------------------------------------------
@@ -122,6 +123,7 @@ class AccountMove(models.Model):
                     document=move.display_name, locks=self.env["res.company"]._format_lock_dates(locks),
                 ))
         posted = super()._post(soft)
+        # sudo: as above. The state only follows the documents.
         posted.sudo().investment_operation_id._update_settled()
         return posted
 
@@ -133,6 +135,7 @@ class AccountMoveLine(models.Model):
         super()._compute_account_id()
         for line in self:
             if line.display_type == "payment_term" and line.move_id.investment_operation_id:
+                # sudo: accounting users may have no access to the operations.
                 line.account_id = line.move_id.sudo().investment_operation_id.profile_id.payable_account_id
 
     @api.model_create_multi
@@ -164,6 +167,7 @@ class AccountMoveLine(models.Model):
 
     def _validate_analytic_distribution(self):
         # Buying an asset is not a cost: its account never has a distribution.
+        # sudo: accounting users may have no access to the operations.
         assets = self.filtered(
             lambda line: line.move_id.investment_operation_id
             and line.account_id == line.move_id.sudo().investment_operation_id.asset_account_id)

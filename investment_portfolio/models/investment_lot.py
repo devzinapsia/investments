@@ -50,6 +50,24 @@ class InvestmentLot(models.Model):
         "CHECK (remaining_quantity >= 0)", "The remaining quantity of a lot cannot be negative.",
     )
 
+    def _round_amount(self, name, amount):
+        """:param name: one of the AMOUNT_FIELDS"""
+        currency = self.currency_id if name.endswith("_currency") else self.company_currency_id
+        return currency.round(amount)
+
+    def _add_remaining(self, amounts, sign=1):
+        """Add to what is left of the lot, or take from it.
+
+        :param amounts: dict with the quantity or any of the AMOUNT_FIELDS
+        """
+        self.ensure_one()
+        vals = {}
+        for name, amount in amounts.items():
+            total = self["remaining_%s" % name] + sign * amount
+            vals["remaining_%s" % name] = (
+                self.pool_id._round_quantity(total) if name == "quantity" else self._round_amount(name, total))
+        self.write(vals)
+
     def _get_pending_gap(self):
         """Gap per unit of currency that no valuation has booked yet."""
         self.ensure_one()
@@ -107,9 +125,5 @@ class InvestmentLotAdjustment(models.Model):
 
     def _undo(self):
         for item in self:
-            lot = item.lot_id
-            lot.write({
-                "remaining_adjustment": item.company_currency_id.round(lot.remaining_adjustment - item.adjustment),
-                "remaining_adjustment_currency": item.currency_id.round(
-                    lot.remaining_adjustment_currency - item.adjustment_currency),
-            })
+            item.lot_id._add_remaining(
+                {"adjustment": item.adjustment, "adjustment_currency": item.adjustment_currency}, sign=-1)

@@ -232,122 +232,6 @@ class InvestmentPositionReport(models.Model):
         """
         return {}
 
-    @api.model
-    def _get_dollar_costs(self, company, instruments, day, display, is_paid=False):
-        """:return: dict {pool id: cost}, empty if it is unknown"""
-        return self._replay_dollars(company, instruments, day, display, is_paid)[0]
-
-    @api.model
-    def _replay_dollars(self, company, instruments, day, display, is_paid=False):
-        """Cost of each pool with every purchase at the rate of its own date.
-
-        The operations are followed one by one, so the result for a date does
-        not depend on what came later, changes of the cost rule included.
-
-        :param is_paid: the purchases in dollars count for what was paid,
-            instead of converting their cost with the rate of ``display``
-        :return: tuple of dicts {pool id: cost} and {sale: cost of what it
-            took}, empty if the rate of a purchase inside is missing
-        """
-        lines = self.env["investment.ledger"].sudo().search([
-            ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids), ("date", "<=", day),
-            ("reversal_of_id", "=", False), ("reversal_ids", "=", False), ("operation_id", "!=", False),
-        ], order="id")
-        purchases = lines.operation_id.filtered(lambda op: op.operation_type in ("buy", "opening"))
-        rates = self.env["investment.fx.rate"]._get_rates(
-            company, display, [operation.acquisition_date or operation.trade_date for operation in purchases])
-        methods = self._get_first_methods(company, instruments)
-        # {pool id: {lot id, or None with the average: [cost, cost in dollars]}}
-        state = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
-        is_zero = company.currency_id.is_zero
-        sold, dollar = {}, self.env["investment.fx.rate"]._get_dollar()
-
-        def _take(pool_id, key, cost):
-            """Dollars of a part of the cost."""
-            entry = state[pool_id][key]
-            dollars = entry[1]
-            if is_zero(entry[0] - cost):
-                # Sold out: an unknown cost does not reach the next purchase.
-                state[pool_id].pop(key)
-            elif dollars is not None:
-                dollars *= cost / entry[0]
-                entry[1] -= dollars
-            entry[0] -= cost
-            return dollars
-
-        def _put(pool_id, key, cost, dollars):
-            entry = state[pool_id][key]
-            entry[0] += cost
-            entry[1] = None if dollars is None or entry[1] is None else entry[1] + dollars
-
-        for operation, op_lines in lines.grouped("operation_id").items():
-            instrument, kind = operation.instrument_id, operation.operation_type
-            is_fifo = methods[instrument] == "fifo"
-            if kind in ("buy", "opening"):
-                rate = rates.get(operation.acquisition_date or operation.trade_date)
-                cost = sum(op_lines.mapped("cost"))
-                dollars = cost / rate if rate else None
-                if is_paid and operation.currency_id == dollar:
-                    dollars = sum(op_lines.mapped("amount_currency"))
-                _put(op_lines.pool_id.id, operation.lot_ids.id if is_fifo else None, cost, dollars)
-                continue
-            if kind == "split" or (kind == "transfer" and len(op_lines.pool_id) == 1):
-                continue
-            if kind == "payment":
-                # Its part of the cost goes away; what is left keeps its dollars.
-                parts = operation.consumption_ids.filtered(lambda item: not item.reversed) if is_fifo else op_lines
-                for part in parts:
-                    pool_id, key = (part.lot_id.pool_id.id, part.lot_id.id) if is_fifo else (part.pool_id.id, None)
-                    cost = part.cost if is_fifo else -part.cost
-                    if not is_zero(cost):
-                        _take(pool_id, key, cost)
-                continue
-            moved = {}  # dollars taken from each lot
-            consumptions = operation.consumption_ids.filtered(lambda item: not item.reversed)
-            for pool, items in consumptions.grouped(lambda item: item.lot_id.pool_id).items():
-                if is_fifo:
-                    moved.update({item.lot_id: _take(pool.id, item.lot_id.id, item.cost) for item in items})
-                    continue
-                cost = -sum(op_lines.filtered(lambda line, pool=pool: line.pool_id == pool and line.quantity < 0).mapped("cost"))
-                dollars, quantity = _take(pool.id, None, cost), sum(items.mapped("quantity"))
-                moved.update({item.lot_id: dollars and dollars * item.quantity / quantity for item in items})
-            if kind == "sell":
-                sold[operation] = None if None in moved.values() else sum(moved.values())
-            if kind == "cost_change":
-                methods[instrument] = operation.new_cost_method
-                is_fifo = operation.new_cost_method == "fifo"
-            # Transfers and changes of the cost rule create lots from others.
-            quantities = defaultdict(float)
-            for lot in operation.lot_ids:
-                quantities[lot.origin_lot_id] += lot.initial_quantity
-            for pool, lots in operation.lot_ids.grouped("pool_id").items():
-                cost = sum(op_lines.filtered(lambda line, pool=pool: line.pool_id == pool and line.quantity > 0).mapped("cost"))
-                for lot in lots:
-                    dollars = moved[lot.origin_lot_id]
-                    _put(
-                        pool.id, lot.id if is_fifo else None, lot.cost if is_fifo else cost / len(lots),
-                        dollars and dollars * lot.initial_quantity / quantities[lot.origin_lot_id])
-        return {
-            pool.id: None if any(entry[1] is None for entry in state[pool.id].values())
-            else sum(entry[1] for entry in state[pool.id].values())
-            for pool in lines.pool_id
-        }, sold
-
-    @api.model
-    def _get_first_methods(self, company, instruments):
-        """Cost method of each instrument with its first operation."""
-        pools = self.env["investment.cost.pool"].sudo().search([
-            ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids),
-            # The unused ones may keep the rule of a cancelled change.
-            ("last_operation_id", "!=", False)])
-        methods = {pool.instrument_id: pool.cost_method for pool in pools}
-        changes = self.env["investment.operation"].sudo().search([
-            ("company_id", "=", company.id), ("instrument_id", "in", instruments.ids),
-            ("operation_type", "=", "cost_change"), ("state", "=", "confirmed"),
-        ], order="trade_date desc, id desc")
-        methods.update({change.instrument_id: change.old_cost_method for change in changes})
-        return methods
-
     @staticmethod
     def _values_table(rows, columns):
         """Rows of Python as a table of SQL. ``columns``: name -> type."""
@@ -622,6 +506,7 @@ class InvestmentPositionReport(models.Model):
             messages.append(_("Without a valid exchange rate: %(names)s.", names=", ".join(sorted(no_rate))))
         if any(not item["display_rate"] for item in data["values"]):
             messages.append(_("There is no valid rate of the dollar for the date."))
+        # sudo: only their instruments, of the companies of the user.
         pools = self.env["investment.cost.pool"].sudo().browse([pool for pool, cost in data["costs"].items() if cost is None])
         if pools:
             messages.append(_("Without the dollar of the purchase date: %(names)s.", names=_names(pools.instrument_id)))

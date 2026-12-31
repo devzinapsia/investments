@@ -381,6 +381,7 @@ class InvestmentOperation(models.Model):
 
     def _get_asset_account(self):
         """The one of the holding: a change of the cost rule has none."""
+        # sudo: users only read the pools. The one of the operation.
         return self.asset_account_id or self.sudo().ledger_ids.pool_id.asset_account_id[:1]
 
     def _prepare_accrual_move_vals(self, profile):

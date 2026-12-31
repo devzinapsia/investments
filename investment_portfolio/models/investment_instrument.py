@@ -178,6 +178,7 @@ class InvestmentInstrument(models.Model):
     def _get_waiting_dollar(self, company):
         """An operation that waits for its rate also fixes the dollar: it must
         be confirmed with the one it is waiting for."""
+        # sudo: called with the instruments already allowed to the user.
         return self.env["investment.operation"].sudo().search([
             ("company_id", "=", company.id), ("instrument_id", "=", self._origin.id), ("state", "=", "waiting"),
             ("currency_id", "=", self.env["investment.fx.rate"]._get_dollar().id),

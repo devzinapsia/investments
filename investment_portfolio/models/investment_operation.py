@@ -1,17 +1,11 @@
-import logging
-from contextlib import contextmanager
-
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, LockError, UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import format_date
 
 from ..fields import Quantity
-from .investment_cost_pool import QUANTITY_PRECISION
+from .investment_cost_pool import AMOUNT_FIELDS, QUANTITY_PRECISION
 from .res_company import DOLLARS
 
-_logger = logging.getLogger(__name__)
-
-SEQUENCE_CODE = "investment.operation"
 # With an exact amount, how much the price can differ from the one it implies:
 # institutions round the units and the price they inform.
 PRICE_TOLERANCE = 0.001
@@ -63,6 +57,7 @@ class InvestmentOperation(models.Model):
     _rec_names_search = ["name", "external_ref"]
     _check_company_auto = True
     _fixed_field = False  # a draft can change its account; see write()
+    _number = ("investment.operation", "Investment operations", "OPI", "trade_date")
 
     name = fields.Char(string="Number", readonly=True, copy=False, index="trigram")
     operation_type = fields.Selection(
@@ -415,7 +410,7 @@ class InvestmentOperation(models.Model):
     def _compute_amounts(self):
         for operation in self:
             if operation.state not in (False, "draft", "waiting"):
-                for name in COMPUTED_FIELDS - {"company_id", "partner_id"}:
+                for name in COMPUTED_FIELDS - {"company_id", "partner_id", "dollar"}:
                     operation[name] = operation[name]
                 continue
             operation._set_amounts()
@@ -559,28 +554,6 @@ class InvestmentOperation(models.Model):
             with operation._log_rejection("cancel"):
                 operation.with_company(operation.company_id)._cancel()
 
-    @contextmanager
-    def _log_rejection(self, step):
-        """Leave a trace of the rejected operations, without their data."""
-        try:
-            yield
-        except UserError as error:
-            _logger.info(
-                "Investment operation %s: %s rejected, user %s (%s)", self.id, step, self.env.uid, type(error).__name__)
-            raise
-
-    def _lock_operation(self, states):
-        """Lock the operation, so it cannot be confirmed or cancelled twice."""
-        self.ensure_one()
-        self.flush_recordset()
-        try:
-            self.lock_for_update(allow_referencing=True)
-        except LockError as error:
-            raise UserError(_("Another user is working on this operation. Try again in a moment.")) from error
-        self.invalidate_recordset(["state"])
-        if self.state not in states:
-            raise UserError(_("%(operation)s is not in the right state for this action.", operation=self.display_name))
-
     def _get_pools(self, create=False):
         """Pools of the account and of the destination account; the same one
         when the cost is unified."""
@@ -598,13 +571,14 @@ class InvestmentOperation(models.Model):
 
     def _confirm(self):
         self.ensure_one()
-        self._lock_operation(("draft", "waiting"))
+        self._lock_record("draft", "waiting")
         self._check_company()
         self._check_opening_access()
         if self._has_opening_cost() or (self._get_fixed_amount() and not self.price):
             self.price = self._get_implied_price()
         self._refresh_dollar()
         # Never trust stored amounts: calculate them again.
+        # sudo: they are protected fields.
         self.sudo()._set_amounts()
         profile = self.instrument_id._get_effective_parameter("profile_id", self.company_id)[0]
         self._validate_operation(profile)
@@ -663,17 +637,6 @@ class InvestmentOperation(models.Model):
         """Extension point: the pools are locked and in order, but nothing has
         changed yet. Asset modules can reject the operation, or book before
         it what the holding has earned."""
-
-    def _next_name(self):
-        # sudo: users have no rights on sequences. One per company, created
-        # the first time it is needed.
-        Sequence = self.env["ir.sequence"].sudo().with_company(self.company_id)
-        if not Sequence.search_count([("code", "=", SEQUENCE_CODE), ("company_id", "=", self.company_id.id)], limit=1):
-            Sequence.create({
-                "name": "Investment operations", "code": SEQUENCE_CODE, "company_id": self.company_id.id,
-                "prefix": "OPI/%(range_year)s/", "padding": 5, "use_date_range": True,
-            })
-        return Sequence.next_by_code(SEQUENCE_CODE, sequence_date=self.trade_date)
 
     def _validate_operation(self, profile, is_waiting=False):
         """Checks before confirming. Asset modules extend it with their own.
@@ -838,7 +801,7 @@ class InvestmentOperation(models.Model):
         """Add the inverse movements, with the date of the operation, and give
         the lots back what was taken from them."""
         self.ensure_one()
-        self._lock_operation(("confirmed", "settled"))
+        self._lock_record("confirmed", "settled")
         self._check_documents_cancellable()
         self._check_lock_dates(self.profile_id)
         lines = self.ledger_ids
@@ -865,16 +828,7 @@ class InvestmentOperation(models.Model):
                     valuation=pool.last_valuation_id.display_name,
                 ))
         for consumption in self.consumption_ids.sudo():
-            lot = consumption.lot_id
-            lot.write({
-                "remaining_quantity": pools._round_quantity(lot.remaining_quantity + consumption.quantity),
-                "remaining_cost": lot.company_currency_id.round(lot.remaining_cost + consumption.cost),
-                "remaining_amount_currency": lot.currency_id.round(
-                    lot.remaining_amount_currency + consumption.amount_currency),
-                "remaining_adjustment": lot.company_currency_id.round(lot.remaining_adjustment + consumption.adjustment),
-                "remaining_adjustment_currency": lot.currency_id.round(
-                    lot.remaining_adjustment_currency + consumption.adjustment_currency),
-            })
+            consumption.lot_id._add_remaining({name: consumption[name] for name in ("quantity", *AMOUNT_FIELDS)})
             consumption.reversed = True
         self.lot_adjustment_ids.sudo()._undo()
         # Untouched since they were created: this is the last operation.

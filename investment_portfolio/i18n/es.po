@@ -48,7 +48,7 @@ msgstr "%(account)s tenía %(held)s de %(instrument)s a la fecha de registro: no
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
+#: code:addons/investment_portfolio/models/investment_operation_holding.py:0
 msgid ""
 "%(account)s has %(available)s of %(instrument)s, besides %(reserved)s "
 "reserved by sales waiting for the close: %(quantity)s cannot be taken from "
@@ -57,7 +57,7 @@ msgstr "%(account)s tiene %(available)s de %(instrument)s, además de %(reserved
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
+#: code:addons/investment_portfolio/models/investment_operation_holding.py:0
 msgid ""
 "%(account)s has %(available)s of %(instrument)s: %(quantity)s cannot be "
 "taken from it."
@@ -65,7 +65,7 @@ msgstr "%(account)s tiene %(available)s de %(instrument)s: no se pueden retirar 
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
+#: code:addons/investment_portfolio/models/investment_operation_holding.py:0
 msgid ""
 "%(account)s has %(instrument)s bought after the record date of its last "
 "payment, which is not paid for them. Review the date of those purchases."
@@ -187,7 +187,7 @@ msgstr "No se puede cambiar %(field)s. Archive el registro y cree otro."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
+#: code:addons/investment_portfolio/models/investment_operation_holding.py:0
 msgid "%(holding)s already has a payment of %(date)s."
 msgstr "%(holding)s ya tiene un pago del %(date)s."
 
@@ -339,12 +339,6 @@ msgstr "%(operation)s no tiene nada para pagar."
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
-msgid "%(operation)s is not in the right state for this action."
-msgstr "%(operation)s no está en el estado adecuado para esta acción."
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid ""
 "%(operation)s is not the last operation of %(holding)s. Cancel first "
 "%(last)s."
@@ -372,18 +366,18 @@ msgstr "%(record)s pertenece a %(company)s. Cambie a esa compañía para modific
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_record_mixin.py:0
+msgid "%(record)s is not in the right state for this action."
+msgstr "%(record)s no está en el estado correcto para esta acción."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_cost_change.py:0
 #: code:addons/investment_portfolio/models/investment_parameter_mixin.py:0
 msgid ""
 "%(type)s always uses the official rate: MEP and CCL are only for the "
 "instrument types that allow them."
 msgstr "%(type)s usa siempre la cotización oficial: MEP y CCL son solo para los tipos de instrumento que los admiten."
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_valuation.py:0
-msgid "%(valuation)s is not in the right state for this action."
-msgstr "%(valuation)s no está en el estado correcto para esta acción."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -806,15 +800,9 @@ msgstr "Otra operación está usando esta tenencia. Intente de nuevo en un momen
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
-msgid "Another user is working on this operation. Try again in a moment."
-msgstr "Otro usuario está trabajando en esta operación. Intente de nuevo en un momento."
-
-#. module: investment_portfolio
-#. odoo-python
-#: code:addons/investment_portfolio/models/investment_valuation.py:0
-msgid "Another user is working on this valuation. Try again in a moment."
-msgstr "Otro usuario está trabajando con esta valuación. Pruebe de nuevo en un momento."
+#: code:addons/investment_portfolio/models/investment_record_mixin.py:0
+msgid "Another user is working on this record. Try again in a moment."
+msgstr "Otro usuario está trabajando con este registro. Pruebe de nuevo en un momento."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__analytic_distribution
@@ -5197,7 +5185,7 @@ msgstr "La tenencia no puede ser negativa."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
+#: code:addons/investment_portfolio/models/investment_operation_holding.py:0
 msgid "The holding of %(name)s is too small for this ratio."
 msgstr "La tenencia de %(name)s es demasiado chica para esta relación."
 
@@ -5755,7 +5743,7 @@ msgstr "No hay tipo de cambio de %(currency)s a esa fecha. Cárguelo."
 
 #. module: investment_portfolio
 #. odoo-python
-#: code:addons/investment_portfolio/models/investment_operation.py:0
+#: code:addons/investment_portfolio/models/investment_operation_holding.py:0
 msgid "There is no holding of %(name)s."
 msgstr "No hay tenencia de %(name)s."
 

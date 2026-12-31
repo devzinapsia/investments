@@ -44,7 +44,7 @@ class InvestmentOperation(models.Model):
 
     def _wait(self):
         self.ensure_one()
-        self._lock_operation(("draft",))
+        self._lock_record("draft")
         self._check_company()
         if self.operation_type not in WAITING_TYPES:
             raise UserError(_("Only purchases and sales can wait for the close."))
@@ -82,7 +82,7 @@ class InvestmentOperation(models.Model):
 
     def _stop_waiting(self):
         self.ensure_one()
-        self._lock_operation(("waiting",))
+        self._lock_record("waiting")
         was_rate_pending = self.is_rate_pending
         # sudo: protected fields, after the checks above.
         self.sudo().write({"state": "draft", "is_price_pending": False, "is_rate_pending": False})

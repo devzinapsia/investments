@@ -23,6 +23,7 @@ from . import investment_price
 from . import investment_fx_rate
 from . import investment_index
 from . import investment_position_report
+from . import investment_position_dollar
 from . import investment_opening_import
 from . import account_move
 from . import product_template

@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, LockError, UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tools import format_date
 
@@ -7,7 +7,6 @@ from ..fields import Quantity
 from .investment_cost_pool import QUANTITY_PRECISION
 from .investment_quote_mixin import QUOTE_SOURCES
 
-SEQUENCE_CODE = "investment.valuation"
 # What the flow writes. Never accepted from the user.
 FLOW_FIELDS = {
     "name", "state", "is_calculated", "line_ids", "move_ids", "confirmed_by_id", "confirmed_date", "reversed_by_id",
@@ -32,6 +31,7 @@ class InvestmentValuation(models.Model):
     _description = "Investment valuation"
     _inherit = ["investment.record.mixin", "mail.thread", "mail.activity.mixin"]
     _order = "date desc, id desc"
+    _number = ("investment.valuation", "Investment valuations", "VAL", "date")
 
     name = fields.Char(string="Number", readonly=True, copy=False, index="trigram")
     company_id = fields.Many2one(
@@ -135,18 +135,6 @@ class InvestmentValuation(models.Model):
         if not self.env.su and not self.env.user.has_group("investment_portfolio.group_investment_accountant"):
             raise AccessError(_("Only accountants can value the investments."))
 
-    def _lock_valuation(self, state):
-        """Lock it, so it cannot be confirmed or reversed twice."""
-        self.ensure_one()
-        self.flush_recordset()
-        try:
-            self.lock_for_update(allow_referencing=True)
-        except LockError as error:
-            raise UserError(_("Another user is working on this valuation. Try again in a moment.")) from error
-        self.invalidate_recordset(["state"])
-        if self.state != state:
-            raise UserError(_("%(valuation)s is not in the right state for this action.", valuation=self.display_name))
-
     # ------------------------------------------------------------------
     # Calculation
     # ------------------------------------------------------------------
@@ -154,7 +142,7 @@ class InvestmentValuation(models.Model):
         self.ensure_one()
         self._check_accountant()
         valuation = self.with_company(self.company_id)
-        valuation._lock_valuation("draft")
+        valuation._lock_record("draft")
         valuation._check_date()
         lines = self.sudo().line_ids
         reasons = {line.pool_id: line.exclusion_reason for line in lines if line.is_excluded}
@@ -326,10 +314,11 @@ class InvestmentValuation(models.Model):
     def action_confirm(self):
         self.ensure_one()
         self._check_accountant()
-        self.with_company(self.company_id)._confirm()
+        with self._log_rejection("confirm"):
+            self.with_company(self.company_id)._confirm()
 
     def _confirm(self):
-        self._lock_valuation("draft")
+        self._lock_record("draft")
         self._check_date()
         # sudo: pools, lots and ledger are only written by the flows.
         valuation = self.sudo()
@@ -379,17 +368,6 @@ class InvestmentValuation(models.Model):
         if current != reviewed:
             raise UserError(_("The holdings, the prices or the rates have changed. Calculate the valuation again."))
 
-    def _next_name(self):
-        # sudo: users have no rights on sequences. One per company, created
-        # the first time it is needed.
-        Sequence = self.env["ir.sequence"].sudo().with_company(self.company_id)
-        if not Sequence.search_count([("code", "=", SEQUENCE_CODE), ("company_id", "=", self.company_id.id)], limit=1):
-            Sequence.create({
-                "name": "Investment valuations", "code": SEQUENCE_CODE, "company_id": self.company_id.id,
-                "prefix": "VAL/%(range_year)s/", "padding": 5, "use_date_range": True,
-            })
-        return Sequence.next_by_code(SEQUENCE_CODE, sequence_date=self.date)
-
     # ------------------------------------------------------------------
     # Entries
     # ------------------------------------------------------------------
@@ -436,10 +414,11 @@ class InvestmentValuation(models.Model):
     def action_reverse(self):
         self.ensure_one()
         self._check_accountant()
-        self.with_company(self.company_id)._reverse()
+        with self._log_rejection("reverse"):
+            self.with_company(self.company_id)._reverse()
 
     def _reverse(self):
-        self._lock_valuation("confirmed")
+        self._lock_record("confirmed")
         later = self.search([
             ("company_id", "=", self.company_id.id), ("state", "=", "confirmed"), ("date", ">", self.date),
         ], order="date desc", limit=1)
@@ -617,10 +596,7 @@ class InvestmentValuationLine(models.Model):
             pending_currency = currency.round(pending_currency - adjustment_currency)
             vals_list.append({
                 "line_id": self.id, "lot_id": lot.id, "adjustment": adjustment, "adjustment_currency": adjustment_currency})
-            lot.write({
-                "remaining_adjustment": company_currency.round(lot.remaining_adjustment + adjustment),
-                "remaining_adjustment_currency": currency.round(lot.remaining_adjustment_currency + adjustment_currency),
-            })
+            lot._add_remaining({"adjustment": adjustment, "adjustment_currency": adjustment_currency})
         self.env["investment.lot.adjustment"].create(vals_list)
 
     def _prepare_entry_lines(self, profile):

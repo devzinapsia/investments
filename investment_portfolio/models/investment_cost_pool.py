@@ -205,10 +205,7 @@ class InvestmentCostPool(models.Model):
                 taken, ratio = pending, pending / lot.remaining_quantity
             selected.append({
                 "lot": lot, "quantity": taken,
-                "cost": lot.company_currency_id.round(lot.remaining_cost * ratio),
-                "amount_currency": lot.currency_id.round(lot.remaining_amount_currency * ratio),
-                "adjustment": lot.company_currency_id.round(lot.remaining_adjustment * ratio),
-                "adjustment_currency": lot.currency_id.round(lot.remaining_adjustment_currency * ratio),
+                **{name: lot._round_amount(name, lot["remaining_%s" % name] * ratio) for name in AMOUNT_FIELDS},
             })
             pending = self._round_quantity(pending - taken)
         if self._compare_quantity(pending, 0) > 0:
@@ -233,6 +230,11 @@ class InvestmentCostPool(models.Model):
             is_all = self._compare_quantity(quantity, self.quantity) >= 0
             ratio = 1.0 if is_all else quantity / self.quantity
             amounts = {name: self[name] * ratio for name in AMOUNT_FIELDS}
+        return self._round_disposal(amounts, currency)
+
+    def _round_disposal(self, amounts, currency):
+        """See ``_get_disposal_cost``. Without a single currency, the amounts
+        in it are not known."""
         is_mixed = self.is_adjustment_mixed
         return {
             "cost": self.company_currency_id.round(amounts["cost"]),
@@ -274,27 +276,15 @@ class InvestmentCostPool(models.Model):
         selected = []
         for lot in lots:
             own = consumptions.filtered(lambda item, lot=lot: item.lot_id == lot)
-            amounts = {}
-            for name in AMOUNT_FIELDS:
-                currency = lot.currency_id if name.endswith("_currency") else lot.company_currency_id
-                amounts[name] = currency.round((lot["remaining_%s" % name] + sum(own.mapped(name))) * share)
-            selected.append({"lot": lot, "quantity": 0.0, **amounts})
+            selected.append({"lot": lot, "quantity": 0.0, **{
+                name: lot._round_amount(name, (lot["remaining_%s" % name] + sum(own.mapped(name))) * share)
+                for name in AMOUNT_FIELDS}})
         if self.cost_method == "fifo":
             taken = self._get_disposal_cost(0.0, selected)
         else:
             # The ledger has what they took with the opposite sign.
-            before = {name: self[name] - sum(lines.mapped(name)) for name in AMOUNT_FIELDS}
-            currency = self.currency_id
-            is_mixed = self.is_adjustment_mixed
-            taken = {
-                "cost": self.company_currency_id.round(before["cost"] * share),
-                "adjustment": self.company_currency_id.round(before["adjustment"] * share),
-                "currency_id": currency.id,
-                "amount_currency": currency.round(before["amount_currency"] * share) if currency else 0.0,
-                "adjustment_currency":
-                    currency.round(before["adjustment_currency"] * share) if currency and not is_mixed else 0.0,
-                "is_adjustment_mixed": is_mixed,
-            }
+            taken = self._round_disposal(
+                {name: (self[name] - sum(lines.mapped(name))) * share for name in AMOUNT_FIELDS}, self.currency_id)
         return selected, taken
 
     def _get_kept_quantities(self, record_date, payment_date):
