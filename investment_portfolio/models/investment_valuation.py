@@ -561,7 +561,8 @@ class InvestmentValuationLine(models.Model):
         }
         self.env["investment.ledger"].create([{
             "date": valuation.date, "valuation_id": valuation.id, "pool_id": pool.id, "company_id": pool.company_id.id,
-            "account_id": pool.account_id.id, "instrument_id": pool.instrument_id.id, **movement,
+            "account_id": pool.account_id.id, "instrument_id": pool.instrument_id.id,
+            "index_adjustment": self.index_result, **movement,
         }])
         if pool.cost_method == "fifo":
             self._apply_to_lots()

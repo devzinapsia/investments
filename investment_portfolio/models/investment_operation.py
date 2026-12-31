@@ -38,7 +38,7 @@ FLOW_FIELDS = {
     "confirmed_by_id", "confirmed_date", "cancelled_by_id", "cancelled_date",
     "lot_ids", "consumption_ids", "ledger_ids", "old_cost_method", "old_cost_scope",
     "asset_account_id", "asset_move_id", "charge_move_id", "withholding_move_id",
-    "result_move_id", "accrual_move_id", "accrual_amount", "lot_adjustment_ids", "move_ids",
+    "result_move_id", "accrual_move_id", "accrual_amount", "accrual_index_amount", "lot_adjustment_ids", "move_ids",
 }
 FLOW_LISTS = {"lot_ids", "consumption_ids", "ledger_ids", "lot_adjustment_ids", "move_ids"}
 # Calculated and stored, and calculated again on confirmation.
@@ -218,7 +218,9 @@ class InvestmentOperation(models.Model):
         "investment.lot.adjustment", "operation_id", string="Accrued interest of the lots", readonly=True)
     accrual_amount = fields.Monetary(
         string="Accrued interest", currency_field="company_currency_id", readonly=True, copy=False,
-        help="Interest earned by the holding up to the operation, booked before it.")
+        help="Interest earned by the holding up to the operation, booked before it. With the index adjustment, if it has one.")
+    accrual_index_amount = fields.Monetary(
+        string="Of which, index adjustment", currency_field="company_currency_id", readonly=True, copy=False)
     consumption_ids = fields.One2many(
         "investment.lot.consumption", "operation_id", string="Lots consumed", readonly=True)
     ledger_ids = fields.One2many("investment.ledger", "operation_id", string="Movements", readonly=True)
@@ -587,7 +589,9 @@ class InvestmentOperation(models.Model):
             vals, asset_account = {}, self.env["account.account"]
         else:
             vals, asset_account = self._process_holding(profile)
-            vals["accrual_amount"] = sum(self.ledger_ids.filtered("is_accrual").mapped("adjustment"))
+            accruals = self.ledger_ids.filtered("is_accrual")
+            vals["accrual_amount"] = sum(accruals.mapped("adjustment"))
+            vals["accrual_index_amount"] = sum(accruals.mapped("index_adjustment"))
         # sudo: protected fields, after every check above.
         self.sudo().write({
             **vals,

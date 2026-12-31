@@ -259,7 +259,7 @@ class TestSecurityAttacks(InvestmentCommon):
             "asset_move_id": done.asset_move_id.id, "charge_move_id": done.asset_move_id.id,
             "withholding_move_id": done.asset_move_id.id,
             "result_move_id": done.asset_move_id.id, "move_ids": [(5, 0, 0)],
-            "accrual_move_id": done.asset_move_id.id, "accrual_amount": 1, "lot_adjustment_ids": [(5, 0, 0)],
+            "accrual_move_id": done.asset_move_id.id, "accrual_amount": 1, "accrual_index_amount": 1, "lot_adjustment_ids": [(5, 0, 0)],
             "is_price_pending": True, "is_rate_pending": True,
             "lot_ids": [(5, 0, 0)], "consumption_ids": [(5, 0, 0)], "ledger_ids": [(5, 0, 0)],
         }

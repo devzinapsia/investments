@@ -35,6 +35,12 @@ class InvestmentLedger(models.Model):
     adjustment = fields.Monetary(string="Holding adjustment", currency_field="company_currency_id")
     adjustment_currency = fields.Monetary(string="Adjustment in original currency")
     is_adjustment_mixed = fields.Boolean(string="Mixed adjustment")
+    index_adjustment = fields.Monetary(
+        string="Index adjustment", currency_field="company_currency_id",
+        help="Part of the holding adjustment that comes from the index of the instrument.")
+    index_value = fields.Float(
+        string="Index used", digits=(16, 6), aggregator=None,
+        help="The one of its date when it was registered. A later correction of the index does not change it.")
     is_accrual = fields.Boolean(
         string="Accrued interest", help="Interest earned up to the date of the operation, booked before it.")
     reversal_of_id = fields.Many2one("investment.ledger", string="Reversal of", ondelete="restrict")
@@ -68,7 +74,7 @@ class InvestmentLedger(models.Model):
         return self.create([{
             **{name: line[name].id for name in (
                 "operation_id", "valuation_id", "pool_id", "company_id", "account_id", "instrument_id", "currency_id")},
-            **{name: -line[name] for name in ("quantity", *AMOUNT_FIELDS)},
+            **{name: -line[name] for name in ("quantity", "index_adjustment", *AMOUNT_FIELDS)},
             "date": line.date, "is_adjustment_mixed": line.is_adjustment_mixed, "is_accrual": line.is_accrual,
             "reversal_of_id": line.id,
         } for line in self])

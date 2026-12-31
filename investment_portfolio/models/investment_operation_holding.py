@@ -135,14 +135,17 @@ class InvestmentOperation(models.Model):
         result. Cancelling the operation reverses it too.
 
         :param items: list of dicts with adjustment, adjustment_currency and,
-            with FIFO, the lot they belong to
+            with FIFO, the lot they belong to. If the instrument has an
+            index, also index_adjustment, the part of it in adjustment
         """
         self.ensure_one()
         totals = {name: sum(item[name] for item in items) for name in ("adjustment", "adjustment_currency")}
         if not any(totals.values()):
             return
         movement = {**totals, "currency_id": pool.currency_id.id}
-        self._create_ledger([{"pool_id": pool.id, "account_id": pool.account_id.id, "is_accrual": True, **movement}])
+        self._create_ledger([{
+            "pool_id": pool.id, "account_id": pool.account_id.id, "is_accrual": True,
+            "index_adjustment": sum(item.get("index_adjustment", 0.0) for item in items), **movement}])
         if pool.cost_method == "fifo":
             for item in items:
                 item["lot"]._add_remaining({name: item[name] for name in totals})

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 19:11+0000\n"
-"PO-Revision-Date: 2026-12-31 19:11+0000\n"
+"POT-Creation-Date: 2026-12-31 20:34+0000\n"
+"PO-Revision-Date: 2026-12-31 20:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -645,8 +645,8 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__index_adjustment_account_id
 msgid ""
-"Adjustment of the capital by an index, such as UVA. If empty, the interest "
-"accounts are used."
+"Adjustment of the capital by an index, such as UVA or CER. If empty, the "
+"interest accounts are used."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2725,6 +2725,7 @@ msgid "Index"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__index_adjustment
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__index_adjustment
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__index_result
 msgid "Index adjustment"
@@ -2733,6 +2734,17 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__index_adjustment_account_id
 msgid "Index adjustment account"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "Index adjustment of %(instrument)s"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__index_value
+msgid "Index used"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2852,7 +2864,9 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__accrual_amount
-msgid "Interest earned by the holding up to the operation, booked before it."
+msgid ""
+"Interest earned by the holding up to the operation, booked before it. With "
+"the index adjustment, if it has one."
 msgstr ""
 
 #. module: investment_portfolio
@@ -3853,6 +3867,11 @@ msgid "Of the settings"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__accrual_index_amount
+msgid "Of which, index adjustment"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__dollar__official
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_instrument__dollar__official
@@ -4172,6 +4191,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_parameter_mixin.py:0
 msgid "Parameters changed for %(company)s"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_ledger__index_adjustment
+msgid ""
+"Part of the holding adjustment that comes from the index of the instrument."
 msgstr ""
 
 #. module: investment_portfolio
@@ -5308,6 +5333,13 @@ msgstr ""
 #. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_accounting_profile_name_company_uniq
 msgid "The name of the accounting profile must be unique per company."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_ledger__index_value
+msgid ""
+"The one of its date when it was registered. A later correction of the index "
+"does not change it."
 msgstr ""
 
 #. module: investment_portfolio

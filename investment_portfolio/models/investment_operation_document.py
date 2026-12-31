@@ -385,15 +385,26 @@ class InvestmentOperation(models.Model):
         return self.asset_account_id or self.sudo().ledger_ids.pool_id.asset_account_id[:1]
 
     def _prepare_accrual_move_vals(self, profile):
-        """Interest booked before the operation. It is not part of its result."""
-        amount = self.accrual_amount
-        account = profile.interest_income_account_id if amount > 0 else profile.interest_expense_account_id
+        """Interest, and index adjustment, booked before the operation. They
+        are not part of its result."""
         name = _("Accrued interest of %(instrument)s", instrument=self.instrument_id.display_name)
+        adjustment = self.accrual_index_amount
+        interest = self.company_currency_id.round(self.accrual_amount - adjustment)
+
+        def _get_interest_account(amount):
+            return profile.interest_income_account_id if amount > 0 else profile.interest_expense_account_id
+
+        parts = [
+            (profile.index_adjustment_account_id or _get_interest_account(adjustment), adjustment,
+             _("Index adjustment of %(instrument)s", instrument=self.instrument_id.display_name)),
+            (_get_interest_account(interest), interest, name),
+        ]
         return {
             **self._prepare_move_vals("accrual", "entry", profile.misc_journal_id),
             "line_ids": [
-                self._prepare_entry_line(self._get_asset_account(), amount, name),
-                self._prepare_entry_line(account, -amount, name, self.analytic_distribution)],
+                self._prepare_entry_line(self._get_asset_account(), self.accrual_amount, name),
+                *(self._prepare_entry_line(account, -amount, label, self.analytic_distribution)
+                  for account, amount, label in parts if not self.company_currency_id.is_zero(amount))],
         }
 
     def _prepare_opening_move_vals(self, profile):

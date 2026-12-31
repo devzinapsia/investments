@@ -182,6 +182,7 @@
                             <field name="cost_amount"/>
                             <field name="adjustment_amount" invisible="not adjustment_amount"/>
                             <field name="accrual_amount" invisible="not accrual_amount"/>
+                            <field name="accrual_index_amount" invisible="not accrual_index_amount"/>
                             <field name="sale_result" invisible="operation_type != 'sell'"/>
                             <field name="sale_result" string="Amortization result" invisible="operation_type != 'payment'"/>
                             <field name="fx_result" invisible="operation_type not in ('sell', 'payment') or not is_foreign"/>
@@ -261,6 +262,8 @@
                                     <field name="quantity"/>
                                     <field name="cost"/>
                                     <field name="adjustment" optional="hide"/>
+                                    <field name="index_adjustment" optional="hide"/>
+                                    <field name="index_value" optional="hide" invisible="not index_value"/>
                                     <field name="amount_currency" optional="hide"/>
                                     <field name="currency_id" optional="hide"/>
                                     <field name="reversal_of_id" optional="hide"/>

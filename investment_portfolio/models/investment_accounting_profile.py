@@ -117,7 +117,7 @@ class InvestmentAccountingProfile(models.Model):
     index_adjustment_account_id = fields.Many2one(
         "account.account", string="Index adjustment account", check_company=True, tracking=True,
         ondelete="restrict", domain="[('internal_group', 'in', ('income', 'expense'))]",
-        help="Adjustment of the capital by an index, such as UVA. If empty, the interest accounts are used.",
+        help="Adjustment of the capital by an index, such as UVA or CER. If empty, the interest accounts are used.",
     )
     dividend_income_account_id = fields.Many2one(
         "account.account", string="Dividend income account", check_company=True, tracking=True,
