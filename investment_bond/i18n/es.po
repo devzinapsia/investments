@@ -111,12 +111,6 @@ msgstr "%(collection)s no se puede confirmar antes de la fecha de pago."
 
 #. module: investment_bond
 #. odoo-python
-#: code:addons/investment_bond/models/investment_bond_collection.py:0
-msgid "%(collection)s is not in the right state for this action."
-msgstr "%(collection)s no está en el estado adecuado para esta acción."
-
-#. module: investment_bond
-#. odoo-python
 #: code:addons/investment_bond/models/investment_opening_import.py:0
 msgid "%(column)s must be Original or Remaining."
 msgstr "%(column)s debe ser Original o Restante."
@@ -328,12 +322,6 @@ msgstr "Tasa anual (%)"
 #: code:addons/investment_bond/models/investment_bond_import.py:0
 msgid "Annual rate: optional, only informative."
 msgstr "Tasa anual: opcional, solo informativa."
-
-#. module: investment_bond
-#. odoo-python
-#: code:addons/investment_bond/models/investment_bond_collection.py:0
-msgid "Another user is working on this collection. Try again in a moment."
-msgstr "Otro usuario está trabajando con este cobro. Pruebe de nuevo en un momento."
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search

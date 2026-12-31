@@ -1,11 +1,10 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, LockError, UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tools import float_compare, format_date
 
 from odoo.addons.investment_portfolio.fields import Quantity
 
-SEQUENCE_CODE = "investment.bond.collection"
 # What the user enters: only while the collection is a draft.
 DRAFT_FIELDS = {"rate", "external_ref", "analytic_distribution", "line_ids", "charge_ids"}
 # What the flow writes. Never accepted from the user.
@@ -26,6 +25,7 @@ class InvestmentBondCollection(models.Model):
     _order = "payment_date desc, id desc"
     _rec_names_search = ["name", "external_ref", "instrument_id"]
     _fixed_field = "payment_id"
+    _number = ("investment.bond.collection", "Investment bond collections", "COB", "payment_date")
     _check_company_auto = True
 
     name = fields.Char(string="Number", readonly=True, copy=False, index="trigram")
@@ -273,26 +273,16 @@ class InvestmentBondCollection(models.Model):
     def action_confirm(self):
         self.check_access("write")
         for collection in self.sorted(lambda item: (item.payment_date, item.id)):
-            collection.with_company(collection.company_id)._confirm()
+            with collection._log_rejection("confirm"):
+                collection.with_company(collection.company_id)._confirm()
 
     def action_cancel(self):
         self.check_access("write")
         if not self.env.user.has_group("investment_portfolio.group_investment_accountant"):
             raise AccessError(_("Only accountants can cancel collections."))
         for collection in self.sorted(lambda item: (item.payment_date, item.id), reverse=True):
-            collection.with_company(collection.company_id)._cancel()
-
-    def _lock_collection(self, state):
-        """Lock it, so it cannot be confirmed or cancelled twice."""
-        self.ensure_one()
-        self.flush_recordset()
-        try:
-            self.lock_for_update(allow_referencing=True)
-        except LockError as error:
-            raise UserError(_("Another user is working on this collection. Try again in a moment.")) from error
-        self.invalidate_recordset(["state"])
-        if self.state != state:
-            raise UserError(_("%(collection)s is not in the right state for this action.", collection=self.display_name))
+            with collection._log_rejection("cancel"):
+                collection.with_company(collection.company_id)._cancel()
 
     def _lock_pools(self):
         # sudo: users only read the pools. Of the company of the collection.
@@ -301,7 +291,7 @@ class InvestmentBondCollection(models.Model):
         pools._lock()
 
     def _confirm(self):
-        self._lock_collection("draft")
+        self._lock_record("draft")
         self._check_company()
         self._lock_pools()
         self._check_payment()
@@ -378,22 +368,11 @@ class InvestmentBondCollection(models.Model):
                 operation=transfer.display_name, bond=self.instrument_id.display_name,
                 date=format_date(self.env, transfer.trade_date)))
 
-    def _next_name(self):
-        # sudo: users have no rights on sequences. One per company, created
-        # the first time it is needed.
-        Sequence = self.env["ir.sequence"].sudo().with_company(self.company_id)
-        if not Sequence.search_count([("code", "=", SEQUENCE_CODE), ("company_id", "=", self.company_id.id)], limit=1):
-            Sequence.create({
-                "name": "Investment bond collections", "code": SEQUENCE_CODE, "company_id": self.company_id.id,
-                "prefix": "COB/%(range_year)s/", "padding": 5, "use_date_range": True,
-            })
-        return Sequence.next_by_code(SEQUENCE_CODE, sequence_date=self.payment_date)
-
     # ------------------------------------------------------------------
     # Cancellation
     # ------------------------------------------------------------------
     def _cancel(self):
-        self._lock_collection("confirmed")
+        self._lock_record("confirmed")
         later = self.search([
             ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
             ("state", "=", "confirmed"), ("payment_date", ">", self.payment_date)], order="payment_date desc", limit=1)
