@@ -273,3 +273,10 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - A costo amortizado se rechaza hasta la parte B. El ajuste no se puede cambiar si el bono tiene operaciones a costo amortizado.
 - El Excel del cronograma tiene una columna más, opcional. Las planillas anteriores sirven.
 - El generador conserva las fechas del índice escritas a mano. Una planilla con otra fecha para un pago ya cobrado se rechaza.
+
+**Revisión del código (31/12/2026).** Base `19.0.1.26.1`, plazos fijos `19.0.1.7.1`, bonos `19.0.1.6.1`, se actualizan juntos. Sin cambios de importes, asientos ni reglas.
+- Única diferencia, sin efecto en los asientos: con FIFO, si el precio está en otra moneda que la compra, el ajuste informativo en moneda original de cada lote se redondea con la moneda del lote. Antes usaba la del precio. Solo se nota si las dos monedas tienen distinta cantidad de decimales.
+- No hace falta otro módulo base: `investment_portfolio` ya lo es, y el resto depende de él. Un segundo obligaría a mover modelos e identificadores con migración, sin ganar nada.
+- A la base pasa lo que dos o más modelos repetían: bloqueo del registro, numeración, registro de los rechazos y redondeo de los lotes. Lo que usa un solo módulo queda en ese módulo (los feriados, en bonos).
+- Las valuaciones, los plazos fijos y los cobros de bonos también dejan en el log sus rechazos, como pide `docs/SECURITY.md`.
+- Archivos nuevos en la base: `investment_operation_holding.py` (consumo de lotes), `investment_position_dollar.py` y `dollar_replay.py` (costo en dólares).

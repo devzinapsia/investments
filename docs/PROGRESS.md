@@ -41,6 +41,8 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 
 **Paso 5 de bonos, CER, parte A** (base `19.0.1.26.0`, bonos `19.0.1.6.0`, se actualizan juntos), desarrollado: feriados, datos del ajuste, coeficiente y cobros a valor razonable.
 
+**Revisión del código** (base `19.0.1.26.1`, plazos fijos `19.0.1.7.1`, bonos `19.0.1.6.1`, se actualizan juntos): código repetido llevado a la base, archivos grandes divididos y más pruebas. Detalle en `docs/DECISIONS.md`.
+
 **Siguiente:** paso 5, parte B: CER a costo amortizado, carga inicial e instructivo. Después, paso 7.
 
 **Pendientes**
