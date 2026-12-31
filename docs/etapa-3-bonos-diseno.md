@@ -1,6 +1,6 @@
 # Etapa 3, parte C: bonos
 
-Estado: **aprobado por Zinapsia el 30/12/2026**. Todavía no hay código. Los puntos marcados **[contador]** se validan con el contador (D-11).
+Estado: **aprobado por Zinapsia el 30/12/2026**. Paso 1 desarrollado. Los puntos marcados **[contador]** se validan con el contador (D-11).
 
 ## 1. Alcance
 

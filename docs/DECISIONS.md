@@ -187,3 +187,10 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - El catálogo lleva la lista completa sin cronogramas. Falta encontrar una fuente que se pueda usar.
 - Dólar inicial de los tipos de bono: oficial. Cada bono lo puede cambiar.
 - Medición inicial: valor razonable.
+
+**Bonos, paso 1 (30/12/2026), desarrollado.**
+- El método de medición queda fijo con la primera operación, para todos los instrumentos. Al actualizar, cada tenencia toma el de su perfil en ese momento.
+- El pago de renta y amortización es un tipo de operación nuevo. No se puede crear, confirmar ni cancelar a mano: solo lo hace el cobro del bono, para todas las cuentas juntas.
+- Con costo unificado, cada cuenta toma su parte del valor anterior al pago. El orden entre cuentas no cambia el resultado. La excepción es el último pago con FIFO: cada cuenta consume los lotes más antiguos, como en una venta, y el orden cambia la parte de cada una, pero no el total.
+- El último pago deja la tenencia de la cuenta en cero.
+- Vencimiento, interés devengado y ajuste por índice son columnas de la base. El filtro "Plazos fijos" busca por tipo y no por vencimiento.
