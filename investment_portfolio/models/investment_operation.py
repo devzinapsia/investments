@@ -3,7 +3,7 @@ from contextlib import contextmanager
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
-from odoo.tools import format_date
+from odoo.tools import float_compare, format_date
 
 from .investment_cost_pool import AMOUNT_FIELDS, QUANTITY_PRECISION
 from .res_company import DOLLARS
@@ -15,7 +15,7 @@ SEQUENCE_CODE = "investment.operation"
 # institutions round the units and the price they inform.
 PRICE_TOLERANCE = 0.001
 # The institution pays them: charges and taxes are taken from the amount.
-INCOME_TYPES = ("sell", "dividend")
+INCOME_TYPES = ("sell", "dividend", "payment")
 CHARGE_TYPES = ("buy", *INCOME_TYPES)
 # Without price nor amount.
 QUANTITY_TYPES = ("transfer", "split", "cost_change")
@@ -23,6 +23,8 @@ QUANTITY_TYPES = ("transfer", "split", "cost_change")
 COMPANY_TYPES = ("split", "cost_change")
 # Operations whose own group is not the one of the operators.
 RESTRICTED_TYPES = {"opening": "accountant", "split": "accountant", "cost_change": "admin"}
+# Only registered by the flow of an asset module, for every account together.
+MANAGED_TYPES = {"payment"}
 
 # What the user enters: only while the operation is a draft.
 DRAFT_FIELDS = {
@@ -30,6 +32,7 @@ DRAFT_FIELDS = {
     "operation_type", "account_id", "dest_account_id", "instrument_id", "listing_id", "trade_date",
     "settlement_date", "quantity", "price", "currency_id", "rate", "charge_ids", "external_ref",
     "analytic_distribution", "opening_without_entry", "opening_cost", "opening_book_value", "acquisition_date",
+    "income_amount", "amortization_amount", "amortization_ratio",
 }
 # What can still be completed while the operation waits for the close.
 WAITING_FIELDS = {"price", "rate", "charge_ids", "external_ref", "settlement_date", "analytic_distribution"}
@@ -62,7 +65,7 @@ class InvestmentOperation(models.Model):
     name = fields.Char(string="Number", readonly=True, copy=False, index="trigram")
     operation_type = fields.Selection(
         [("opening", "Opening balance"), ("buy", "Purchase"), ("sell", "Sale"), ("transfer", "Transfer of securities"),
-         ("dividend", "Cash dividend"), ("split", "Split or stock dividend"),
+         ("dividend", "Cash dividend"), ("payment", "Income and amortization"), ("split", "Split or stock dividend"),
          ("cost_change", "Change of the cost rule")],
         string="Operation type", required=True, default="buy", tracking=True, index=True,
     )
@@ -138,6 +141,15 @@ class InvestmentOperation(models.Model):
     exact_amount = fields.Monetary(
         string="Exact amount",
         help="Amount of the subscription or redemption, as the institution informs it. The price is checked against it.",
+    )
+    income_amount = fields.Monetary(
+        string="Income", copy=False, help="Part of the payment that is income: it does not reduce the holding.")
+    amortization_amount = fields.Monetary(
+        string="Amortization", copy=False, help="Part of the payment that gives capital back.")
+    amortization_ratio = fields.Float(
+        string="Amortized part", digits=0, copy=False,
+        help="Part of the outstanding capital that is paid back: 0.1 is 10%. With 1 it is the last payment, and the "
+             "holding of the account ends.",
     )
     behavior = fields.Selection(related="instrument_id.type_id.behavior")
     record_date = fields.Date(
@@ -305,6 +317,8 @@ class InvestmentOperation(models.Model):
     def _get_fixed_amount(self):
         """Gross amount entered by the user instead of quantity by price."""
         self.ensure_one()
+        if self.operation_type == "payment":
+            return self.income_amount + self.amortization_amount
         return self.opening_cost if self.operation_type == "opening" else self.exact_amount
 
     def _get_implied_price(self):
@@ -389,7 +403,7 @@ class InvestmentOperation(models.Model):
             operation.is_foreign = bool(operation.currency_id) and operation.currency_id != company.currency_id
 
     @api.depends("operation_type", "instrument_id", "quantity", "price", "opening_cost", "exact_amount", "currency_id", "rate",
-                 "charge_ids.amount",
+                 "income_amount", "amortization_amount", "charge_ids.amount",
                  "charge_ids.tax_ids")
     def _compute_amounts(self):
         for operation in self:
@@ -457,6 +471,8 @@ class InvestmentOperation(models.Model):
     def _check_opening_access(self):
         if self.env.su:
             return
+        if any(operation.operation_type in MANAGED_TYPES for operation in self):
+            raise AccessError(_("The payments of a security are registered and cancelled from the security, for every account together."))
         for operation_type in set(self.mapped("operation_type")) & set(RESTRICTED_TYPES):
             role = RESTRICTED_TYPES[operation_type]
             if not self.env.user.has_group("investment_portfolio.group_investment_%s" % role):
@@ -622,15 +638,23 @@ class InvestmentOperation(models.Model):
         pools._lock()
         self._check_chronology(pools)
         self._check_waiting(pools)
+        self._prepare_holding(pools)
         asset_account = pool._get_asset_account(self.company_id, self.instrument_id)
         pools.asset_account_id = asset_account
         if self.operation_type in ("opening", "buy"):
             vals = self._process_acquisition(pool, profile)
         elif self.operation_type == "sell":
             vals = self._process_sale(pool)
+        elif self.operation_type == "payment":
+            vals = self._process_payment(pool)
         else:
             vals = self._process_transfer(pool, dest_pool)
         return vals, asset_account
+
+    def _prepare_holding(self, pools):
+        """Extension point: the pools are locked and in order, but nothing has
+        changed yet. Asset modules can reject the operation, or book before
+        it what the holding has earned."""
 
     def _next_name(self):
         # sudo: users have no rights on sequences. One per company, created
@@ -681,6 +705,7 @@ class InvestmentOperation(models.Model):
                 raise UserError(_("The price and the amount must be greater than zero."))
         if self.charge_ids and self.operation_type not in CHARGE_TYPES:
             raise UserError(_("Only purchases, sales and dividends have charges."))
+        self._validate_payment()
         if self.operation_type == "dividend":
             self._validate_dividend()
         if self.operation_type != "opening" and (self.opening_cost or self.opening_book_value or self.acquisition_date):
@@ -701,6 +726,16 @@ class InvestmentOperation(models.Model):
             raise UserError(_("A split applies to every account: it has no account, quantity nor price."))
         if self.ratio_new <= 0 or self.ratio_old <= 0 or self.ratio_new == self.ratio_old:
             raise UserError(_("Enter how many new units replace the old ones, e.g. 2 for each 1."))
+
+    def _validate_payment(self):
+        if self.operation_type != "payment":
+            if self.income_amount or self.amortization_amount or self.amortization_ratio:
+                raise UserError(_("Only the payments of a security have income and amortization."))
+            return
+        if self.income_amount < 0 or self.amortization_amount < 0:
+            raise UserError(_("The income and the amortization cannot be negative."))
+        if not 0 <= self.amortization_ratio <= 1 or bool(self.amortization_ratio) != bool(self.amortization_amount):
+            raise UserError(_("The amortization and the part of the capital it pays back do not match."))
 
     def _validate_dividend(self):
         if self.record_date and self.record_date > self.trade_date:
@@ -733,7 +768,8 @@ class InvestmentOperation(models.Model):
         # period, as any bill that arrives late.
         journals = {
             "buy": profile.asset_journal_id, "dividend": profile.asset_journal_id,
-            **dict.fromkeys(COMPANY_TYPES, profile.misc_journal_id.browse()), "sell": profile.asset_journal_id | profile.misc_journal_id,
+            **dict.fromkeys(COMPANY_TYPES, profile.misc_journal_id.browse()),
+            **dict.fromkeys(("sell", "payment"), profile.asset_journal_id | profile.misc_journal_id),
         }.get(self.operation_type, profile.misc_journal_id)
         self.company_id._check_investment_lock_dates(self.trade_date, journals)
 
@@ -786,7 +822,9 @@ class InvestmentOperation(models.Model):
             ))
 
     def _are_charges_in_cost(self, profile):
-        return (self.operation_type == "buy" and profile.measurement_method != "fair_value"
+        # sudo: only the method of the holding, of the company of the operation.
+        method = self.env["investment.cost.pool"].sudo()._get_measurement(self.company_id, self.instrument_id, profile)
+        return (self.operation_type == "buy" and method != "fair_value"
                 and self.account_id.charges_mode == "per_operation")
 
     def _get_charges_company_amount(self):
@@ -909,7 +947,16 @@ class InvestmentOperation(models.Model):
         taken = self._get_consumed_cost(pool, selected)
         gap = sum(item["amount_currency"] * item["lot"]._get_pending_gap() for item in selected)
         self._consume_lots(selected)
-        self._take_from_pool(pool, taken)
+        self._take_from_pool(pool, taken, self.quantity)
+        return self._get_disposal_results(taken, gap, self.gross_company_amount)
+
+    def _get_disposal_results(self, taken, gap, amount):
+        """How what was obtained for a part of the holding is explained.
+
+        :param taken: see ``investment.cost.pool._get_disposal_cost``
+        :param gap: gap between dollars not booked yet
+        :param amount: what was obtained, in company currency
+        """
         book_value = taken["cost"] + taken["adjustment"]
         # The exchange difference is shown apart only when the whole cost is
         # in the foreign currency of the sale, and so are its valuations.
@@ -923,15 +970,53 @@ class InvestmentOperation(models.Model):
             "adjustment_amount": taken["adjustment"],
             "fx_result": fx_result,
             "dollar_gap_result": gap_result,
-            "sale_result": self.company_currency_id.round(self.gross_company_amount - book_value - fx_result - gap_result),
-            "original_result": self.company_currency_id.round(self.gross_company_amount - taken["cost"]),
+            "sale_result": self.company_currency_id.round(amount - book_value - fx_result - gap_result),
+            "original_result": self.company_currency_id.round(amount - taken["cost"]),
         }
 
-    def _take_from_pool(self, pool, taken):
+    def _process_payment(self, pool):
+        """Income and amortization of a security. The amortization reduces the
+        value of the holding and not its units, until the last payment takes
+        everything the account has left. The income does not change it.
+
+        Units sold after the record date are paid too, but there is no value
+        to reduce: their amortization is a result.
+        """
+        available = pool._get_available_quantity(self.company_id, self.instrument_id, self.account_id)
+        previous, quantity = self._get_previous_payments(pool), 0.0
+        if float_compare(self.amortization_ratio, 1, precision_digits=9) >= 0:
+            quantity = available
+            selected = pool._select_lots(quantity)
+            taken = pool._get_disposal_cost(quantity, selected)
+        else:
+            selected, taken = pool._get_amortized_cost(
+                min(self.quantity, available), self.amortization_ratio, previous)
+        gap = sum(item["amount_currency"] * item["lot"]._get_pending_gap() for item in selected)
+        self._consume_lots(selected)
+        self._take_from_pool(pool, taken, quantity)
+        return self._get_disposal_results(
+            taken, gap, self.company_currency_id.round(self.amortization_amount * self.rate))
+
+    def _get_previous_payments(self, pool):
+        """The same payment in the other accounts of a unified cost. Every
+        account takes its part of the value the holding had before them."""
+        # sudo: payments of the company of the operation, only for their cost.
+        previous = self.sudo().search([
+            ("company_id", "=", self.company_id.id), ("instrument_id", "=", self.instrument_id.id),
+            ("operation_type", "=", "payment"), ("trade_date", "=", self.trade_date), ("id", "!=", self.id),
+            ("state", "in", ("confirmed", "settled")), ("ledger_ids.pool_id", "=", pool.id),
+        ])
+        if self.account_id in previous.account_id or (previous and pool.last_operation_id not in previous):
+            raise UserError(_(
+                "%(holding)s already has a payment of %(date)s.",
+                holding=pool.display_name, date=format_date(self.env, self.trade_date)))
+        return previous
+
+    def _take_from_pool(self, pool, taken, quantity):
         movement = {
-            **taken, "quantity": -self.quantity, **{name: -taken[name] for name in AMOUNT_FIELDS}}
+            **taken, "quantity": -quantity, **{name: -taken[name] for name in AMOUNT_FIELDS}}
         self._create_ledger([{"pool_id": pool.id, "account_id": self.account_id.id, **movement}])
-        pool._apply_movement(movement, "out", self)
+        pool._apply_movement(movement, "out" if quantity else "adjust", self)
 
     def _process_transfer(self, pool, dest_pool):
         self._check_available(pool)
@@ -956,7 +1041,7 @@ class InvestmentOperation(models.Model):
             "remaining_adjustment": item["adjustment"], "remaining_adjustment_currency": item["adjustment_currency"],
             "rate": item["lot"].rate, "dollar_gap": item["lot"]._get_pending_gap(),
         } for item in selected])
-        self._take_from_pool(pool, taken)
+        self._take_from_pool(pool, taken, self.quantity)
         movement = {**taken, "quantity": self.quantity}
         self._create_ledger([{"pool_id": dest_pool.id, "account_id": self.dest_account_id.id, **movement}])
         dest_pool._apply_movement(movement, "in", self)

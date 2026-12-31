@@ -175,6 +175,12 @@ msgstr "No se puede cambiar %(field)s. Archive el registro y cree otro."
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "%(holding)s already has a payment of %(date)s."
+msgstr "%(holding)s ya tiene un pago del %(date)s."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid ""
 "%(holding)s already has an operation of %(date)s (%(operation)s). Cancel the"
 " later operations to register one before them."
@@ -282,6 +288,12 @@ msgstr "%(name)s: diferencia de cambio"
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid "%(name)s: gap between dollars"
 msgstr "%(name)s: diferencia por tipo de dólar"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_valuation.py:0
+msgid "%(name)s: index adjustment"
+msgstr "%(name)s: ajuste por índice"
 
 #. module: investment_portfolio
 #. odoo-python
@@ -504,6 +516,11 @@ msgid "Accounts at institutions"
 msgstr "Cuentas en entidades"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__accrued_interest
+msgid "Accrued interest"
+msgstr "Interés devengado"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__date
 msgid "Acquisition date"
@@ -644,9 +661,33 @@ msgid "Also used for the losses whose own account is empty."
 msgstr "También se usa para las pérdidas que no tienen cuenta propia."
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__amortization_amount
+msgid "Amortization"
+msgstr "Amortización"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "Amortization of %(instrument)s"
+msgstr "Amortización de %(instrument)s"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "Amortization result"
+msgstr "Resultado de la amortización"
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__amortized_cost
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__measurement_method__amortized_cost
 msgid "Amortized cost"
 msgstr "Costo amortizado"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__amortization_ratio
+msgid "Amortized part"
+msgstr "Parte amortizada"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation_charge__amount
@@ -1035,6 +1076,11 @@ msgid "Change"
 msgstr "Cambiar"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__index_adjustment
+msgid "Change of the capital by its index up to the date of the position."
+msgstr "Variación del capital por su índice hasta la fecha de la posición."
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__operation_type__cost_change
 msgid "Change of the cost rule"
 msgstr "Cambio de la regla de costo"
@@ -1302,6 +1348,7 @@ msgstr "Consumos"
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__cost
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__cost_amount
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__cost
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__measurement_method__cost
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Cost"
 msgstr "Costo"
@@ -2044,6 +2091,7 @@ msgstr "FIFO"
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__fair_value
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__measurement_method__fair_value
 msgid "Fair value"
 msgstr "Valor razonable"
 
@@ -2087,6 +2135,7 @@ msgstr "Fijado por la primera operación"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_cost_pool__asset_account_id
+#: model:ir.model.fields,help:investment_portfolio.field_investment_cost_pool__measurement_method
 msgid "Fixed for the company and the instrument by the first operation."
 msgstr "Queda fija por compañía e instrumento con la primera operación."
 
@@ -2341,8 +2390,9 @@ msgstr "Cómo se calcula el costo de una venta. Las tenencias que ya tienen oper
 #: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__measurement_method
 msgid ""
 "How the holdings are measured. At fair value the purchase charges are "
-"expenses; with the other methods they are part of the cost."
-msgstr "Cómo se miden las tenencias. A valor razonable, los cargos de la compra son gastos; con los otros métodos forman parte del costo."
+"expenses; with the other methods they are part of the cost. The instruments "
+"that already have operations keep the method of the first one."
+msgstr "Cómo se miden las tenencias. A valor razonable, los cargos de la compra son gastos; con los otros métodos forman parte del costo. Los instrumentos que ya tienen operaciones conservan el método de la primera."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_account_move__id
@@ -2549,6 +2599,22 @@ msgid "In use:"
 msgstr "En uso:"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__income_amount
+msgid "Income"
+msgstr "Renta"
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__operation_type__payment
+msgid "Income and amortization"
+msgstr "Renta y amortización"
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "Income of %(instrument)s"
+msgstr "Renta de %(instrument)s"
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
 msgid "Incomplete values"
@@ -2562,6 +2628,12 @@ msgstr "Valores incompletos"
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
 msgid "Index"
 msgstr "Índice"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__index_adjustment
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__index_result
+msgid "Index adjustment"
+msgstr "Ajuste por índice"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__index_adjustment_account_id
@@ -2694,6 +2766,13 @@ msgstr "Cuenta de intereses perdidos"
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
 msgid "Interest income account"
 msgstr "Cuenta de intereses ganados"
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__accrued_interest
+msgid ""
+"Interest of the fixed income up to the date of the position, in its "
+"currency."
+msgstr "Interés de la renta fija hasta la fecha de la posición, en su moneda."
 
 #. module: investment_portfolio
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
@@ -3381,6 +3460,17 @@ msgid "Master data"
 msgstr "Maestros"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__maturity_date
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
+msgid "Maturity"
+msgstr "Vencimiento"
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
+msgid "Maturity month"
+msgstr "Mes de vencimiento"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__price_max_age
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__price_max_age
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__price_max_age
@@ -3397,6 +3487,7 @@ msgstr "Origen de la antigüedad máxima"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__measurement_method
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__measurement_method
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_search
 msgid "Measurement method"
 msgstr "Método de medición"
@@ -3811,6 +3902,12 @@ msgstr "Solo se pueden excluir las tenencias sin precio o cotización válidos."
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "Only the payments of a security have income and amortization."
+msgstr "Solo los pagos de un título tienen renta y amortización."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "Only transfers have a destination account."
 msgstr "Solo las transferencias llevan cuenta de destino."
 
@@ -3934,6 +4031,30 @@ msgid "Parameters changed for %(company)s"
 msgstr "Parámetros modificados para %(company)s"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__amortization_ratio
+msgid ""
+"Part of the outstanding capital that is paid back: 0.1 is 10%. With 1 it is "
+"the last payment, and the holding of the account ends."
+msgstr "Parte del capital pendiente que se devuelve: 0,1 es el 10%. Con 1 es el último pago, y termina la tenencia de la cuenta."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__amortization_amount
+msgid "Part of the payment that gives capital back."
+msgstr "Parte del pago que devuelve capital."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__income_amount
+msgid "Part of the payment that is income: it does not reduce the holding."
+msgstr "Parte del pago que es renta: no reduce la tenencia."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_valuation_line__index_result
+msgid ""
+"Part of the price or interest result that comes from the adjustment of the "
+"capital by its index."
+msgstr "Parte del resultado por precio o interés que viene del ajuste del capital por su índice."
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__dollar_gap_result
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation_line__dollar_gap_result
 msgid ""
@@ -3952,6 +4073,11 @@ msgid ""
 "Payable account of the investment documents. Use one other than the trade "
 "payables."
 msgstr "Cuenta a pagar de los documentos de inversión. Use una distinta de la de proveedores comerciales."
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_valuation_line__issue__payment
+msgid "Payment not registered"
+msgstr "Pago sin registrar"
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_change__cost_scope__account
@@ -4689,6 +4815,13 @@ msgid "The active company has changed. Open the settings again."
 msgstr "La compañía activa cambió. Abra los ajustes de nuevo."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"The amortization and the part of the capital it pays back do not match."
+msgstr "La amortización y la parte del capital que devuelve no coinciden."
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_operation_charge_amount_positive
 msgid "The amount of a charge cannot be negative."
 msgstr "El importe de un cargo no puede ser negativo."
@@ -4917,6 +5050,12 @@ msgstr "Cambiaron las tenencias, los precios o las cotizaciones. Calcule la valu
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "The income and the amortization cannot be negative."
+msgstr "La renta y la amortización no pueden ser negativas."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_index.py:0
 msgid "The index must be UVA or CER."
 msgstr "El índice debe ser UVA o CER."
@@ -5030,6 +5169,14 @@ msgid ""
 "The parameters apply to the active company. Empty ones are inherited from "
 "the investment settings."
 msgstr "Los parámetros se aplican a la compañía activa. Los vacíos se heredan de los ajustes de inversiones."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"The payments of a security are registered and cancelled from the security, "
+"for every account together."
+msgstr "Los pagos de un título se registran y se cancelan desde el título, para todas las cuentas juntas."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_cost_change__date
@@ -5407,9 +5554,10 @@ msgstr "No hay cotización para esta fecha. Ingrésela o espere el cierre."
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid ""
-"There is no valid price or rate, or an operation waits for the close, in: "
-"%(names)s. Complete them, or exclude the holding with a reason."
-msgstr "No hay precio o cotización válidos, o hay una operación esperando el cierre, en: %(names)s. Complételos o excluya la tenencia con un motivo."
+"There is no valid price or rate, an operation waits for the close or a "
+"payment was not registered, in: %(names)s. Complete them, or exclude the "
+"holding with a reason."
+msgstr "No hay precio o cotización válidos, hay una operación esperando el cierre o hay un pago sin registrar, en: %(names)s. Complételos o excluya la tenencia con un motivo."
 
 #. module: investment_portfolio
 #. odoo-python

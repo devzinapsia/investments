@@ -132,9 +132,9 @@ class InvestmentOperation(models.Model):
             for charge in charges:
                 operation._validate_distribution(
                     company_id=self.company_id.id, product=charge.product_id.id, business_domain="bill")
-        if self.operation_type == "sell":
+        if self.operation_type in ("sell", "payment"):
             operation._validate_distribution(company_id=self.company_id.id, business_domain="general")
-        elif self.operation_type == "dividend":
+        if self.operation_type in ("dividend", "payment"):
             operation._validate_distribution(company_id=self.company_id.id, business_domain="bill")
 
     # ------------------------------------------------------------------
@@ -222,6 +222,28 @@ class InvestmentOperation(models.Model):
             })],
         }
 
+    def _prepare_payment_move_vals(self, profile):
+        """Vendor credit note of the income and the amortization, so it is
+        reconciled with the collection. The income is a result, as in the
+        dividends, and ``_process_payment`` leaves it out of the holding. Not
+        validated by an accountant yet: both have to change together."""
+        product = self.instrument_id._get_effective_parameter("product_id", self.company_id)[0]
+        name = self.instrument_id.display_name
+        lines = [
+            (self.income_amount, {
+                "name": _("Income of %(instrument)s", instrument=name),
+                "account_id": profile.interest_income_account_id.id, "analytic_distribution": self.analytic_distribution}),
+            (self.amortization_amount, {
+                "product_id": product.id, "name": _("Amortization of %(instrument)s", instrument=name),
+                "account_id": self.asset_account_id.id, "analytic_distribution": False}),
+        ]
+        return {
+            **self._prepare_move_vals("asset", "in_refund", profile.asset_journal_id),
+            "invoice_line_ids": [
+                Command.create({**vals, "quantity": 1.0, "price_unit": amount, "tax_ids": [Command.clear()]})
+                for amount, vals in lines if not self.currency_id.is_zero(amount)],
+        }
+
     def _prepare_charge_move_vals(self, profile, charges):
         in_cost = self._are_charges_in_cost(profile)
         lines = []
@@ -250,7 +272,8 @@ class InvestmentOperation(models.Model):
     def _get_sale_result_accounts(self, profile):
         """Gain account, loss account and label of the result of a sale.
         Without an account, the ones of the interests are used."""
-        return profile.sale_gain_account_id, profile.sale_loss_account_id, _("Sale result")
+        name = _("Amortization result") if self.operation_type == "payment" else _("Sale result")
+        return profile.sale_gain_account_id, profile.sale_loss_account_id, name
 
     def _get_sale_result_parts(self, profile):
         """Amount, gain account, loss account and label of what makes up the
@@ -316,9 +339,11 @@ class InvestmentOperation(models.Model):
             asset = Move.create(operation._prepare_asset_move_vals(profile))
         elif operation.operation_type == "dividend":
             asset = Move.create(operation._prepare_dividend_move_vals(profile))
+        elif operation.operation_type == "payment":
+            asset = Move.create(operation._prepare_payment_move_vals(profile))
         if charges:
             charge = Move.create(operation._prepare_charge_move_vals(profile, charges))
-        if operation.operation_type == "sell":
+        if operation.operation_type in ("sell", "payment"):
             vals = operation._prepare_result_move_vals(profile)
             entry = Move.create(vals) if vals else Move
         elif operation.operation_type == "opening" and not operation.opening_without_entry:

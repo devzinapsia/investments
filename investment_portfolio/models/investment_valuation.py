@@ -15,7 +15,7 @@ FLOW_FIELDS = {
 # What must be the same in the draft and on confirmation.
 COMPARED_FIELDS = (
     "pool_id", "quantity", "price_id", "price", "price_date", "rate", "previous_value", "new_value", "price_result",
-    "fx_result", "dollar_gap_result",
+    "fx_result", "dollar_gap_result", "index_result",
 )
 
 
@@ -183,7 +183,21 @@ class InvestmentValuation(models.Model):
     def _is_pool_valued(self, pool):
         """Extension point: other modules can value holdings that are not
         measured at fair value, e.g. with their accrued interest."""
-        return self._get_profile(pool).measurement_method == "fair_value"
+        return pool.measurement_method == "fair_value"
+
+    def _get_own_quotes(self, pools):
+        """Extension point: holdings whose book value does not come from the
+        market price, which the position still shows.
+
+        :return: dict {pool: quote with the fields of a price, or None if it
+            cannot be calculated}
+        """
+        return {}
+
+    def _get_pending_pools(self, pools):
+        """Extension point: holdings that cannot be valued because a payment
+        already due was not registered."""
+        return pools.browse()
 
     def _get_profile(self, pool):
         profile = pool.instrument_id._get_effective_parameter("profile_id", self.company_id)[0]
@@ -239,15 +253,19 @@ class InvestmentValuation(models.Model):
         self.ensure_one()
         pools = self._get_pools()
         self._check_later_operations(pools)
-        waiting = self._get_waiting_pools(pools)
+        issues = {
+            **dict.fromkeys(self._get_pending_pools(pools), "payment"),
+            **dict.fromkeys(self._get_waiting_pools(pools), "waiting"),
+        }
+        quotes = self._get_own_quotes(pools)
         prices = self.env["investment.price"]._get_prices(self.company_id, pools.instrument_id, self.date)
         rates = {}
         vals_list = []
         for pool in pools:
-            if pool in waiting:
-                vals_list.append({**self._prepare_line_vals(pool, None, None), "issue": "waiting"})
+            if pool in issues:
+                vals_list.append({**self._prepare_line_vals(pool, None, None), "issue": issues[pool]})
                 continue
-            price = prices.get(pool.instrument_id)
+            price = quotes[pool] if pool in quotes else prices.get(pool.instrument_id)
             key = price and (price.currency_id, pool.dollar)
             if price and key not in rates:
                 rates[key] = self.env["investment.position.report"]._get_price_rate(
@@ -261,7 +279,7 @@ class InvestmentValuation(models.Model):
         vals = {
             "pool_id": pool.id, "quantity": pool.quantity, "previous_value": pool.book_value,
             "issue": False, "new_value": 0.0, "price_result": 0.0, "fx_result": 0.0, "dollar_gap_result": 0.0,
-            "is_split": False,
+            "is_split": False, "index_result": 0.0,
             "adjustment_currency": 0.0, "price_id": False, "price": 0.0, "price_date": False, "rate": 0.0,
         }
         if price:
@@ -318,8 +336,8 @@ class InvestmentValuation(models.Model):
         missing = lines.filtered(lambda line: line.issue and not line.is_excluded)
         if missing:
             raise UserError(_(
-                "There is no valid price or rate, or an operation waits for the close, in: %(names)s. Complete them, or exclude the "
-                "holding with a reason.",
+                "There is no valid price or rate, an operation waits for the close or a payment was not registered, in: "
+                "%(names)s. Complete them, or exclude the holding with a reason.",
                 names=", ".join(missing.pool_id.mapped("display_name")),
             ))
         valued = lines.filtered(lambda line: not line.is_excluded)
@@ -497,6 +515,9 @@ class InvestmentValuationLine(models.Model):
     new_value = fields.Monetary(string="New book value", currency_field="company_currency_id")
     price_result = fields.Monetary(string="Price result", currency_field="company_currency_id")
     fx_result = fields.Monetary(string="Exchange difference", currency_field="company_currency_id")
+    index_result = fields.Monetary(
+        string="Index adjustment", currency_field="company_currency_id",
+        help="Part of the price or interest result that comes from the adjustment of the capital by its index.")
     dollar_gap_result = fields.Monetary(
         string="Gap between dollars", currency_field="company_currency_id",
         help="Part of the result that comes from buying at a rate other than the dollar of the instrument.")
@@ -507,7 +528,7 @@ class InvestmentValuationLine(models.Model):
     adjustment_currency = fields.Monetary(string="Adjustment in original currency", currency_field="price_currency_id")
     issue = fields.Selection(
         [("price", "Without a valid price"), ("rate", "Without a valid exchange rate"),
-         ("waiting", "Waiting for the close")], string="Problem")
+         ("waiting", "Waiting for the close"), ("payment", "Payment not registered")], string="Problem")
     is_excluded = fields.Boolean(string="Leave out")
     exclusion_reason = fields.Char(string="Reason")
     lot_adjustment_ids = fields.One2many("investment.lot.adjustment", "line_id", string="Lots")
@@ -621,8 +642,15 @@ class InvestmentValuationLine(models.Model):
     def _get_price_result_parts(self, profile, name):
         """Account, amount and label of what makes up the price result.
         Extension point: it always adds up to it."""
-        return [(self._get_result_account(profile, "holding", self.price_result), self.price_result,
-                 self._get_price_result_label(name))]
+        rest = self.company_currency_id.round(self.price_result - self.index_result)
+        account = profile.index_adjustment_account_id or self._get_result_account(profile, "holding", self.index_result)
+        return [
+            (account, self.index_result, self._get_index_result_label(name)),
+            (self._get_result_account(profile, "holding", rest), rest, self._get_price_result_label(name)),
+        ]
+
+    def _get_index_result_label(self, name):
+        return _("%(name)s: index adjustment", name=name)
 
     def _get_price_result_label(self, name):
         return _("%(name)s: price", name=name)

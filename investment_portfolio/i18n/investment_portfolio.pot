@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:25+0000\n"
-"PO-Revision-Date: 2026-12-27 11:25+0000\n"
+"POT-Creation-Date: 2026-12-30 21:11+0000\n"
+"PO-Revision-Date: 2026-12-30 21:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -174,6 +174,12 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "%(holding)s already has a payment of %(date)s."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid ""
 "%(holding)s already has an operation of %(date)s (%(operation)s). Cancel the"
 " later operations to register one before them."
@@ -280,6 +286,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid "%(name)s: gap between dollars"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_valuation.py:0
+msgid "%(name)s: index adjustment"
 msgstr ""
 
 #. module: investment_portfolio
@@ -503,6 +515,11 @@ msgid "Accounts at institutions"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__accrued_interest
+msgid "Accrued interest"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot__date
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_lot_consumption__date
 msgid "Acquisition date"
@@ -643,8 +660,32 @@ msgid "Also used for the losses whose own account is empty."
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__amortization_amount
+msgid "Amortization"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "Amortization of %(instrument)s"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_operation_view_form
+msgid "Amortization result"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__amortized_cost
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__measurement_method__amortized_cost
 msgid "Amortized cost"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__amortization_ratio
+msgid "Amortized part"
 msgstr ""
 
 #. module: investment_portfolio
@@ -1034,6 +1075,11 @@ msgid "Change"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__index_adjustment
+msgid "Change of the capital by its index up to the date of the position."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__operation_type__cost_change
 msgid "Change of the cost rule"
 msgstr ""
@@ -1301,6 +1347,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_ledger__cost
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__cost_amount
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__cost
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__measurement_method__cost
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
 msgid "Cost"
 msgstr ""
@@ -2043,6 +2090,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_accounting_profile__measurement_method__fair_value
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_cost_pool__measurement_method__fair_value
 msgid "Fair value"
 msgstr ""
 
@@ -2086,6 +2134,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_cost_pool__asset_account_id
+#: model:ir.model.fields,help:investment_portfolio.field_investment_cost_pool__measurement_method
 msgid "Fixed for the company and the instrument by the first operation."
 msgstr ""
 
@@ -2340,7 +2389,8 @@ msgstr ""
 #: model:ir.model.fields,help:investment_portfolio.field_investment_accounting_profile__measurement_method
 msgid ""
 "How the holdings are measured. At fair value the purchase charges are "
-"expenses; with the other methods they are part of the cost."
+"expenses; with the other methods they are part of the cost. The instruments "
+"that already have operations keep the method of the first one."
 msgstr ""
 
 #. module: investment_portfolio
@@ -2548,6 +2598,22 @@ msgid "In use:"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_operation__income_amount
+msgid "Income"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_operation__operation_type__payment
+msgid "Income and amortization"
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation_document.py:0
+msgid "Income of %(instrument)s"
+msgstr ""
+
+#. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
 msgid "Incomplete values"
@@ -2560,6 +2626,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_index_import_line__index_type
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_index_view_search
 msgid "Index"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__index_adjustment
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_valuation_line__index_result
+msgid "Index adjustment"
 msgstr ""
 
 #. module: investment_portfolio
@@ -2692,6 +2764,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__interest_income_account_id
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_form
 msgid "Interest income account"
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_position_report__accrued_interest
+msgid ""
+"Interest of the fixed income up to the date of the position, in its "
+"currency."
 msgstr ""
 
 #. module: investment_portfolio
@@ -3380,6 +3459,17 @@ msgid "Master data"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_position_report__maturity_date
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
+msgid "Maturity"
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_position_report_view_search
+msgid "Maturity month"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument__price_max_age
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_instrument_type__price_max_age
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_parameter_mixin__price_max_age
@@ -3396,6 +3486,7 @@ msgstr ""
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_accounting_profile__measurement_method
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_cost_pool__measurement_method
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_accounting_profile_view_search
 msgid "Measurement method"
 msgstr ""
@@ -3810,6 +3901,12 @@ msgstr ""
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "Only the payments of a security have income and amortization."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "Only transfers have a destination account."
 msgstr ""
 
@@ -3933,6 +4030,30 @@ msgid "Parameters changed for %(company)s"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__amortization_ratio
+msgid ""
+"Part of the outstanding capital that is paid back: 0.1 is 10%. With 1 it is "
+"the last payment, and the holding of the account ends."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__amortization_amount
+msgid "Part of the payment that gives capital back."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_operation__income_amount
+msgid "Part of the payment that is income: it does not reduce the holding."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_valuation_line__index_result
+msgid ""
+"Part of the price or interest result that comes from the adjustment of the "
+"capital by its index."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__dollar_gap_result
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation_line__dollar_gap_result
 msgid ""
@@ -3950,6 +4071,11 @@ msgstr ""
 msgid ""
 "Payable account of the investment documents. Use one other than the trade "
 "payables."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields.selection,name:investment_portfolio.selection__investment_valuation_line__issue__payment
+msgid "Payment not registered"
 msgstr ""
 
 #. module: investment_portfolio
@@ -4688,6 +4814,13 @@ msgid "The active company has changed. Open the settings again."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"The amortization and the part of the capital it pays back do not match."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.constraint,message:investment_portfolio.constraint_investment_operation_charge_amount_positive
 msgid "The amount of a charge cannot be negative."
 msgstr ""
@@ -4916,6 +5049,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid "The income and the amortization cannot be negative."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_index.py:0
 msgid "The index must be UVA or CER."
 msgstr ""
@@ -5028,6 +5167,14 @@ msgstr ""
 msgid ""
 "The parameters apply to the active company. Empty ones are inherited from "
 "the investment settings."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_operation.py:0
+msgid ""
+"The payments of a security are registered and cancelled from the security, "
+"for every account together."
 msgstr ""
 
 #. module: investment_portfolio
@@ -5406,8 +5553,9 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_valuation.py:0
 msgid ""
-"There is no valid price or rate, or an operation waits for the close, in: "
-"%(names)s. Complete them, or exclude the holding with a reason."
+"There is no valid price or rate, an operation waits for the close or a "
+"payment was not registered, in: %(names)s. Complete them, or exclude the "
+"holding with a reason."
 msgstr ""
 
 #. module: investment_portfolio

@@ -8,6 +8,7 @@ RESULT_ACCOUNT_FIELDS = (
     "exchange_gain_account_id", "exchange_loss_account_id",
     "dividend_income_account_id", "dollar_gap_account_id", "index_adjustment_account_id",
 )
+MEASUREMENT_METHODS = [("fair_value", "Fair value"), ("amortized_cost", "Amortized cost"), ("cost", "Cost")]
 
 
 class InvestmentAccountingProfile(models.Model):
@@ -29,10 +30,11 @@ class InvestmentAccountingProfile(models.Model):
         "res.company", required=True, default=lambda self: self.env.company, index=True, tracking=True,
     )
     measurement_method = fields.Selection(
-        [("fair_value", "Fair value"), ("amortized_cost", "Amortized cost"), ("cost", "Cost")],
+        MEASUREMENT_METHODS,
         string="Measurement method", required=True, default="fair_value", tracking=True,
         help="How the holdings are measured. At fair value the purchase charges are expenses; "
-             "with the other methods they are part of the cost.",
+             "with the other methods they are part of the cost. The instruments that already have operations "
+             "keep the method of the first one.",
     )
     asset_journal_id = fields.Many2one(
         "account.journal", string="Asset purchase journal", required=True, check_company=True, tracking=True,

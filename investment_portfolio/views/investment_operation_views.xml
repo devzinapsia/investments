@@ -53,7 +53,7 @@
                     <button name="action_register_payment" type="object" string="Register payment" class="btn-primary"
                             invisible="not can_register_payment" groups="investment_portfolio.group_investment_accountant"/>
                     <button name="action_cancel" type="object" string="Cancel operation"
-                            invisible="state not in ('confirmed', 'settled')"
+                            invisible="operation_type == 'payment' or state not in ('confirmed', 'settled')"
                             groups="investment_portfolio.group_investment_accountant"
                             confirm="The movements of this operation will be reversed. Do you want to continue?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,settled"/>
@@ -89,19 +89,20 @@
                     </div>
                     <group>
                         <group>
-                            <field name="operation_type" readonly="state != 'draft'"/>
+                            <field name="operation_type" readonly="state != 'draft'" widget="filterable_selection"
+                                   options="{'blacklisted_values': ['payment']}"/>
                             <field name="account_id" readonly="state != 'draft'" options="{'no_create': True}"
                                    invisible="operation_type in ('split', 'cost_change')" required="operation_type not in ('split', 'cost_change')"/>
                             <field name="dest_account_id" readonly="state != 'draft'" options="{'no_create': True}"
                                    invisible="operation_type != 'transfer'" required="operation_type == 'transfer'"/>
                             <field name="instrument_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="listing_id" readonly="state != 'draft'" options="{'no_create': True}"
-                                   invisible="operation_type in ('transfer', 'split', 'cost_change')"/>
+                                   invisible="operation_type in ('transfer', 'split', 'cost_change', 'payment')"/>
                         </group>
                         <group>
                             <field name="trade_date" readonly="state != 'draft'"/>
                             <field name="settlement_date" readonly="state not in ('draft', 'waiting')"/>
-                            <field name="record_date" readonly="state != 'draft'" invisible="operation_type != 'dividend'"
+                            <field name="record_date" readonly="state != 'draft'" invisible="operation_type not in ('dividend', 'payment')"
                                    placeholder="The trade date"/>
                             <field name="external_ref" readonly="state not in ('draft', 'waiting')"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -112,7 +113,7 @@
                                    invisible="operation_type != 'opening'"/>
                             <field name="analytic_distribution" widget="analytic_distribution"
                                    groups="analytic.group_analytic_accounting" readonly="state not in ('draft', 'waiting')"
-                                   invisible="operation_type not in ('buy', 'sell', 'dividend')"/>
+                                   invisible="operation_type not in ('buy', 'sell', 'dividend', 'payment')"/>
                         </group>
                     </group>
                     <group>
@@ -142,9 +143,11 @@
                             <field name="exact_amount" readonly="state != 'draft'"
                                    invisible="behavior != 'fund' or operation_type not in ('buy', 'sell')"/>
                             <field name="price" readonly="state not in ('draft', 'waiting') or (operation_type == 'opening' and opening_cost)"
-                                   force_save="1" invisible="operation_type in ('transfer', 'split', 'cost_change', 'dividend')"/>
+                                   force_save="1" invisible="operation_type in ('transfer', 'split', 'cost_change', 'dividend', 'payment')"/>
                             <field name="price" string="Amount per unit" readonly="state not in ('draft', 'waiting')"
                                    invisible="operation_type != 'dividend'"/>
+                            <field name="income_amount" readonly="state != 'draft'" invisible="operation_type != 'payment'"/>
+                            <field name="amortization_amount" readonly="state != 'draft'" invisible="operation_type != 'payment'"/>
                             <field name="currency_id" readonly="state != 'draft'" options="{'no_create': True}"
                                    invisible="operation_type in ('transfer', 'split', 'cost_change')"/>
                             <label for="rate" invisible="operation_type in ('transfer', 'split', 'cost_change') or not is_foreign"/>
@@ -179,7 +182,8 @@
                             <field name="cost_amount"/>
                             <field name="adjustment_amount" invisible="not adjustment_amount"/>
                             <field name="sale_result" invisible="operation_type != 'sell'"/>
-                            <field name="fx_result" invisible="operation_type != 'sell' or not is_foreign"/>
+                            <field name="sale_result" string="Amortization result" invisible="operation_type != 'payment'"/>
+                            <field name="fx_result" invisible="operation_type not in ('sell', 'payment') or not is_foreign"/>
                             <field name="dollar_gap_result" invisible="not dollar_gap_result"/>
                             <field name="original_result" invisible="operation_type != 'sell' or not adjustment_amount"/>
                         </group>
@@ -202,7 +206,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Charges" name="charges" invisible="operation_type not in ('buy', 'sell', 'dividend')">
+                        <page string="Charges" name="charges" invisible="operation_type not in ('buy', 'sell', 'dividend', 'payment')">
                             <field name="charge_ids" readonly="state not in ('draft', 'waiting')">
                                 <list editable="bottom">
                                     <field name="product_id" options="{'no_create': True}"

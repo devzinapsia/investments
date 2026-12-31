@@ -16,6 +16,8 @@ DISPLAY_CURRENCIES = [("company", "Local currency"), ("official", "Official doll
                       ("instrument", "Dollar of each instrument")]
 # Totals left empty when a line does not have the value.
 OPTIONAL_AMOUNTS = ("market_value", "cost_display", "gain")
+# See _get_fixed_income_values.
+FIXED_INCOME_FIELDS = ("maturity_date", "accrued_interest", "index_adjustment")
 
 
 class InvestmentPositionReport(models.Model):
@@ -91,6 +93,15 @@ class InvestmentPositionReport(models.Model):
         "res.currency", string="Original currency", readonly=True, help="Empty if the cost mixes several currencies.",
     )
     amount_currency = fields.Monetary(string="Cost in original currency", readonly=True)
+    maturity_date = fields.Date(string="Maturity", readonly=True)
+    accrued_interest = fields.Monetary(
+        string="Accrued interest", currency_field="instrument_currency_id", readonly=True, aggregator=None,
+        help="Interest of the fixed income up to the date of the position, in its currency.",
+    )
+    index_adjustment = fields.Monetary(
+        string="Index adjustment", currency_field="instrument_currency_id", readonly=True, aggregator=None,
+        help="Change of the capital by its index up to the date of the position.",
+    )
 
     @api.model
     def _get_position_date(self):
@@ -153,6 +164,7 @@ class InvestmentPositionReport(models.Model):
                 rate = 1.0 if dollar == "company" else Rate._get_rates(company, dollar, [day]).get(day)
                 display_rates.update(dict.fromkeys(group, rate))
             price_rates = {}
+            fixed_income = self._get_fixed_income_values(instruments, day)
             for instrument in instruments:
                 price = prices.get(instrument)
                 key = price and (price.currency_id, instrument._get_dollar_type(company, day))
@@ -161,11 +173,21 @@ class InvestmentPositionReport(models.Model):
                 data["values"].append({
                     "company": company, "instrument": instrument, "price": price,
                     "price_rate": price and price_rates[key], "display_rate": display_rates[instrument],
+                    **dict.fromkeys(FIXED_INCOME_FIELDS), **fixed_income.get(instrument, {}),
                 })
             if display != "company":
                 for dollar, group in groups.items():
                     data["costs"].update(self._get_dollar_costs(company, group, day, dollar, display == "instrument"))
         return data
+
+    @api.model
+    def _get_fixed_income_values(self, instruments, day):
+        """Extension point: maturity and, per unit, accrued interest and index
+        adjustment. What is unknown is left out.
+
+        :return: dict {instrument: dict with the names of the fields}
+        """
+        return {}
 
     @api.model
     def _get_dollar_costs(self, company, instruments, day, display, is_paid=False):
@@ -227,6 +249,15 @@ class InvestmentPositionReport(models.Model):
                 _put(op_lines.pool_id.id, operation.lot_ids.id if is_fifo else None, cost, dollars)
                 continue
             if kind == "split" or (kind == "transfer" and len(op_lines.pool_id) == 1):
+                continue
+            if kind == "payment":
+                # Its part of the cost goes away; what is left keeps its dollars.
+                parts = operation.consumption_ids.filtered(lambda item: not item.reversed) if is_fifo else op_lines
+                for part in parts:
+                    pool_id, key = (part.lot_id.pool_id.id, part.lot_id.id) if is_fifo else (part.pool_id.id, None)
+                    cost = part.cost if is_fifo else -part.cost
+                    if not is_zero(cost):
+                        _take(pool_id, key, cost)
                 continue
             moved = {}  # dollars taken from each lot
             consumptions = operation.consumption_ids.filtered(lambda item: not item.reversed)
@@ -295,10 +326,11 @@ class InvestmentPositionReport(models.Model):
             data = self._get_position_data(day, display)
         values = self._values_table([
             [item["company"].id, item["instrument"].id, item["price"] and item["price"].id,
-             item["price"] and item["price"].price, item["price_rate"], item["display_rate"]]
+             item["price"] and item["price"].price, item["price_rate"], item["display_rate"],
+             *(item[name] for name in FIXED_INCOME_FIELDS)]
             for item in data["values"]
         ], {"company_id": "int", "instrument_id": "int", "price_id": "int", "price": "numeric", "price_rate": "numeric",
-            "display_rate": "numeric"})
+            "display_rate": "numeric", "maturity_date": "date", "accrued_interest": "numeric", "index_adjustment": "numeric"})
         costs = self._values_table(list(data["costs"].items()), {"pool_id": "int", "cost": "numeric"})
         is_company = display == "company"
         return SQL("""
@@ -310,11 +342,12 @@ class InvestmentPositionReport(models.Model):
                    AND line.reversal_of_id IS NULL
                    AND NOT EXISTS (SELECT 1 FROM investment_ledger reversal WHERE reversal.reversal_of_id = line.id)
             ), step AS (
-                -- Transfers inside a unified pool do not change it.
+                -- Transfers inside a unified pool do not change it. The
+                -- amortizations change the cost without changing the units.
                 SELECT pool_id, operation_id, MIN(id) AS id, SUM(quantity) AS quantity
                   FROM movement
               GROUP BY pool_id, operation_id
-                HAVING SUM(quantity) != 0
+                HAVING SUM(quantity) != 0 OR SUM(amount_currency) != 0
             ), balance AS (
                 SELECT pool_id, id, SUM(quantity) OVER (PARTITION BY pool_id ORDER BY id) AS quantity
                   FROM step
@@ -355,6 +388,9 @@ class InvestmentPositionReport(models.Model):
                        ROUND(%(display_cost)s * holding.quantity / pool.quantity, display_currency.decimal_places) AS display,
                        value.price_id,
                        value.price,
+                       value.maturity_date,
+                       ROUND(holding.quantity * value.accrued_interest, main_currency.decimal_places) AS accrued_interest,
+                       ROUND(holding.quantity * value.index_adjustment, main_currency.decimal_places) AS index_adjustment,
                        ROUND(
                            holding.quantity * value.price * value.price_rate / instrument.price_base / value.display_rate,
                            display_currency.decimal_places
@@ -368,6 +404,7 @@ class InvestmentPositionReport(models.Model):
                   JOIN res_currency company_currency ON company_currency.id = company.currency_id
                   JOIN res_currency display_currency ON display_currency.id = %(display_currency)s
                   JOIN investment_instrument instrument ON instrument.id = holding.instrument_id
+             LEFT JOIN res_currency main_currency ON main_currency.id = instrument.currency_id
              LEFT JOIN %(costs)s AS dollar_cost ON dollar_cost.pool_id = holding.pool_id
              LEFT JOIN %(values)s AS value
                        ON value.company_id = holding.company_id AND value.instrument_id = holding.instrument_id
@@ -419,7 +456,10 @@ class InvestmentPositionReport(models.Model):
                    END AS portfolio_percent,
                    COUNT(line.market_value) OVER same_company = COUNT(*) OVER same_company AS has_portfolio_percent,
                    line.currency_id,
-                   line.line_amount AS amount_currency
+                   line.line_amount AS amount_currency,
+                   line.maturity_date,
+                   line.accrued_interest,
+                   line.index_adjustment
               FROM line
               JOIN investment_account account ON account.id = line.account_id
               JOIN investment_instrument instrument ON instrument.id = line.instrument_id

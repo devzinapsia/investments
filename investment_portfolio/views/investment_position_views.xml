@@ -49,6 +49,9 @@
                 <field name="portfolio_percent" string="% of portfolio" optional="show" invisible="not has_portfolio_percent"/>
                 <field name="cost" optional="hide"/>
                 <field name="book_value" optional="hide" sum="Total book value"/>
+                <field name="maturity_date" optional="hide"/>
+                <field name="index_adjustment" optional="hide" invisible="not maturity_date"/>
+                <field name="accrued_interest" optional="hide" invisible="not maturity_date"/>
                 <field name="amount_currency" optional="hide"/>
                 <field name="currency_id" optional="hide"/>
                 <field name="cost_method" optional="hide"/>
@@ -95,12 +98,14 @@
                 <field name="type_id"/>
                 <field name="instrument_currency_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
+                <filter string="Maturity" name="maturity_date" date="maturity_date"/>
                 <group>
                     <filter string="Institution" name="group_partner" context="{'group_by': 'partner_id'}"/>
                     <filter string="Account" name="group_account" context="{'group_by': 'account_id'}"/>
                     <filter string="Instrument type" name="group_type" context="{'group_by': 'type_id'}"/>
                     <filter string="Instrument" name="group_instrument" context="{'group_by': 'instrument_id'}"/>
                     <filter string="Main currency" name="group_currency" context="{'group_by': 'instrument_currency_id'}"/>
+                    <filter string="Maturity month" name="group_maturity" context="{'group_by': 'maturity_date:month'}"/>
                     <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
                             groups="base.group_multi_company"/>
                 </group>

@@ -55,7 +55,10 @@ class InvestmentLedger(models.Model):
         """See ``investment.cost.pool._get_next_state``."""
         if self.valuation_id or self.operation_id.operation_type == "split":
             return "adjust"
-        return "in" if sum(self.mapped("quantity")) > 0 else "out"
+        quantity = sum(self.mapped("quantity"))
+        if self.operation_id.operation_type == "payment" and not quantity:
+            return "adjust"
+        return "in" if quantity > 0 else "out"
 
     def _create_reversals(self):
         return self.create([{

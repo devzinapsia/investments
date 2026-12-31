@@ -85,7 +85,7 @@
                                     <field name="exclusion_reason" readonly="not issue" required="is_excluded"
                                            column_invisible="not parent.issue_count"/>
                                     <field name="quantity" readonly="1"/>
-                                    <field name="price" readonly="1" invisible="issue in ('price', 'waiting')"/>
+                                    <field name="price" readonly="1" invisible="issue in ('price', 'waiting', 'payment')"/>
                                     <field name="price_currency_id" readonly="1" optional="hide"/>
                                     <field name="price_date" readonly="1" optional="show"/>
                                     <field name="price_source" readonly="1" optional="hide"/>
@@ -93,6 +93,7 @@
                                     <field name="previous_value" readonly="1" sum="Total"/>
                                     <field name="new_value" readonly="1" invisible="issue"/>
                                     <field name="price_result" readonly="1" optional="hide" invisible="issue"/>
+                                    <field name="index_result" readonly="1" optional="hide" invisible="issue"/>
                                     <field name="fx_result" readonly="1" optional="hide" invisible="issue"/>
                                     <field name="dollar_gap_result" readonly="1" optional="hide" invisible="issue"/>
                                     <field name="result" readonly="1" sum="Total" invisible="issue"/>

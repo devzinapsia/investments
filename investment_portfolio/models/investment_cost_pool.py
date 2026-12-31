@@ -2,6 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import LockError, UserError
 from odoo.tools import SQL, float_compare, float_is_zero, float_round
 
+from .investment_accounting_profile import MEASUREMENT_METHODS
 from .res_company import COST_METHODS, COST_SCOPES, DOLLARS
 
 QUANTITY_PRECISION = "Investment quantity"
@@ -29,6 +30,10 @@ class InvestmentCostPool(models.Model):
     cost_method = fields.Selection(COST_METHODS, string="Cost method", required=True)
     cost_scope = fields.Selection(COST_SCOPES, string="Cost scope", required=True)
     dollar = fields.Selection(DOLLARS, string="Dollar", required=True, default="official")
+    measurement_method = fields.Selection(
+        MEASUREMENT_METHODS, string="Measurement method", required=True, default="fair_value",
+        help="Fixed for the company and the instrument by the first operation.",
+    )
     asset_account_id = fields.Many2one(
         "account.account", string="Investments account", ondelete="restrict",
         help="Fixed for the company and the instrument by the first operation.",
@@ -94,6 +99,16 @@ class InvestmentCostPool(models.Model):
                 instrument._get_effective_parameter("cost_scope", company)[0])
 
     @api.model
+    def _get_measurement(self, company, instrument, profile=None):
+        """Measurement method: like the cost method, fixed by the first
+        operation, so one holding never mixes two of them."""
+        used = self._get_used_pool(company, instrument)
+        if used:
+            return used.measurement_method
+        profile = profile or instrument._get_effective_parameter("profile_id", company)[0]
+        return profile.measurement_method if profile else "fair_value"
+
+    @api.model
     def _get_asset_account(self, company, instrument):
         """Investments account: like the cost method, fixed by the first
         operation, so a sale never credits other account than the purchase."""
@@ -124,16 +139,18 @@ class InvestmentCostPool(models.Model):
     def _find_or_create(self, company, instrument, account):
         method, scope = self._get_rule(company, instrument)
         dollar = instrument._get_dollar_type(company)
+        measurement = self._get_measurement(company, instrument)
         pool = self._find(company, instrument, account)
         if not pool:
             return self.create({
                 "company_id": company.id, "instrument_id": instrument.id,
                 "account_id": account.id if scope == "account" else False,
-                "cost_method": method, "cost_scope": scope, "dollar": dollar,
+                "cost_method": method, "cost_scope": scope, "dollar": dollar, "measurement_method": measurement,
             })
-        if not pool.last_operation_id and (pool.cost_method, pool.cost_scope, pool.dollar) != (method, scope, dollar):
+        rule = {"cost_method": method, "cost_scope": scope, "dollar": dollar, "measurement_method": measurement}
+        if not pool.last_operation_id and any(pool[name] != value for name, value in rule.items()):
             # Every operation was cancelled: there is no history to keep.
-            pool.write({"cost_method": method, "cost_scope": scope, "dollar": dollar})
+            pool.write(rule)
         return pool
 
     def _lock(self):
@@ -225,6 +242,47 @@ class InvestmentCostPool(models.Model):
             "adjustment_currency": currency.round(amounts["adjustment_currency"]) if currency and not is_mixed else 0.0,
             "is_adjustment_mixed": is_mixed,
         }
+
+    def _get_amortized_cost(self, quantity, ratio, previous):
+        """Cost and accumulated adjustment that an amortization takes. Every
+        unit has the same outstanding capital, so every lot gives its part.
+
+        :param quantity: units of the account whose value is reduced
+        :param ratio: part of the outstanding capital that is paid back
+        :param previous: the same payment in other accounts of this pool. The
+            parts are over the value before them, so their order is the same.
+        :return: selected and taken, as ``_select_lots`` and ``_get_disposal_cost``
+        """
+        self.ensure_one()
+        has_holding = self._compare_quantity(self.quantity, 0) > 0
+        share = ratio * quantity / self.quantity if has_holding else 0.0
+        consumptions = previous.consumption_ids.filtered(lambda item: not item.reversed)
+        lines = previous.ledger_ids.filtered(lambda line: line.pool_id == self)
+        selected = []
+        for lot in self.lot_ids.filtered(lambda lot: self._compare_quantity(lot.remaining_quantity, 0) > 0):
+            own = consumptions.filtered(lambda item, lot=lot: item.lot_id == lot)
+            amounts = {}
+            for name in AMOUNT_FIELDS:
+                currency = lot.currency_id if name.endswith("_currency") else lot.company_currency_id
+                amounts[name] = currency.round((lot["remaining_%s" % name] + sum(own.mapped(name))) * share)
+            selected.append({"lot": lot, "quantity": 0.0, **amounts})
+        if self.cost_method == "fifo":
+            taken = self._get_disposal_cost(0.0, selected)
+        else:
+            # The ledger has what they took with the opposite sign.
+            before = {name: self[name] - sum(lines.mapped(name)) for name in AMOUNT_FIELDS}
+            currency = self.currency_id
+            is_mixed = self.is_adjustment_mixed
+            taken = {
+                "cost": self.company_currency_id.round(before["cost"] * share),
+                "adjustment": self.company_currency_id.round(before["adjustment"] * share),
+                "currency_id": currency.id,
+                "amount_currency": currency.round(before["amount_currency"] * share) if currency else 0.0,
+                "adjustment_currency":
+                    currency.round(before["adjustment_currency"] * share) if currency and not is_mixed else 0.0,
+                "is_adjustment_mixed": is_mixed,
+            }
+        return selected, taken
 
     @api.model
     def _get_empty_state(self):
