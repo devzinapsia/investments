@@ -16,3 +16,4 @@ Accounting is set up first: this module only selects what already exists.
    Configuration > Holidays*. Their source, the bank holidays by default, is chosen in
    *Settings*. The index is in *Investments > Prices > UVA and CER indexes*.
    In the bond, choose the adjustment and enter its base index.
+#. Choose in *Settings* the source of the bonds of the market catalog, or leave it empty.

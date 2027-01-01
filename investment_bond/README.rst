@@ -20,6 +20,11 @@ financieras*.
   with the nominals held at the record date. What the institution paid can be corrected,
   and the withholdings added. It is confirmed or cancelled as a whole. The amortization
   reduces the cost and the accumulated valuation; the income is a result.
+* **Market catalog:** the national bonds and bills, and a button that searches the new ones in the
+  monthly file of the `Secretaría de Finanzas
+  <https://www.argentina.gob.ar/economia/finanzas/estructura-financiera-de-titulos-publicos>`_
+  of Argentina (Creative Commons Attribution 4.0). It has no codes: the accountant completes
+  them. The schedule is not taken from it. The initial list is of 2026-11-30.
 * **Payments and collections** have a list and a calendar; the collections, also a pivot and
   a graph.
 * **Pending payments:** they stop the valuation of the bond, unless it is left out with a
@@ -70,6 +75,7 @@ Accounting is set up first: this module only selects what already exists.
    Configuration > Holidays*. Their source, the bank holidays by default, is chosen in
    *Settings*. The index is in *Investments > Prices > UVA and CER indexes*.
    In the bond, choose the adjustment and enter its base index.
+#. Choose in *Settings* the source of the bonds of the market catalog, or leave it empty.
 
 Usage
 =====

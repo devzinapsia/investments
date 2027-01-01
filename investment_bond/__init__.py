@@ -1,6 +1,11 @@
 from . import models
 
 
+def post_init_hook(env):
+    """Only once: the users can change the catalog later."""
+    env["investment.market.catalog"]._load_shipped_bonds()
+
+
 def uninstall_hook(env):
     """The holdings, their documents and their operations stay in the base
     module, as ordinary instruments. Their types are detached, so the module

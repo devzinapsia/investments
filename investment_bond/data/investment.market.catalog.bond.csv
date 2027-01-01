@@ -1,0 +1,370 @@
+source_key,kind,code,name,currency,issuer,issue_date,maturity_date,law,interest_rate,payment_terms
+treasury|A.1|2020-09-04|2028-11-09|ARS|ar,sovereign,TX28,BONCER 2.25% $ 2028,ARS,República Argentina,2020-09-04,2028-11-09,ar,,"Amortización: DIEZ (10) cuotas semestrales iguales.La primera el 9 de mayo de 2024 y la ultima el 9 de noviembre de 2028
+
+Tasa: Semestralmente los días 09-05 y 09-11 de cada año. El primer pago será en 9-05-2021. Tasa 2,25%."
+treasury|A.1|2020-09-04|2029-07-09|EUR|ny,sovereign,GE29,"BONO GLOBAL REP. ARGENTINA EUR 0,50 % 2029",EUR,República Argentina,2020-09-04,2029-07-09,ny,,"Amortización: DIEZ (10) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2025 y la última cuota el 9 de julio de 2029.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2029 (exclusive):0,50%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2029-07-09|USD|ar,sovereign,AL29,BONO REP ARGENTINA USD 1% 2029,USD,República Argentina,2020-09-04,2029-07-09,ar,,"Amortización: DIEZ (10) cuotas semestrales iguales.La primera el 9 de enero de 2025 y la ultima el 9 de julio de 2029
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al vto.:1,00%.. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360"
+treasury|A.1|2020-09-04|2029-07-09|USD|ny,sovereign,GD29,BONO GLOBAL REP ARGENTINA USD 1% 2029,USD,República Argentina,2020-09-04,2029-07-09,ny,,"Amortización: DIEZ (10) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2025 y la última cuota el 9 de julio de 2029.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2029 (exclusive):1,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2030-07-09|EUR|ny,sovereign,,BONO GLOBAL REP. ARGENTINA EUR STEP UP 2030,EUR,República Argentina,2020-09-04,2030-07-09,ny,,"Amortización: TRECE (13) cuotas semestrales, siendo la primera cuota representativa del 4% del capital, y las restantes doce equivalentes al 8% cada una, el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de julio de 2024 y la última cuota el 9 de julio de 2030
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2030 (exclusive): 0,125%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2030-07-09|USD|ar,sovereign,AL30,BONO REP. ARGENTINA USD STEP UP 2030,USD,República Argentina,2020-09-04,2030-07-09,ar,,"Amortización: TRECE (13) cuotas semestrales, siendo la primera cuota representativa del 4% del capital, y las restantes doce equivalentes al 8% cada una, el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de julio de 2024 y la última cuota el 9 de julio de 2030.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-20202 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2023 (exclusive): 0,50%. (3) Del 09-07-2023 (inclusive) al 09-07-2027 (exclusive): 0,75%. (4) Del 09-07-2027 (inclusive) al vto.: 1,75%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2030-07-09|USD|ny,sovereign,GD30,BONO GLOBAL REP. ARGENTINA USD STEP UP 2030,USD,República Argentina,2020-09-04,2030-07-09,ny,,"Amortización: TRECE (13) cuotas semestrales, siendo la primera cuota representativa del 4% del capital, y las restantes doce equivalentes al 8% cada una, el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de julio de 2024 y la última cuota el 9 de julio de 2030.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-20202 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2023 (exclusive): 0,50%. (3) Del 09-07-2023 (inclusive) al 09-07-2027 (exclusive): 0,75%. (4) Del 09-07-2027 (inclusive) al 09-07-2030 (exclusive): 1,75%.. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360"
+treasury|A.1|2020-09-04|2035-07-09|EUR|ny,sovereign,,BONO GLOBAL REP. ARGENTINA EUR STEP UP 2035,EUR,República Argentina,2020-09-04,2035-07-09,ny,,"Amortización: DIEZ (10) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2031 y la última cuota el 9 de julio de 2035.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 0,75%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive):0,875%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 2,50%. (5) Del 09-07-2024 (inclusive) al 09-07-2027 (exclusive): 3,875%. (6) Del 09-07-2027 (inclusive) al 09-07-2035 (exclusive): 4,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2035-07-09|USD|ar,sovereign,AL35,BONO REP. ARGENTINA USD STEP UP 2035,USD,República Argentina,2020-09-04,2035-07-09,ar,,"Amortización: 10 cuotas semestrales iguales pagaderas el 9 de enero y julio de cada año. Fecha de pago primera cuota: 9 de enero de 2031.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07- 2022 (exclusive): 1,125%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 1,50%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 3,625%. (5) Del 09-07-2024 (inclusive) al 09-07-2027 (exclusive): 4,125%. (6) Del 09-07-2027 (inclusive) al 09-07-2028 (exclusive): 4,75%. (7) Del 09-07-2028 (inclusive) al vto.: 5,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2035-07-09|USD|ny,sovereign,GD35,BONO GLOBAL REP. ARGENTINA USD STEP UP 2035,USD,República Argentina,2020-09-04,2035-07-09,ny,,"Amortización: Trece (13) cuotas de amortización, la primera cuota representativa del 4% del capital, y las restantes doce equivalentes al 8% cada una.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 9-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 1,125%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 1,50%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 3,625%. (5) Del 09-07-2024 (inclusive) al 09-07-2027 (inclusive): 4,125%. (6) Del 09-07-2027 (inclusive) al 09-07-2028 (inclusive): 4,75%. (7) Del 09-07-2029 (inclusive) al 09-07-2035 (inclusive): 5,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2038-01-09|EUR|ny,sovereign,GE38,BONO GLOBAL REP. ARGENTINA EUR STEP UP 2038,EUR,República Argentina,2020-09-04,2038-01-09,ny,,"Amortización: VEINTIDOS (22) cuotas semestrales iguales el 9 de enero y el 9 de julio de cada año, con la primera cuota el 9 de julio de 2027 y la última cuota el 9 de enero de 2038.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 1,50%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 3,00%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 3,75%. (5) Del 09-07-2024 (inclusive) al 09-07-2038 (exclusive): 4,25%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2038-01-09|USD|ar,sovereign,AE38,BONO REP. ARGENTINA USD STEP UP 2038,USD,República Argentina,2020-09-04,2038-01-09,ar,,"Amortización: VEINTIDOS (22) cuotas semestrales iguales el 9 de enero y el 9 de julio de cada año, con la primera cuota el 9 de julio de 2027 y la última cuota el 9 de enero de 2038.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 2,00%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive):3,875%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 4,25%. (5) Del 09-07-2024 (inclusive) al vto.: 5,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2038-01-09|USD|ny,sovereign,GD38,BONO GLOBAL REP. ARGENTINA USD STEP UP 2038,USD,República Argentina,2020-09-04,2038-01-09,ny,,"Amortización: VEINTIDOS (22) cuotas semestrales iguales el 9 de enero y el 9 de julio de cada año, con la primera cuota el 9 de julio de 2027 y la última cuota el 9 de enero de 2038.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 2,00%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 3,875%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 4,25%. (5) Del 09-07-2024 (inclusive) al 09-07-2038 (exclusive): 5,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2041-07-09|EUR|ny,sovereign,GE41,BONO GLOBAL REP. ARGENTINA EUR STEP UP 2041,EUR,República Argentina,2020-09-04,2041-07-09,ny,,"Amortización: VEINTIOCHO (28) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2028 y la última cuota el 9 de julio de 2041.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-97-2021 (inclusive) al 09-07-2022 (exclusive): 1,50%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 2,75%. (4) Del 09-07-2023 (inclusive) al 09-07-2029 (exclusive): 3,00%. (5) Del 09-07-2029 (inclusive) al 09-07-2041 (exclusive): 4,50%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2041-07-09|USD|ar,sovereign,AL41,BONO REP. ARGENTINA USD STEP UP 2041,USD,República Argentina,2020-09-04,2041-07-09,ar,,"Amortización: VEINTIOCHO (28) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2028 y la última cuota el 9 de julio de 2041.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive):0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 2,50%. (3) Del 09-07-2022 (inclusive) al 09-07-2029 (exclusive): 3,50%. (4) Del 09-07-2029 (inclusive) al vto.: 4,875%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2041-07-09|USD|ny,sovereign,GD41,BONO GLOBAL REP. ARGENTINA USD STEP UP 2041,USD,República Argentina,2020-09-04,2041-07-09,ny,,"Amortización: VEINTIOCHO (28) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2028 y la última cuota el 9 de julio de 2041.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 2,50%. (3) Del 09-07-2022 (inclusive) al 09-07-2029 (exclusive): 3,50%. (4) Del 09-07-2029 (inclusive) al 09-07-2041 (exclusive): 4,875%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2046-07-09|EUR|ny,sovereign,,BONO GLOBAL REP. ARGENTINA EUR STEP UP 2046,EUR,República Argentina,2020-09-04,2046-07-09,ny,,"Amortización: CUARENTA Y CUATRO (44) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2025 y la última cuota el 9 de julio de 2046.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 0,75%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 0,875%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 2,50%. (5) Del 09-07-2024 (inclusive) al 09-07-2025 (exclusive):3,75%. (6) Del 09-07-2025 (inclusive) al 09-07-2026 (exclusive): 4,00%. (7) Del 09-07-2026 (inclusive) al 09-07-2046 (exclusive): 4,125%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.1|2020-09-04|2046-07-09|USD|ny,sovereign,GD46,BONO GLOBAL REP. ARGENTINA USD STEP UP 2046,USD,República Argentina,2020-09-04,2046-07-09,ny,,"Amortización: CUARENTA Y CUATRO (44) cuotas semestrales iguales el 9 de enero y 9 de julio de cada año, con la primera cuota el 9 de enero de 2025 y la última cuota el 9 de julio de 2046.
+
+Tasa: Tasas nominales anuales: (1) Del 04-09-2020 (inclusive) al 09-07-2021 (exclusive): 0,125%. (2) Del 09-07-2021 (inclusive) al 09-07-2022 (exclusive): 1,125%. (3) Del 09-07-2022 (inclusive) al 09-07-2023 (exclusive): 1,50%. (4) Del 09-07-2023 (inclusive) al 09-07-2024 (exclusive): 3,625%. (5) Del 09-07-2024 (inclusive) al 09-07-2027 (exclusive): 4,125%. (6) Del 09-07-2027 (inclusive) al 09-07-2028 (exclusive): 4,375%. (7) Del 09-07-2028 (inclusive) al 09-07-2046 (exclusive): 5,00%. Pago de intereses semestrales los días 09-01 y 09-07, comenzando el 09-07-2021. Base 30/360."
+treasury|A.2|2003-12-31|2038-12-31|ARS|ar,sovereign,PARP,PAR PESOS (PARP) Bonos de la República Argentina a la Par en Pesos Step up 2038,ARS,República Argentina,2003-12-31,2038-12-31,ar,,"Amortización: Ajuste del capital por el CER correspondiente a 10 días hábiles antes de la fecha de vto. 20 cuotas iguales. Las primeras 19 pagaderas el 31-mar y 30-sep; última 31-dic-38. Primer pago: 30-sep-29
+
+Intereses: Semestral, pagaderos el 31-mar y 30-sep; último pago: 31-dic-38
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-mar-09 (exclusive) 0,63% (2) Del 31-mar-09 (inclusive) al 31-mar-19 (excusive) 1,18% (3) Del 31-mar-19 (inclusive) al 31-mar-29 (exclusive) 1,77% (4) Del 31-mar-29 (inclusive) al 31-dic-38 (exclusive) 2,48%"
+treasury|A.2|2003-12-31|2038-12-31|USD|ar,sovereign,PARA,PAR USD (PARA) Bonos de la República Argentina a la Par en Dólares Estadounidenses Step up 2038,USD,República Argentina,2003-12-31,2038-12-31,ar,,"Amortización: 20 cuotas iguales. Las primeras 19 pagaderas el 31-mar y 30-sep; última 31-dic-38. Primer pago: 30-sep-29
+
+Intereses: Semestral, pagaderos el 31-mar y 30-sep; último pago: 31-dic-38
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-mar-09 (exclusive) 1,33% (2) Del 31-mar-09 (inclusive) al 31-mar-19 (excusive) 2,50% (3) Del 31-mar-19 (inclusive) al 31-mar-29 (exclusive) 3,75% (4) Del 31-mar-29 (inclusive) al 31-dic-38 (exclusive) 5,25%"
+treasury|A.2|2003-12-31|2038-12-31|USD|ny,sovereign,PARY,PAR USD (PARY) Bonos Internacionales de la República Argentina a la Par en Dólares Estadounidenses Step up 2038,USD,República Argentina,2003-12-31,2038-12-31,ny,,"Amortización: 20 cuotas iguales. Las primeras 19 pagaderas el 31-mar y 30-sep; última 31-dic-38. Primer pago: 30-sep-29
+
+Intereses: Semestral, pagaderos el 31-mar y 30-sep; último pago: 31-dic-38
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-mar-09 (exclusive) 1,33% (2) Del 31-mar-09 (inclusive) al 31-mar-19 (excusive) 2,50% (3) Del 31-mar-19 (inclusive) al 31-mar-29 (exclusive) 3,75% (4) Del 31-mar-29 (inclusive) al 31-dic-38 (exclusive) 5,25%"
+treasury|A.3|2003-12-31|2033-12-31|ARS|ar,sovereign,DICP,"DISC PESOS (DICP) Bonos de la República Argentina con Descuento en Pesos 5,83% 2033",ARS,República Argentina,2003-12-31,2033-12-31,ar,,"Amortización: Ajuste del capital por el CER correspondiente a 10 días hábiles antes de la fecha de vto. 20 cuotas iguales y semestrales, pagaderas el 30-jun y 31-dic; última: 31-dic-33. Primer pago: 30-jun-24
+
+Intereses: Semestral. Tasa anual 5,83% con capitalización parcial (ver detalle ""tasa de interés"")
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-dic-08 (exclusive): 2,79% pago en efvo., 3,04% capitaliza (2) Del 31-dic-08 (inclusive) al 31-dic-13 (exclusive): 4,06% pago en efvo., 1,77% capitaliza (3) Del 31-dic-13 (inclusive) al 31-dic-33 (exclusive): 5,83% pago en efvo."
+treasury|A.3|2003-12-31|2033-12-31|USD|ar,sovereign,DICA,"DISC USD (DICA) Bonos de la República Argentina con Descuento en Dólares Estadounidenses 8,28% 2033",USD,República Argentina,2003-12-31,2033-12-31,ar,,"Amortización: 20 cuotas iguales y semestrales, pagaderas el 30-jun y 31-dic; última: 31-dic-33. Primer pago: 30-jun-24
+
+Intereses: Semestral. Tasa anual 8,28% con capitalización parcial (ver detalle ""tasa de interés"")
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-dic-08 (exclusive): 3,97% pago en efvo., 4,31% capitaliza (2) Del 31-dic-08 (inclusive) al 31-dic-13 (exclusive): 5,77% pago en efvo., 2,51% capitaliza (3) Del 31-dic-13 (inclusive) al 31-dic-33 (exclusive): 8,28% pago en efvo."
+treasury|A.3|2003-12-31|2045-12-31|ARS|ar,sovereign,CUAP,CUASI-PAR PESOS (CUAP),ARS,República Argentina,2003-12-31,2045-12-31,ar,"3,31%","Amortización: Ajuste del capital por el CER correspondiente a 10 días hábiles antes de la fecha de vto. 20 cuotas iguales y semestrales, pagaderas el 30-jun y 31-dic; última: 31-dic-45. Primer pago: 30-jun-36
+
+Intereses: Capitalización de intereses hasta el 31-dic-13. A partir del 30-jun-14 (inclusive) pago en efectivo
+
+Tasa: 3,31%"
+treasury|A.5|2003-12-31|2038-12-31|ARS|ar,sovereign,PAP0,PAR PESOS (PAP0) Bonos de la República Argentina a la Par en Pesos Step up 2038,ARS,República Argentina,2003-12-31,2038-12-31,ar,,"Amortización: Ajuste del capital por el CER correspondiente a 10 días hábiles antes de la fecha de vto. 20 cuotas iguales. Las primeras 19 pagaderas el 31-mar y 30-sep; última 31-dic-38. Primer pago: 30-sep-29
+
+Intereses: Semestral, pagaderos el 31-mar y 30-sep; último pago: 31-dic-38
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-mar-09 (exclusive) 0,63% (2) Del 31-mar-09 (inclusive) al 31-mar-19 (excusive) 1,18% (3) Del 31-mar-19 (inclusive) al 31-mar-29 (exclusive) 1,77% (4) Del 31-mar-29 (inclusive) al 31-dic-38 (exclusive) 2,48%"
+treasury|A.6|2003-12-31|2033-12-31|ARS|ar,sovereign,DIP0,"DISC PESOS (DIP0) Bonos de la República Argentina con Descuento en Pesos 5,83% 2033",ARS,República Argentina,2003-12-31,2033-12-31,ar,,"Amortización: Ajuste del capital por el CER correspondiente a 10 días hábiles antes de la fecha de vto. 20 cuotas iguales y semestrales, pagaderas el 30-jun y 31-dic; última: 31-dic-33. Primer pago: 30-jun-24
+
+Intereses: Semestral. Tasa anual 5,83% con capitalización parcial (ver detalle ""tasa de interés"")
+
+Tasa: (1) Del 31-dic-03 (inclusive) al 31-dic-08 (exclusive): 2,79% pago en efvo., 3,04% capitaliza (2) Del 31-dic-08 (inclusive) al 31-dic-13 (exclusive): 4,06% pago en efvo., 1,77% capitaliza (3) Del 31-dic-13 (inclusive) al 31-dic-33 (exclusive): 5,83% pago en efvo."
+treasury|B|2018-04-03|2028-12-31|ARS|ar,sovereign,,BONOS DE LA NACIÓN ARGENTINA PARA EL CONSENSO FISCAL VTO 2028,ARS,República Argentina,2018-04-03,2028-12-31,ar,"6,7276%","Amortización: 125 cuotas mensuales consecutivas, venciendo el primer servicio el último día hábil del mes de agosto de 2018, y a partir de allí todos los últimos días de cada mes hasta su vencimiento.
+
+Intereses: Pagaderos mensualmente junto con las cuotas de amortización, a partir del último día hábil del mes de agosto de 2018, y a partir de allí todos los últimos días de cada mes hasta su vencimiento
+
+Tasa: 6,7276%"
+treasury|B|2021-07-05|2030-07-05|ARS|ar,sovereign,,BONTE/$/BADLAR/Decr.458-2021/05-07-2030,ARS,República Argentina,2021-07-05,2030-07-05,ar,BADLAR PRIVADA,"Amortización: 12 cuotas semestrales iguales y consecutivas, pagaderas el 5 de enero y julio de cada año. Primera cuota: 5 de enero de 2025.
+
+Intereses: Pagaderos trimestralmente
+
+Tasa: BADLAR PRIVADA"
+treasury|B|2021-08-17|2031-08-17|ARS|ar,sovereign,,BONTE/$/BADLAR+400PB/17-08-2031,ARS,República Argentina,2021-08-17,2031-08-17,ar,BADLAR PRIVADA más 400 puntos básicos,"Amortización: 40 cuotas trimestrales, iguales y consecutivas, pagaderas el 17 de noviembre, febrero, mayo y agosto de cada año.
+
+Intereses: Pagaderos trimestralmente los días 17 de noviembre, febrero, mayo y agosto de cada año hasta su vencimiento.
+
+Tasa: BADLAR PRIVADA más 400 puntos básicos"
+treasury|B|2022-05-23|2027-05-23|ARS|ar,sovereign,TY27P,"BONTE/$/43,25% o 1,00%+Var. CER/23-05-2027",ARS,República Argentina,2022-05-23,2027-05-23,ar,"La menor entre 43,25% o 1%+CER","Amortización: Se efectuará en cuatro (4) cuotas anuales y consecutivas del veinticinco por ciento (25%) cada una a partir del 23 de mayo de 2024.
+
+Intereses: Pagadero semestralmente los días 23 de mayo y noviembre de cada año hasta su vencimiento.
+
+Tasa: La menor entre 43,25% o 1%+CER"
+treasury|B|2022-05-31|2031-11-30|ARS|ar,sovereign,TX31,"BONOS CON AJUSTE POR C.E.R. 2,5 % VTO. 30 de Noviembre de 2031",ARS,República Argentina,2022-05-31,2031-11-30,ar,"2,5%","Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Pagaderos los días 30 de mayo y noviembre de cada año hasta su vencimiento.
+
+Tasa: 2,5%"
+treasury|B|2022-11-23|2027-11-23|ARS|ar,sovereign,,BONTE EN PESOS A TASA BADLAR VTO NOVIEMBRE 2027,ARS,República Argentina,2022-11-23,2027-11-23,ar,"BADLAR PRIVADA multiplicada por 0,7","Amortización: Se efectuará en cuatro (4) cuotas anuales y consecutivas del veinticinco por ciento (25%) cada una a partir del 23 de noviembre de 2024.
+
+Intereses: Pagaderos trimestralmente los días 23 de febrero, 23 de mayo, 23 de agosto y 23 de noviembre de cada año hasta su vencimiento
+
+Tasa: BADLAR PRIVADA multiplicada por 0,7"
+treasury|B|2023-09-29|2036-09-29|USD|ar,sovereign,,BONAR DUAL 2036/U$S/29-09-2036,USD,República Argentina,2023-09-29,2036-09-29,ar,,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable.
+
+Intereses: Pagadero semestralmente los días 20 de marzo y septiembre de cada año hasta su vencimiento.
+
+Tasa: El maximo valor entre: tipo de cambio de origen ajustado por CER+3% o tipo de cambio al vencimiento +3%"
+treasury|B|2024-02-01|2027-06-30|ARS|ar,sovereign,TZX27,BONOS CON AJUSTE POR C.E.R. 0% VTO. 30 de Junio de 2027,ARS,República Argentina,2024-02-01,2027-06-30,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2024-02-01|2028-06-30|ARS|ar,sovereign,TZX28,BONOS CON AJUSTE POR C.E.R. 0% VTO. 30 de Junio de 2028,ARS,República Argentina,2024-02-01,2028-06-30,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2024-03-15|2027-12-15|ARS|ar,sovereign,TZXD7,BONOS CON AJUSTE POR C.E.R. 0% VTO. 15 de Diciembre de 2027,ARS,República Argentina,2024-03-15,2027-12-15,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2024-05-20|2027-03-31|ARS|ar,sovereign,TZXM7,BONOS CON AJUSTE POR C.E.R. 0% VTO. 31 de Marzo de 2027,ARS,República Argentina,2024-05-20,2027-03-31,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2025-01-31|2027-01-15|ARS|ar,sovereign,T15E7,BONCAP/$/15-01-2027,ARS,República Argentina,2025-01-31,2027-01-15,ar,"Tasa efectiva mensual capitalizable 2,05%.","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: Tasa efectiva mensual capitalizable 2,05%."
+treasury|B|2025-06-04|2030-05-30|ARS|ar,sovereign,TY30P,"BONTE/$/29,50%/30-05-2030",ARS,República Argentina,2025-06-04,2030-05-30,ar,"29,5%","Amortización: Integramente al vencimiento.
+
+Intereses: Pagadero semestralmente los días 30 de mayo y 30 de noviembre de cada año hasta el vencimiento.
+
+Tasa: 29,5%"
+treasury|B|2025-10-31|2027-04-30|ARS|ar,sovereign,T30A7,BONCAP/$/30-04-2027,ARS,República Argentina,2025-10-31,2027-04-30,ar,"Tasa efectiva mensual capitalizable 2,55%.","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: Tasa efectiva mensual capitalizable 2,55%."
+treasury|B|2025-11-28|2027-04-30|ARS|ar,sovereign,,BONOS CON AJUSTE POR C.E.R. 0% VTO. 30 de Abril de 2027,ARS,República Argentina,2025-11-28,2027-04-30,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2025-12-12|2029-11-30|USD|ar,sovereign,,"BONTE/U$S/6,5%/30-11-2029",USD,República Argentina,2025-12-12,2029-11-30,ar,"6,5%","Amortización: Íntegra al vencimiento al tipo de cambio aplicable.
+
+Intereses: Pagadero semestralmente los días 30 de mayo y noviembre de cada año hasta su vencimiento.
+
+Tasa: 6,5%"
+treasury|B|2025-12-15|2027-05-31|ARS|ar,sovereign,T31Y7,BONCAP/$/31-05-2027,ARS,República Argentina,2025-12-15,2027-05-31,ar,"Tasa efectiva mensual capitalizable 2,40%.","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: Tasa efectiva mensual capitalizable 2,40%."
+treasury|B|2025-12-15|2027-05-31|ARS|ar|2,sovereign,TZXY7,BONOS CON AJUSTE POR C.E.R. 0% VTO. 31 de Mayo de 2027,ARS,República Argentina,2025-12-15,2027-05-31,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-01-16|2027-06-30|ARS|ar,sovereign,T30J7,BONCAP/$/30-06-2027,ARS,República Argentina,2026-01-16,2027-06-30,ar,"Tasa efectiva mensual capitalizable 2,58%.","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: Tasa efectiva mensual capitalizable 2,58%."
+treasury|B|2026-02-13|2027-02-26|ARS|ar,sovereign,TMF27,"BONCAP/$/TAMAR+6,5%/26-02-2027",ARS,República Argentina,2026-02-13,2027-02-26,ar,"TAMAR+6,5%","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: TAMAR+6,5%"
+treasury|B|2026-02-27|2027-06-30|USD|ar,sovereign,TZV27,BONTE/U$S/30-06-2027,USD,República Argentina,2026-02-27,2027-06-30,ar,0%,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable.
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-02-27|2027-10-29|USD|ar,sovereign,AO27,"BONAR/U$S/6,0%/29-10-2027",USD,República Argentina,2026-02-27,2027-10-29,ar,6%,"Amortización: Integra al vencimiento
+
+Intereses: Pagadero mensualmente.
+
+Tasa: 6%"
+treasury|B|2026-03-31|2027-09-30|ARS|ar,sovereign,TZXS7,BONOS CON AJUSTE POR C.E.R. 0% VTO. 30 de Septiembre de 2027,ARS,República Argentina,2026-03-31,2027-09-30,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-03-31|2028-06-30|USD|ar,sovereign,TZV28,BONTE/U$S/30-06-2028,USD,República Argentina,2026-03-31,2028-06-30,ar,0%,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable.
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-03-31|2028-09-29|ARS|ar,sovereign,TZXS8,BONOS CON AJUSTE POR C.E.R. 0% VTO. 29 de Septiembre de 2028,ARS,República Argentina,2026-03-31,2028-09-29,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-03-31|2028-10-31|USD|ar,sovereign,AO28,BONAR/U$S/6%/31-10-2028,USD,República Argentina,2026-03-31,2028-10-31,ar,6%,"Amortización: Integra al vencimiento
+
+Intereses: Pagadero mensualmente.
+
+Tasa: 6%"
+treasury|B|2026-04-01|2027-08-31|ARS|ar,sovereign,TMG27,BONCAP/$/TAMAR+6%/31-08-2027,ARS,República Argentina,2026-04-01,2027-08-31,ar,TAMAR+6%,"Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: TAMAR+6%"
+treasury|B|2026-04-01|2028-03-31|ARS|ar,sovereign,TZXM8,BONOS CON AJUSTE POR C.E.R. 0% VTO.31 de marzo de 2028,ARS,República Argentina,2026-04-01,2028-03-31,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-04-01|2029-03-28|ARS|ar,sovereign,TZXM9,BONOS CON AJUSTE POR C.E.R. 0% VTO. 28 de marzo de 2029,ARS,República Argentina,2026-04-01,2029-03-28,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-04-20|2028-02-25|ARS|ar,sovereign,TMF28,"BONCAP/$/TAMAR+6,5%/25-02-2028",ARS,República Argentina,2026-04-20,2028-02-25,ar,"TAMAR+6,5%","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: TAMAR+6,5%"
+treasury|B|2026-04-30|2028-08-31|ARS|ar,sovereign,TMG28,"BONCAP/$/TAMAR+6,9%/31-08-2028",ARS,República Argentina,2026-04-30,2028-08-31,ar,"TAMAR+6,9%","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: TAMAR+6,9%"
+treasury|B|2026-04-30|2029-06-29|ARS|ar,sovereign,TXMJ9,BONCER DUAL/$/CER o TAMAR+3/29-06-2029,ARS,República Argentina,2026-04-30,2029-06-29,ar,"El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%""","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%"""
+treasury|B|2026-05-15|2028-06-30|ARS|ar,sovereign,,BONCER DUAL/$/CER o TAMAR+3/30-06-2028,ARS,República Argentina,2026-05-15,2028-06-30,ar,"El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%""","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%"""
+treasury|B|2026-06-12|2028-12-15|ARS|ar,sovereign,TXMD8,BONCER DUAL/$/CER o TAMAR+3/15-12-2028,ARS,República Argentina,2026-06-12,2028-12-15,ar,"El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%""","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%"""
+treasury|B|2026-06-12|2028-12-15|USD|ar,sovereign,TZVD8,BONTE/U$S/15-12-2028,USD,República Argentina,2026-06-12,2028-12-15,ar,0%,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable.
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-06-12|2029-12-14|ARS|ar,sovereign,TXMD9,BONCER DUAL/$/CER o TAMAR+3/14-12-2029,ARS,República Argentina,2026-06-12,2029-12-14,ar,"El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%""","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%"""
+treasury|B|2026-06-12|2030-06-28|ARS|ar,sovereign,,BONCER DUAL/$/CER o TAMAR+3/28-06-2030,ARS,República Argentina,2026-06-12,2030-06-28,ar,"El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%""","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: El máximo entre CER -ver resolución- y tasa variable ""TAMAR +3%"""
+treasury|B|2026-06-30|2027-07-30|ARS|ar,sovereign,TML27,"BONCAP/$/TAMAR+5,4%/30-07-2027",ARS,República Argentina,2026-06-30,2027-07-30,ar,"TAMAR+5,4%","Amortización: Integramente al vencimiento.
+
+Intereses: Paga al vencimiento
+
+Tasa: TAMAR+5,4%"
+treasury|B|2026-06-30|2027-10-29|ARS|ar,sovereign,TZXO7,BONOS CON AJUSTE POR C.E.R. 0% VTO. 29 de octubre de 2027,ARS,República Argentina,2026-06-30,2027-10-29,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-06-30|2028-12-15|ARS|ar,sovereign,,BONOS CON AJUSTE POR C.E.R. 0% VTO. 15 de diciembre de 2028,ARS,República Argentina,2026-06-30,2028-12-15,ar,0%,"Amortización: Integra al vencimiento. El capital será ajustado conforme lo estipulado en la cláusula “Ajuste de capital” (ver norma de emisión)
+
+Intereses: Cupon cero
+
+Tasa: 0%"
+treasury|B|2026-07-17|2029-10-31|USD|ar,sovereign,AO29,BONAR/U$S/6%/31-10-2029,USD,República Argentina,2026-07-17,2029-10-31,ar,6%,"Amortización: Integra al vencimiento
+
+Intereses: Pagadero mensualmente.
+
+Tasa: 6%"
+treasury|B|2026-07-31|2028-01-31|USD|ar,sovereign,TMVE8,BONTE DUAL/$/TAMAR o DLK/31-01-2028,USD,República Argentina,2026-07-31,2028-01-31,ar,"El máximo entre tipo de cambio -ver resolución- y tasa variable ""TAMAR TEM""","Amortización: Integra al vencimiento
+
+Intereses: Paga al vencimiento
+
+Tasa: El máximo entre tipo de cambio -ver resolución- y tasa variable ""TAMAR TEM"""
+treasury|C|2022-05-02|2029-05-02|ARS|ar,sovereign,PR17,BOCON PROVEEDORES 10ta. SERIE EN PESOS (PR 17),ARS,República Argentina,2022-05-02,2029-05-02,ar,BADLAR promedio bancos privados,"Amortización: Se efectuará en diez (10) cuotas del siete por ciento (7 %) del monto adeudado, dos (2) cuotas del nueve por ciento (9 %) del monto adeudado y una última cuota del doce por ciento (12 %) del monto adeudado, pagaderas trimestralmente todos los 2 de febrero, 2 de mayo, 2 de agosto y 2 de noviembre, a partir del 2 de mayo de 2026.
+
+Intereses: Capitalización trimestral hasta el 2-May-26. Se pagan conjuntamente con las cuotas de amortización.
+
+Tasa: BADLAR promedio bancos privados"
+treasury|PL|2026-05-29|2027-03-31|USD|ar,bill,D31M7,LELINK/U$D/31-03-2027,USD,República Argentina,2026-05-29,2027-03-31,ar,Cupón cero,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable
+
+Intereses: Cupón cero
+
+Tasa: Cupón cero"
+treasury|PL|2026-07-17|2027-05-10|USD|ar,bill,D10Y7,LELINK/U$D/10-05-2027,USD,República Argentina,2026-07-17,2027-05-10,ar,Cupón cero,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable
+
+Intereses: Cupón cero
+
+Tasa: Cupón cero"
+treasury|PL|2026-07-31|2027-01-15|USD|ar,bill,D15E7,LELINK/U$D/15-01-2027,USD,República Argentina,2026-07-31,2027-01-15,ar,Cupón cero,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable
+
+Intereses: Cupón cero
+
+Tasa: Cupón cero"
+treasury|PL|2026-08-14|2027-01-29|ARS|ar,bill,X29E7,LECER/$/CER/29-01-2027,ARS,República Argentina,2026-08-14,2027-01-29,ar,Cupón cero,"Amortización: Integra al vencimiento. El capital será ajustado conforme a la norma de emisión.
+
+Intereses: Cupón cero
+
+Tasa: Cupón cero"
+treasury|PL|2026-08-31|2027-01-29|ARS|ar,bill,S29E7,LECAP/$/29-01-2027,ARS,República Argentina,2026-08-31,2027-01-29,ar,"TEM capitalizable 2,25%.","Amortización: Íntegra al vencimiento
+
+Intereses: Tasa efectiva mensual capitalizable mensualmente hasta el vencimiento.
+
+Tasa: TEM capitalizable 2,25%."
+treasury|PL|2026-10-30|2027-02-26|ARS|ar,bill,,LECAP/$/26-02-2027,ARS,República Argentina,2026-10-30,2027-02-26,ar,"TEM capitalizable 2,10%.","Amortización: Íntegra al vencimiento
+
+Intereses: Tasa efectiva mensual capitalizable mensualmente hasta el vencimiento.
+
+Tasa: TEM capitalizable 2,10%."
+treasury|PL|2026-11-13|2027-04-30|ARS|ar,bill,,"LECAP/$/TAMAR+2,5%/30-04-2027",ARS,República Argentina,2026-11-13,2027-04-30,ar,"TEM capitalizable “TAMAR TEM"" + margen","Amortización: Íntegra al vencimiento
+
+Intereses: Tasa efectiva mensual capitalizable mensualmente hasta el vencimiento.
+
+Tasa: TEM capitalizable “TAMAR TEM"" + margen"
+treasury|PL|2026-11-20|2027-01-29|USD|ar,bill,,LELINK/U$D/29-01-2027,USD,República Argentina,2026-11-20,2027-01-29,ar,Cupón cero,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable
+
+Intereses: Cupón cero
+
+Tasa: Cupón cero"
+treasury|PL|2026-11-30|2027-02-16|ARS|ar,bill,,LECAP/$/16-02-2027,ARS,República Argentina,2026-11-30,2027-02-16,ar,"TEM capitalizable 2,20%.","Amortización: Íntegra al vencimiento
+
+Intereses: Tasa efectiva mensual capitalizable mensualmente hasta el vencimiento.
+
+Tasa: TEM capitalizable 2,20%."
+treasury|PL|2026-11-30|2027-03-12|USD|ar,bill,,LELINK/U$D/12-03-2027,USD,República Argentina,2026-11-30,2027-03-12,ar,Cupón cero,"Amortización: Íntegra al vencimiento al tipo de cambio aplicable
+
+Intereses: Cupón cero
+
+Tasa: Cupón cero"
+treasury|PL|2026-11-30|2027-05-10|ARS|ar,bill,,LECAP/$/TAMAR+4%/10-05-2027,ARS,República Argentina,2026-11-30,2027-05-10,ar,"TEM capitalizable “TAMAR TEM"" + margen","Amortización: Íntegra al vencimiento
+
+Intereses: Tasa efectiva mensual capitalizable mensualmente hasta el vencimiento.
+
+Tasa: TEM capitalizable “TAMAR TEM"" + margen"
+treasury|PL|2026-11-30|2027-07-16|ARS|ar,bill,,LECAP/$/16-07-2027,ARS,República Argentina,2026-11-30,2027-07-16,ar,"TEM capitalizable 2,50%.","Amortización: Íntegra al vencimiento
+
+Intereses: Tasa efectiva mensual capitalizable mensualmente hasta el vencimiento.
+
+Tasa: TEM capitalizable 2,50%."

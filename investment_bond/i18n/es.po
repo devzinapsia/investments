@@ -330,9 +330,24 @@ msgid "Annual rate: optional, only informative."
 msgstr "Tasa anual: opcional, solo informativa."
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__law
+msgid "Applicable law"
+msgstr "Ley aplicable"
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
 msgid "Archived"
 msgstr "Archivado"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__law__ar
+msgid "Argentina"
+msgstr "Argentina"
+
+#. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_market_catalog__payment_terms
+msgid "As its source says. Only to read: the schedule is loaded in the bond."
+msgstr "Como las publica la fuente. Solo para consultar: el cronograma se carga en el bono."
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_operation__effective_rate
@@ -404,6 +419,11 @@ msgid "Bonds"
 msgstr "Bonos"
 
 #. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_market_catalog_view_search
+msgid "Bonds and bills"
+msgstr "Bonos y letras"
+
+#. module: investment_bond
 #. odoo-python
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid ""
@@ -416,6 +436,12 @@ msgstr "Los bonos no se miden al costo. Use un perfil contable a valor razonable
 #: code:addons/investment_bond/models/investment_operation.py:0
 msgid "Bonds have no splits nor dividends."
 msgstr "Los bonos no tienen splits ni dividendos."
+
+#. module: investment_bond
+#. odoo-python
+#: code:addons/investment_bond/models/investment_market_catalog.py:0
+msgid "Bonds were not searched: they have no source in the settings."
+msgstr "No se buscaron bonos: no tienen fuente en los ajustes."
 
 #. module: investment_bond
 #. odoo-python
@@ -610,6 +636,7 @@ msgstr "Confirmada el"
 
 #. module: investment_bond
 #: model:investment.instrument.type,name:investment_bond.instrument_type_corporate
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__kind__corporate
 msgid "Corporate bond"
 msgstr "Obligación negociable"
 
@@ -743,6 +770,7 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_ledger__display_name
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__display_name
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__display_name
@@ -960,6 +988,7 @@ msgstr "Cómo se cuentan los días para el interés corrido y para generar el cr
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument_type__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_ledger__id
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__id
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__id
@@ -1133,6 +1162,11 @@ msgid "Interest paid for each 100 original nominals."
 msgstr "Interés que se paga cada 100 nominales originales."
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__interest_rate
+msgid "Interest rate"
+msgstr "Tasa de interés"
+
+#. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_bond_collection
 msgid "Investment bond collection"
 msgstr "Cobro de bono"
@@ -1203,6 +1237,11 @@ msgid "Investment ledger"
 msgstr "Libro de movimientos de inversión"
 
 #. module: investment_bond
+#: model:ir.model,name:investment_bond.model_investment_market_catalog
+msgid "Investment market catalog"
+msgstr "Catálogo de mercado de inversiones"
+
+#. module: investment_bond
 #: model:ir.model,name:investment_bond.model_investment_opening_import
 msgid "Investment opening balance import"
 msgstr "Importación de carga inicial de inversiones"
@@ -1255,12 +1294,15 @@ msgstr "Es moneda extranjera"
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__issue_date
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__issue_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__issue_date
 msgid "Issue date"
 msgstr "Fecha de emisión"
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__issuer
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__issuer
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_view_search
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_market_catalog_view_search
 msgid "Issuer"
 msgstr "Emisor"
 
@@ -1274,6 +1316,11 @@ msgstr "Se puede cambiar para que coincida con lo que pagó la entidad."
 #: model:ir.model.fields,field_description:investment_bond.field_investment_operation__is_original_cost
 msgid "It is the original cost"
 msgstr "Es el costo original"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__kind
+msgid "Kind"
+msgstr "Clase"
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__write_uid
@@ -1340,6 +1387,8 @@ msgstr "Vencidos"
 
 #. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_instrument__maturity_date
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__maturity_date
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_market_catalog_view_search
 msgid "Maturity"
 msgstr "Vencimiento"
 
@@ -1389,6 +1438,11 @@ msgstr "Importe neto"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_collection__net_company_amount
 msgid "Net amount in company currency"
 msgstr "Importe neto en moneda de la compañía"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__law__ny
+msgid "New York"
+msgstr "Nueva York"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_search
@@ -1594,6 +1648,11 @@ msgid "Only to propose its value, if that date is loaded."
 msgstr "Solo para proponer su valor, si esa fecha está cargada."
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_market_catalog__interest_rate
+msgid "Only to read: the schedule is loaded in the bond."
+msgstr "Solo para consultar: el cronograma se carga en el bono."
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_payment_view_form
 msgid "Open the collection"
 msgstr "Abrir el cobro"
@@ -1618,6 +1677,11 @@ msgstr "Original"
 #: model:ir.model.fields,field_description:investment_bond.field_investment_opening_import_line__is_original_cost
 msgid "Original cost"
 msgstr "Costo original"
+
+#. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__law__other
+msgid "Other"
+msgstr "Otra"
 
 #. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_bond_collection_view_form
@@ -1679,6 +1743,12 @@ msgid "Payment of the schedule changed"
 msgstr "Pago del cronograma modificado"
 
 #. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__payment_terms
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_market_catalog_view_form
+msgid "Payment terms"
+msgstr "Condiciones de pago"
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_bond_schedule__line_ids
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_instrument_view_form
 msgid "Payments"
@@ -1731,6 +1801,7 @@ msgstr "Proponer los valores de nuevo"
 
 #. module: investment_bond
 #: model:investment.instrument.type,name:investment_bond.instrument_type_provincial
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__kind__provincial
 msgid "Provincial bond"
 msgstr "Bono provincial"
 
@@ -1886,6 +1957,25 @@ msgid "Schedule not complete"
 msgstr "Cronograma incompleto"
 
 #. module: investment_bond
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__source__treasury
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_settings__bond_source__treasury
+#: model:ir.model.fields.selection,name:investment_bond.selection__res_company__investment_bond_source__treasury
+msgid "Secretariat of Finance"
+msgstr "Secretaría de Finanzas"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_market_catalog__source
+msgid "Source"
+msgstr "Origen"
+
+#. module: investment_bond
+#: model:ir.model.fields,field_description:investment_bond.field_investment_settings__bond_source
+#: model:ir.model.fields,field_description:investment_bond.field_res_company__investment_bond_source
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
+msgid "Source of the bonds"
+msgstr "Fuente de los bonos"
+
+#. module: investment_bond
 #: model:ir.model.fields,field_description:investment_bond.field_investment_settings__holiday_source
 #: model:ir.model.fields,field_description:investment_bond.field_res_company__investment_holiday_source
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
@@ -1901,6 +1991,7 @@ msgstr "Bonos soberanos y provinciales, obligaciones negociables y letras, con s
 
 #. module: investment_bond
 #: model:investment.instrument.type,name:investment_bond.instrument_type_sovereign
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__kind__sovereign
 msgid "Sovereign bond"
 msgstr "Bono soberano"
 
@@ -2478,6 +2569,7 @@ msgstr "Renta total"
 
 #. module: investment_bond
 #: model:investment.instrument.type,name:investment_bond.instrument_type_bill
+#: model:ir.model.fields.selection,name:investment_bond.selection__investment_market_catalog__kind__bill
 msgid "Treasury bill"
 msgstr "Letra"
 
@@ -2515,12 +2607,24 @@ msgid "When the values were proposed."
 msgstr "Al momento de proponer los valores."
 
 #. module: investment_bond
+#: model:ir.model.fields,help:investment_bond.field_investment_market_catalog__source
+msgid "Where it was taken from."
+msgstr "De dónde se tomó."
+
+#. module: investment_bond
 #: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
 msgid ""
 "Where the button of the holidays searches them, to know the date of the CER."
 " The bank holidays are the ones of the business days of the banks. If empty,"
 " they are loaded by hand."
 msgstr "Dónde los busca el botón de los feriados, para saber la fecha del CER. Los bancarios son los que definen los días hábiles de los bancos. Vacía, se cargan a mano."
+
+#. module: investment_bond
+#: model_terms:ir.ui.view,arch_db:investment_bond.investment_settings_view_form
+msgid ""
+"Where the button of the market catalog searches the new national bonds and "
+"bills. If empty, they are not searched."
+msgstr "Dónde busca los bonos y letras nacionales nuevos el botón del catálogo de mercado. Vacía, no se buscan."
 
 #. module: investment_bond
 #: model:ir.model.fields,help:investment_bond.field_investment_instrument__index_lag_days

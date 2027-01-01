@@ -21,6 +21,12 @@
                     </setting>
                 </block>
             </block>
+            <setting id="investment_fund_source" position="after">
+                <setting id="investment_bond_source" string="Source of the bonds"
+                         help="Where the button of the market catalog searches the new national bonds and bills. If empty, they are not searched.">
+                    <field name="bond_source"/>
+                </setting>
+            </setting>
         </field>
     </record>
 </odoo>
