@@ -2,7 +2,7 @@ import csv
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import file_open
 
@@ -34,7 +34,8 @@ class InvestmentMarketCatalog(models.Model):
 
     kind = fields.Selection(
         [("stock", "Argentine stock"), ("cedear", "CEDEAR"), ("fund", "Mutual fund")], required=True, tracking=True)
-    code = fields.Char(required=True, copy=False, tracking=True, help="Ticker, or CAFCI code of the mutual funds.")
+    # Checked in Python: some lists have no codes, and the user completes them.
+    code = fields.Char(copy=False, tracking=True, help="Ticker, or CAFCI code of the mutual funds.")
     name = fields.Char(required=True, tracking=True)
     currency_id = fields.Many2one("res.currency", required=True, tracking=True)
     fund_manager = fields.Char(index=True, tracking=True)
@@ -43,12 +44,15 @@ class InvestmentMarketCatalog(models.Model):
     source = fields.Selection(
         [("module", "Module"), ("manual", "Manual"), ("cafci", "CAFCI"), ("byma", "BYMA")],
         default="manual", readonly=True, copy=False, help="Where it was taken from.")
+    source_key = fields.Char(
+        string="Source key", readonly=True, copy=False, help="Identifies it in a list without codes, so it is not added twice.")
     is_loaded = fields.Boolean(
         string="Loaded", compute="_compute_is_loaded", search="_search_is_loaded",
         help="There is already an instrument for it, active or archived.",
     )
 
     _code_uniq = models.Constraint("UNIQUE (kind, code)", "The code must be unique in the catalog.")
+    _source_key_uniq = models.Constraint("UNIQUE (source_key)", "The instrument is already in the catalog.")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -61,8 +65,18 @@ class InvestmentMarketCatalog(models.Model):
     def _normalize_vals(self, vals):
         """The code is compared with the ticker of the instruments."""
         if isinstance(vals.get("code"), str):
-            return {**vals, "code": vals["code"].strip().upper()}
+            return {**vals, "code": vals["code"].strip().upper() or False}
         return vals
+
+    @api.model
+    def _get_kinds_without_code(self):
+        """Kinds whose code can be completed later. Extension point."""
+        return ()
+
+    @api.constrains("kind", "code")
+    def _check_code(self):
+        if any(not item.code and item.kind not in self._get_kinds_without_code() for item in self):
+            raise ValidationError(_("Enter the code of the instrument."))
 
     @api.depends("kind", "code", "name")
     @api.depends_context("company")
@@ -101,7 +115,7 @@ class InvestmentMarketCatalog(models.Model):
             else:
                 codes.add((kind, instrument.ticker))
         return self.filtered(
-            lambda item: (item.kind, item.code) in codes
+            lambda item: item.code and (item.kind, item.code) in codes
             or item.kind == "fund" and self._get_text_key(item.name) in names)
 
     # ------------------------------------------------------------------
@@ -110,7 +124,8 @@ class InvestmentMarketCatalog(models.Model):
     @api.model
     def _get_known_codes(self):
         """Archived ones included, so they are not added again."""
-        return {(item.kind, item.code) for item in self.with_context(active_test=False).search_fetch([], ["kind", "code"])}
+        return {(item.kind, item.code) for item in self.with_context(active_test=False).search_fetch(
+            [("code", "!=", False)], ["kind", "code"])}
 
     @api.model
     def _add_rows(self, rows, source):
@@ -119,22 +134,28 @@ class InvestmentMarketCatalog(models.Model):
         :param rows: list of dicts, as ``MarketSource.fetch`` returns them
         """
         known = self._get_known_codes()
+        known_keys = set(self.with_context(active_test=False).search([("source_key", "!=", False)]).mapped("source_key"))
         currencies = {
             currency.name: currency.id
             for currency in self.env["res.currency"].with_context(active_test=False).search([])}
         vals_list = []
         for row in rows:
-            key = (row["kind"], row["code"])
-            if key in known:
+            code, source_key = (row["kind"], row.get("code")), row.get("source_key")
+            if row.get("code") and code in known or source_key and source_key in known_keys:
                 continue
-            known.add(key)
-            vals_list.append({
-                "kind": row["kind"], "code": row["code"], "name": row["name"],
-                "currency_id": currencies[row["currency"]], "source": source,
-                "fund_manager": row.get("fund_manager"), "fund_depositary": row.get("fund_depositary"),
-            })
+            known.add(code)
+            known_keys.add(source_key)
+            vals_list.append({**self._prepare_catalog_vals(row), "currency_id": currencies[row["currency"]], "source": source})
         # They can be thousands: the source and the date are in the record.
         return self.with_context(tracking_disable=True).create(vals_list).with_env(self.env)
+
+    @api.model
+    def _prepare_catalog_vals(self, row):
+        """Extension point."""
+        return {
+            "kind": row["kind"], "code": row.get("code"), "name": row["name"], "source_key": row.get("source_key"),
+            "fund_manager": row.get("fund_manager"), "fund_depositary": row.get("fund_depositary"),
+        }
 
     @api.model
     def _load_shipped_rows(self):
@@ -143,13 +164,24 @@ class InvestmentMarketCatalog(models.Model):
         return self._add_rows(rows, "module")
 
     @api.model
-    def _get_sources(self):
-        """Lists chosen in the settings: {value of the field ``source``: adapter}.
-        Extension point, with the selections of the company."""
-        company, adapters = self.env.company, {"cafci": CafciSource, "byma": BymaSource}
+    def _get_adapters(self):
+        """{value of the field ``source``: adapter}. Extension point."""
+        return {"cafci": CafciSource, "byma": BymaSource}
+
+    @api.model
+    def _get_source_fields(self):
+        """Fields of the company with the chosen lists, and what to say if one
+        is empty. Extension point."""
         return {
-            source: adapters[source]() for source in (company.investment_fund_source, company.investment_stock_source)
-            if source in adapters}
+            "investment_fund_source": _("Mutual funds were not searched: they have no source in the settings."),
+            "investment_stock_source": _("Stocks and CEDEARs were not searched: they have no source in the settings."),
+        }
+
+    @api.model
+    def _get_sources(self):
+        """Lists chosen in the settings: {value of the field ``source``: adapter}."""
+        adapters, chosen = self._get_adapters(), [self.env.company[name] for name in self._get_source_fields()]
+        return {source: adapters[source]() for source in chosen if source in adapters}
 
     def action_search_new(self):
         """Add to the catalog the instruments of the public lists it does not
@@ -180,11 +212,12 @@ class InvestmentMarketCatalog(models.Model):
             messages.append(_(
                 "%(count)s codes could not be identified: %(codes)s. Search again or add them by hand.",
                 count=len(unknown), codes=", ".join(sorted(unknown)[:10])))
-        company = self.env.company
-        if not company.investment_fund_source:
-            messages.append(_("Mutual funds were not searched: they have no source in the settings."))
-        if not company.investment_stock_source:
-            messages.append(_("Stocks and CEDEARs were not searched: they have no source in the settings."))
+        without_code = added.filtered(lambda item: not item.code)
+        if without_code:
+            messages.append(_(
+                "%(count)s have no code, which the source does not publish: complete it to load them.",
+                count=len(without_code)))
+        messages += [text for name, text in self._get_source_fields().items() if not self.env.company[name]]
         return added._notify_search(_("New in the catalog"), messages, not errors and not unknown)
 
     def action_load(self):
@@ -196,6 +229,10 @@ class InvestmentMarketCatalog(models.Model):
         pending = self - self._filter_loaded()
         if not pending:
             raise UserError(_("The chosen instruments are already loaded."))
+        without_code = pending.filtered(lambda item: not item.code)
+        if without_code:
+            raise UserError(_(
+                "Complete first the code of these instruments: %(names)s.", names=", ".join(without_code[:10].mapped("name"))))
         inactive = pending.currency_id.filtered(lambda currency: not currency.active)
         if inactive:
             raise UserError(_(
@@ -208,17 +245,23 @@ class InvestmentMarketCatalog(models.Model):
             raise UserError(_("The instrument type of the chosen instruments does not exist. Update the module."))
         own = pending._get_company_only_codes(types)
         instruments = self.env["investment.instrument"].create([{
-            "name": item.name,
+            **item._prepare_instrument_vals(),
             "type_id": types[item.kind].id,
-            "currency_id": item.currency_id.id,
             "company_id": self.env.company.id if (types[item.kind].id, item.code) in own else False,
-            **({"cafci_code": item.code, "fund_manager": item.fund_manager, "fund_depositary": item.fund_depositary}
-               if item.kind == "fund" else {"ticker": item.code}),
         } for item in pending])
         return {
             "type": "ir.actions.act_window", "name": _("Loaded instruments"), "res_model": "investment.instrument",
             "view_mode": "list,form", "domain": [("id", "in", instruments.ids)],
         }
+
+    def _prepare_instrument_vals(self):
+        """Extension point."""
+        self.ensure_one()
+        vals = {"name": self.name, "currency_id": self.currency_id.id}
+        if self.kind == "fund":
+            return {**vals, "cafci_code": self.code, "fund_manager": self.fund_manager,
+                    "fund_depositary": self.fund_depositary}
+        return {**vals, "ticker": self.code}
 
     def _get_company_only_codes(self, types):
         """Tickers another company has for itself: they cannot be shared, so

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:48+0000\n"
-"PO-Revision-Date: 2026-12-31 21:48+0000\n"
+"POT-Creation-Date: 2027-01-01 12:16+0000\n"
+"PO-Revision-Date: 2027-01-01 12:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -152,6 +152,14 @@ msgstr ""
 msgid ""
 "%(count)s codes could not be identified: %(codes)s. Search again or add them"
 " by hand."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_market_catalog.py:0
+msgid ""
+"%(count)s have no code, which the source does not publish: complete it to "
+"load them."
 msgstr ""
 
 #. module: investment_portfolio
@@ -1460,6 +1468,12 @@ msgid "Company that manages the mutual fund, usually of a bank or broker."
 msgstr ""
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_market_catalog.py:0
+msgid "Complete first the code of these instruments: %(names)s."
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_config
 msgid "Configuration"
 msgstr ""
@@ -2096,6 +2110,12 @@ msgstr ""
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_market_catalog.py:0
+msgid "Enter the code of the instrument."
+msgstr ""
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid ""
 "Enter the exchange rate of the purchase: it is never completed with the "
@@ -2660,6 +2680,11 @@ msgstr ""
 #: model:ir.model.fields,help:investment_portfolio.field_investment_operation__activity_exception_icon
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation__activity_exception_icon
 msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_market_catalog__source_key
+msgid "Identifies it in a list without codes, so it is not added twice."
 msgstr ""
 
 #. module: investment_portfolio
@@ -4997,6 +5022,11 @@ msgid "Source"
 msgstr ""
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_market_catalog__source_key
+msgid "Source key"
+msgstr ""
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__index_source
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_index_source
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
@@ -5379,6 +5409,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The income and the amortization cannot be negative."
+msgstr ""
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_market_catalog_source_key_uniq
+msgid "The instrument is already in the catalog."
 msgstr ""
 
 #. module: investment_portfolio
@@ -6360,6 +6395,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
 msgid "Without a valid price: %(names)s."
+msgstr ""
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_market_catalog_view_search
+msgid "Without code"
 msgstr ""
 
 #. module: investment_portfolio

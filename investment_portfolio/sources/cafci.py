@@ -1,11 +1,8 @@
-import io
 import re
-import zipfile
 
 from .base import MarketSource, SourceError
 
 URL = "https://api.pub.cafci.org.ar/pb_get"
-MAX_CONTENT_SIZE = 50 * 1024 * 1024
 MAX_ROWS = 20000
 # Header of each column. The currency is the one of the class of the fund,
 # whose header is in the next row.
@@ -36,28 +33,11 @@ class CafciSource(MarketSource):
         return rows, unknown
 
     def _read(self, content):
-        import openpyxl  # noqa: PLC0415, slow and only needed here
-
-        try:
-            with zipfile.ZipFile(io.BytesIO(content)) as archive:
-                if sum(member.file_size for member in archive.infolist()) > MAX_CONTENT_SIZE:
-                    raise SourceError("format")
-                for name in archive.namelist():
-                    text = archive.read(name).replace(b"\0", b"")
-                    if b"<!DOCTYPE" in text or b"<!ENTITY" in text:
-                        raise SourceError("format")
-            book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True, keep_links=False)
-            try:
-                sheet = book.worksheets[0]
-                # The size the file declares may be wrong.
-                sheet.reset_dimensions()
-                rows = self._parse(sheet.iter_rows(values_only=True))
-            finally:
-                book.close()
-        except SourceError:
-            raise
-        except Exception as error:  # noqa: BLE001, a damaged file can fail anywhere in the library
-            raise SourceError("format") from error
+        with self._open_book(content) as book:
+            sheet = book.worksheets[0]
+            # The size the file declares may be wrong.
+            sheet.reset_dimensions()
+            rows = self._parse(sheet.iter_rows(values_only=True))
         if not rows:
             raise SourceError("format")
         return rows

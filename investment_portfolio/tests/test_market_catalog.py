@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import InvestmentCommon
@@ -147,6 +147,14 @@ class TestMarketCatalog(InvestmentCommon):
         new = self.Catalog.with_user(self.users["accountant"]).create({
             "kind": "stock", "code": "zznew", "name": "New", "currency_id": self.env.ref("base.ARS").id})
         self.assertEqual((new.code, new.source), ("ZZNEW", "manual"))
+
+    def test_code_is_required(self):
+        for code in (False, "", "  "):
+            with self.assertRaisesRegex(ValidationError, "Enter the code"):
+                self.Catalog.sudo().create({
+                    "kind": "stock", "code": code, "name": "New", "currency_id": self.env.ref("base.ARS").id})
+        with self.assertRaisesRegex(ValidationError, "Enter the code"):
+            self.stock.sudo().code = " "
 
     def test_shipped_rows_are_added_once(self):
         """They never undo what the users have changed."""

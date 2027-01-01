@@ -92,7 +92,8 @@ class TestSources(InvestmentCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.Catalog = cls.env["investment.market.catalog"].with_user(cls.users["accountant"])
-        cls.company_a.investment_stock_source = False
+        # The ones of the other modules are not for these tests.
+        cls.company_a.write(dict.fromkeys(cls.Catalog._get_source_fields(), False))
         cls.company_a.investment_fund_source = "cafci"
         cls.company_a.investment_index_source = "bcra"
 

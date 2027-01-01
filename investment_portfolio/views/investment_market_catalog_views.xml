@@ -43,7 +43,7 @@
                     <group>
                         <group>
                             <field name="kind"/>
-                            <field name="code"/>
+                            <field name="code" required="kind in ('stock', 'cedear', 'fund')"/>
                             <field name="currency_id" options="{'no_create': True}"/>
                         </group>
                         <group>
@@ -73,9 +73,10 @@
                 <filter string="CEDEARs" name="cedears" domain="[('kind', '=', 'cedear')]"/>
                 <filter string="Mutual funds" name="funds" domain="[('kind', '=', 'fund')]"/>
                 <separator/>
+                <filter string="Without code" name="without_code" domain="[('code', '=', False)]"/>
                 <filter string="Not loaded" name="not_loaded" domain="[('is_loaded', '=', False)]"/>
                 <separator/>
-                <filter string="Added by a search" name="searched" domain="[('source', 'in', ('cafci', 'byma'))]"/>
+                <filter string="Added by a search" name="searched" domain="[('source', 'not in', ('module', 'manual'))]"/>
                 <filter string="Added by hand" name="manual" domain="[('source', '=', 'manual')]"/>
                 <separator/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>

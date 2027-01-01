@@ -158,6 +158,14 @@ msgstr "No se pudieron identificar %(count)s códigos: %(codes)s. Busque de nuev
 #. module: investment_portfolio
 #. odoo-python
 #: code:addons/investment_portfolio/models/investment_market_catalog.py:0
+msgid ""
+"%(count)s have no code, which the source does not publish: complete it to "
+"load them."
+msgstr "Sin código, porque la fuente no lo publica: %(count)s. Complételo para cargarlos."
+
+#. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_market_catalog.py:0
 msgid "%(count)s new instruments were added."
 msgstr "Instrumentos nuevos agregados: %(count)s."
 
@@ -1461,6 +1469,12 @@ msgid "Company that manages the mutual fund, usually of a bank or broker."
 msgstr "Sociedad que administra el fondo común, en general de un banco o una ALyC."
 
 #. module: investment_portfolio
+#. odoo-python
+#: code:addons/investment_portfolio/models/investment_market_catalog.py:0
+msgid "Complete first the code of these instruments: %(names)s."
+msgstr "Complete primero el código de estos instrumentos: %(names)s."
+
+#. module: investment_portfolio
 #: model:ir.ui.menu,name:investment_portfolio.menu_investment_config
 msgid "Configuration"
 msgstr "Configuración"
@@ -2097,6 +2111,12 @@ msgstr "Ingrese cuántas unidades nuevas reemplazan a las anteriores, por ejempl
 
 #. module: investment_portfolio
 #. odoo-python
+#: code:addons/investment_portfolio/models/investment_market_catalog.py:0
+msgid "Enter the code of the instrument."
+msgstr "Ingrese el código del instrumento."
+
+#. module: investment_portfolio
+#. odoo-python
 #: code:addons/investment_portfolio/models/investment_opening_import.py:0
 msgid ""
 "Enter the exchange rate of the purchase: it is never completed with the "
@@ -2662,6 +2682,11 @@ msgstr "Icono"
 #: model:ir.model.fields,help:investment_portfolio.field_investment_valuation__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr "Icono que indica una actividad de excepción."
+
+#. module: investment_portfolio
+#: model:ir.model.fields,help:investment_portfolio.field_investment_market_catalog__source_key
+msgid "Identifies it in a list without codes, so it is not added twice."
+msgstr "Lo identifica en una lista sin códigos, para no agregarlo dos veces."
 
 #. module: investment_portfolio
 #: model:ir.model.fields,help:investment_portfolio.field_investment_account__message_needaction
@@ -4998,6 +5023,11 @@ msgid "Source"
 msgstr "Origen"
 
 #. module: investment_portfolio
+#: model:ir.model.fields,field_description:investment_portfolio.field_investment_market_catalog__source_key
+msgid "Source key"
+msgstr "Clave de la fuente"
+
+#. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_settings__index_source
 #: model:ir.model.fields,field_description:investment_portfolio.field_res_company__investment_index_source
 #: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_settings_view_form
@@ -5385,6 +5415,11 @@ msgstr "Cambiaron las tenencias, los precios o las cotizaciones. Calcule la valu
 #: code:addons/investment_portfolio/models/investment_operation.py:0
 msgid "The income and the amortization cannot be negative."
 msgstr "La renta y la amortización no pueden ser negativas."
+
+#. module: investment_portfolio
+#: model:ir.model.constraint,message:investment_portfolio.constraint_investment_market_catalog_source_key_uniq
+msgid "The instrument is already in the catalog."
+msgstr "El instrumento ya está en el catálogo."
 
 #. module: investment_portfolio
 #. odoo-python
@@ -6366,6 +6401,11 @@ msgstr "Sin precio válido"
 #: code:addons/investment_portfolio/models/investment_position_report.py:0
 msgid "Without a valid price: %(names)s."
 msgstr "Sin precio válido: %(names)s."
+
+#. module: investment_portfolio
+#: model_terms:ir.ui.view,arch_db:investment_portfolio.investment_market_catalog_view_search
+msgid "Without code"
+msgstr "Sin código"
 
 #. module: investment_portfolio
 #: model:ir.model.fields,field_description:investment_portfolio.field_investment_opening_import__without_entry
