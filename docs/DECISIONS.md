@@ -291,7 +291,7 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - La operación y la valuación en borrador también avisan si faltan los feriados del año.
 - Sin script de migración: las columnas nuevas del libro quedan vacías en los movimientos anteriores y nadie las lee. El índice guardado solo se usa en bonos CER a costo amortizado, que antes no se podían operar.
 
-**Fuentes públicas y catálogo editable (31/12/2026), desarrollado.** Base `19.0.1.28.0`, bonos `19.0.1.8.0`, se actualizan juntos.
+**Fuentes públicas y catálogo editable (31/12/2026), desarrollado.** Base `19.0.1.28.0`, bonos `19.0.1.8.1`, se actualizan juntos.
 - **La fuente la elige el usuario** en Ajustes, por compañía. Vacía, no se busca nada. Para sumar otra: un adaptador en `sources/` y su valor en la selección.
 
 | Dato | Fuentes | Inicial | Cuándo |
@@ -299,10 +299,10 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | UVA y CER | BCRA, API de estadísticas monetarias v4.0 (series 31 y 30) | BCRA | Botón y tarea diaria |
 | Fondos del catálogo | CAFCI, planilla diaria | CAFCI | Botón |
 | Acciones y CEDEARs | BYMA | Vacía | Botón |
-| Feriados | Ministerio del Interior (nacionales) o BCRA (bancarios) | Ministerio del Interior | Botón |
+| Feriados | BCRA (bancarios) o Ministerio del Interior (nacionales) | BCRA | Botón |
 
 - **BYMA** arranca vacía: sus términos prohíben usar su contenido sin autorización y piden licencia para uso comercial. La elige quien la tenga. Las bases neutralizadas la pierden. No es una API documentada y no se probó en vivo desde el módulo.
-- **Feriados:** el 10/11/2026 fue feriado bancario según el BCRA, y local según el calendario nacional. Para el CER, el BCRA es más preciso; el valor inicial es el que pidió Zinapsia. Abierto: que el contador confirme cuál usar.
+- **Feriados:** el 10/11/2026 fue feriado bancario según el BCRA, y local según el calendario nacional. **Decidido por Zinapsia (31/12/2026): para el CER se usa el BCRA.** Es el valor inicial desde bonos `19.0.1.8.1`, y la actualización cambia a BCRA las compañías que tenían el Ministerio.
 - Otra evidencia a favor del BCRA: el 11/07/2025 está solo ahí, y el archivo nacional de 2024 no existe, mientras que el BCRA tiene páginas desde 2016.
 - El índice base de un bono se propone solo si están los feriados del año de emisión: con toda la serie cargada, un día equivocado también tendría valor.
 - Del calendario nacional no se toman los días no laborables de algunas religiones ni los feriados locales. El Jueves Santo sí. Solo cuentan las fechas del año pedido: el archivo trae el 1° de enero siguiente, y daría ese año por cargado.

@@ -45,7 +45,7 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 
 **Paso 5 de bonos, CER, parte B** (base `19.0.1.27.0`, bonos `19.0.1.7.0`, se actualizan juntos), desarrollado: costo amortizado con tasa real, ajuste e interés por separado, carga inicial, posición e instructivo.
 
-**Fuentes públicas y catálogo editable** (base `19.0.1.28.0`, bonos `19.0.1.8.0`, se actualizan juntos), desarrollado: UVA y CER del BCRA con tarea diaria, feriados, búsqueda de instrumentos nuevos y edición del catálogo. Detalle en `docs/DECISIONS.md`.
+**Fuentes públicas y catálogo editable** (base `19.0.1.28.0`, bonos `19.0.1.8.1`, se actualizan juntos), desarrollado: UVA y CER del BCRA con tarea diaria, feriados, búsqueda de instrumentos nuevos y edición del catálogo. Detalle en `docs/DECISIONS.md`.
 
 **Siguiente:** paso 7, catálogo de bonos (falta una fuente de datos que se pueda usar).
 
