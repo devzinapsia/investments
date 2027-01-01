@@ -36,6 +36,7 @@ class TestHolidays(BondCommon):
         super().setUpClass()
         cls.Holiday = cls.env["investment.holiday"].with_user(cls.users["accountant"])
         cls.Holiday.search([]).unlink()
+        cls.env.company.investment_holiday_source = "interior"
         # The bonds of the database would ask for other years.
         cls.startClassPatcher(patch.object(
             cls.env.registry["investment.holiday"], "_get_years_to_search", lambda self: [2025, 2026, 2027]))
@@ -65,6 +66,11 @@ class TestHolidays(BondCommon):
         with web(answers):
             search_button(self.Holiday)
         self.assertEqual((self.Holiday.search_count([]), holiday.name), (19, "My own name"))
+
+    def test_default_source(self):
+        """The CER follows the bank holidays."""
+        company = self.env["res.company"].create({"name": "New company"})
+        self.assertEqual(company.investment_holiday_source, "bcra")
 
     def test_bcra(self):
         """Its bank holidays, and a warning for the ones it does not have."""

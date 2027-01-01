@@ -33,7 +33,7 @@ financieras*.
   calculated.
 * **Bonds adjusted by CER:** the schedule goes without the adjustment, and each
   payment is multiplied by the index of its date over the base index of the bond. The date is
-  some business days before, which the bond sets, and the holidays are loaded by hand. Without
+  some business days before, which the bond sets, and the holidays have to be loaded. Without
   the index of that date, nothing is collected. At amortized cost the rate is real, and the
   adjustment is booked apart from the interest.
 

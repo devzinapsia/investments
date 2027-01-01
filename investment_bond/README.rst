@@ -37,7 +37,7 @@ financieras*.
   calculated.
 * **Bonds adjusted by CER:** the schedule goes without the adjustment, and each
   payment is multiplied by the index of its date over the base index of the bond. The date is
-  some business days before, which the bond sets, and the holidays are loaded by hand. Without
+  some business days before, which the bond sets, and the holidays have to be loaded. Without
   the index of that date, nothing is collected. At amortized cost the rate is real, and the
   adjustment is booked apart from the interest.
 
@@ -67,7 +67,7 @@ Accounting is set up first: this module only selects what already exists.
 #. In *Investments > Configuration > Settings*, choose who is notified of the payments and
    how many days before.
 #. For the bonds adjusted by CER, get the holidays of each year in *Investments >
-   Configuration > Holidays*. Their source, the national or the bank holidays, is chosen in
+   Configuration > Holidays*. Their source, the bank holidays by default, is chosen in
    *Settings*. The index is in *Investments > Prices > UVA and CER indexes*.
    In the bond, choose the adjustment and enter its base index.
 

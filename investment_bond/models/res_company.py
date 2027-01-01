@@ -3,7 +3,7 @@ from odoo.exceptions import ValidationError
 
 
 HOLIDAY_SOURCES = [
-    ("interior", "Ministry of the Interior (national holidays)"), ("bcra", "Central bank (bank holidays)")]
+    ("bcra", "Central bank (bank holidays)"), ("interior", "Ministry of the Interior (national holidays)")]
 
 
 class ResCompany(models.Model):
@@ -15,7 +15,7 @@ class ResCompany(models.Model):
         string="Notice before the payments of the bonds", required=True, default=5, tracking=True)
 
     investment_holiday_source = fields.Selection(
-        HOLIDAY_SOURCES, string="Source of the holidays", default="interior", tracking=True)
+        HOLIDAY_SOURCES, string="Source of the holidays", default="bcra", tracking=True)
 
     _investment_bond_notice_days_not_negative = models.Constraint(
         "CHECK (investment_bond_notice_days >= 0)", "The days of notice cannot be negative.")
