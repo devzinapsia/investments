@@ -174,7 +174,7 @@ En el cobro del ejemplo, Inversiones baja 6.200 (10.000 - 3.800), igual que el l
 
 **Aprobadas por Zinapsia (30/12/2026)**
 1. **Alcance:** tasa fija, cupón cero y CER primero; tasa variable, dólar linked y duales después.
-2. **Catálogo:** la lista completa, **sin cronogramas**: solo código, nombre, moneda y vencimiento. Los cronogramas se cargan por Excel o con el generador. Falta encontrar una fuente que se pueda usar: los términos de BYMA restringen redistribuir sus datos. Va en el último paso.
+2. **Catálogo:** la lista completa, **sin cronogramas**: solo código, nombre, moneda y vencimiento. Los cronogramas se cargan por Excel o con el generador. Fuente: Secretaría de Finanzas, solo bonos y letras nacionales (`DECISIONS.md`, Catálogo de bonos).
 3. **Dólar inicial de los tipos de bono:** oficial, como el resto hasta resolver D-02. Cada bono lo puede cambiar.
 4. **Medición inicial:** valor razonable. El costo amortizado se elige con otro perfil.
 
@@ -239,4 +239,4 @@ Bonos inventados. En todos: Inversiones = conjunto de costo = libro.
 1. Resoluciones de emisión de BONCER, por ejemplo la [Resolución Conjunta 14/2023](https://www.argentina.gob.ar/normativa/nacional/norma-380565/texto). Visto en resultados de búsqueda: la condición de cada bono se confirma en su propia resolución.
 2. [RT 54, texto ordenado por la RT 59](https://consejo.org.ar/storage/attachments/Resolucion%20Tecnica%20N%2054%20%28TO%20RT%2059%20y%20modi-7TbUsld18i.pdf), párr. 214 a 225 y glosario ("Costo amortizado", "Tasa efectiva"). Leído el 29/12/2026.
 
-**Sin confirmar:** condiciones exactas del AL30, regla general de la fecha de corte de los pagos y fuente del catálogo.
+**Sin confirmar:** condiciones exactas del AL30 y regla general de la fecha de corte de los pagos.

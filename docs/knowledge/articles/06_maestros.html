@@ -8,7 +8,7 @@
 <li>En <strong>Diarios</strong>, agregar una línea por moneda con su diario bancario.</li>
 </ol>
 <h2>Catálogo de mercado</h2>
-<p>El módulo trae una lista de acciones argentinas, CEDEARs y fondos comunes para no cargarlos a mano. En <em>Inversiones &gt; Maestros &gt; Catálogo de mercado</em> (contador o administrador):</p>
+<p>El módulo trae una lista de acciones argentinas, CEDEARs y fondos comunes para no cargarlos a mano. Con el módulo de bonos, también los bonos y letras nacionales. En <em>Inversiones &gt; Maestros &gt; Catálogo de mercado</em> (contador o administrador):</p>
 <ol>
 <li>Buscar por nombre, código o <strong>Sociedad gerente</strong>. Para los fondos de una entidad, por ejemplo Balanz, buscar su nombre o agrupar por sociedad gerente. Los fondos de un banco también se pueden buscar por <strong>Sociedad depositaria</strong>.</li>
 <li>Marcar los que se van a usar.</li>
@@ -18,11 +18,11 @@
 <li>Se crean compartidos entre compañías, con su tipo y su moneda.</li>
 <li>Los que ya existen se saltean y no se modifican. El filtro <strong>Sin cargar</strong> muestra los que faltan.</li>
 <li>Conviene cargar solo lo que se usa: hay más de 4.000 clases de fondos.</li>
-<li>La lista inicial es del 23/12/2026. No incluye bonos, variantes de plazo, derechos de suscripción ni fondos en liquidación. Lo que no esté se crea a mano. Conviene controlar el código con el boleto de la ALyC.</li>
+<li>La lista inicial es del 23/12/2026. No incluye variantes de plazo, derechos de suscripción ni fondos en liquidación. Lo que no esté se crea a mano. Conviene controlar el código con el boleto de la ALyC.</li>
 </ul>
 <h3>Agregar los que faltan</h3>
 <ul>
-<li><strong>Nuevo:</strong> alta manual, con tipo, código, nombre y moneda.</li>
+<li><strong>Nuevo:</strong> alta manual, con tipo, código, nombre y moneda. Así se cargan los bonos provinciales y las obligaciones negociables.</li>
 <li><strong>Buscar nuevos:</strong> consulta las fuentes elegidas en <em>Inversiones &gt; Configuración &gt; Ajustes</em>, agrega los que faltan y los muestra. No cambia los que ya están. Los fondos en liquidación no se agregan.</li>
 </ul>
 <table class="table table-bordered">
@@ -30,8 +30,19 @@
 <tbody>
 <tr><td>Fondos</td><td>CAFCI</td><td>Todas las clases de la planilla diaria</td></tr>
 <tr><td>Acciones y CEDEARs</td><td>Vacía</td><td>BYMA prohíbe usar su contenido sin autorización y pide licencia para uso comercial. Elegirla solo si la empresa la tiene. Buscar con el mercado abierto: solo se agregan los que tienen cotización</td></tr>
+<tr><td>Bonos y letras nacionales</td><td>Secretaría de Finanzas</td><td>Su planilla es mensual: uno recién emitido puede tardar en aparecer. No publica los códigos</td></tr>
 </tbody>
 </table>
+<h3>Bonos y letras</h3>
+<ul>
+<li>Cada uno muestra emisión, vencimiento, tasa, ley y condiciones de pago, como los publica la Secretaría de Finanzas. Son <strong>solo para consultar</strong>.</li>
+<li>Los nuevos entran <strong>sin código</strong>. Con el filtro <strong>Sin código</strong> se ven; completar el del boleto de la ALyC, sin la letra final de dólares (<em>AL30</em>, no <em>AL30D</em>). Sin código no se pueden cargar.</li>
+<li>Al cargarlo se crea el bono con su especie <strong>en pesos</strong>. Si se opera en dólares, agregar esa especie, por ejemplo <em>AL30D</em>. Después falta el cronograma. <strong>Si ajusta por CER, completar el ajuste y el índice base antes de operar:</strong> sin eso se calcula como un bono sin ajuste. Ver <a href="kt-article:bonos">bonos</a>.</li>
+<li>Si un bono se cargó a mano con <strong>Nuevo</strong> y después la búsqueda lo agrega sin código, <strong>archivar</strong> el que no tiene código. Si se elimina, vuelve a aparecer.</li>
+<li>No están las letras intransferibles, los préstamos garantizados, las unidades vinculadas al PBI, las letras colocadas directamente a organismos ni los bonos en yenes o de ley Londres.</li>
+<li>Los atados al dólar figuran en dólares, la moneda de sus nominales, aunque paguen en pesos. <strong>Su cobro en pesos todavía no está contemplado:</strong> el módulo registra los cobros en la moneda del bono. Los de tasa variable o dual se cargan, pero sus pagos variables se completan a mano.</li>
+</ul>
+<p>Fuente: <a href="https://www.argentina.gob.ar/economia/finanzas/estructura-financiera-de-titulos-publicos">Secretaría de Finanzas</a>, licencia Creative Commons Atribución 4.0.</p>
 <h3>Editar, archivar o eliminar</h3>
 <ul>
 <li>Al abrir un registro se puede <strong>editar</strong>. Los cambios quedan en su historial de mensajes.</li>

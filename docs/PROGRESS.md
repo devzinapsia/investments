@@ -47,7 +47,9 @@ Paso 6, instructivo, terminado: hojas nuevas de dólar y de espera del cierre, �
 
 **Fuentes públicas y catálogo editable** (base `19.0.1.28.0`, bonos `19.0.1.8.1`, se actualizan juntos), desarrollado: UVA y CER del BCRA con tarea diaria, feriados, búsqueda de instrumentos nuevos y edición del catálogo. Detalle en `docs/DECISIONS.md`.
 
-**Siguiente:** paso 7, catálogo de bonos (falta una fuente de datos que se pueda usar).
+**Paso 7 de bonos, catálogo** (base `19.0.1.29.0`, bonos `19.0.1.9.0`, se actualizan juntos), desarrollado: bonos y letras nacionales de la Secretaría de Finanzas. Detalle en `docs/DECISIONS.md`.
+
+**Siguiente:** etapa 4, conectores con brokers (falta decidir con cuáles empezar).
 
 **Pendientes**
 - Los criterios contables están decididos (`docs/DECISIONS.md`, 31/12/2026). El contador de cada cliente revisa las cuentas antes de producción.

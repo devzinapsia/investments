@@ -179,7 +179,7 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 
 **Bonos (decidido por Zinapsia, 30/12/2026).** Diseño aprobado en `etapa-3-bonos-diseno.md`. Los asientos se validan con el contador (D-11).
 - Primero tasa fija, cupón cero y CER. Tasa variable, dólar linked y duales, después.
-- El catálogo lleva la lista completa sin cronogramas. Falta encontrar una fuente que se pueda usar.
+- El catálogo lleva la lista completa sin cronogramas. Fuente: ver al final, **Catálogo de bonos**.
 - Dólar inicial de los tipos de bono: oficial. Cada bono lo puede cambiar.
 - Medición inicial: valor razonable.
 
@@ -299,6 +299,7 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 | UVA y CER | BCRA, API de estadísticas monetarias v4.0 (series 31 y 30) | BCRA | Botón y tarea diaria |
 | Fondos del catálogo | CAFCI, planilla diaria | CAFCI | Botón |
 | Acciones y CEDEARs | BYMA | Vacía | Botón |
+| Bonos y letras nacionales | Secretaría de Finanzas, planilla mensual (licencia CC BY 4.0) | Secretaría de Finanzas | Botón |
 | Feriados | BCRA (bancarios) o Ministerio del Interior (nacionales) | BCRA | Botón |
 
 - **BYMA** arranca vacía: sus términos prohíben usar su contenido sin autorización y piden licencia para uso comercial. La elige quien la tenga. Las bases neutralizadas la pierden. No es una API documentada y no se probó en vivo desde el módulo.
@@ -309,4 +310,16 @@ Diseño aprobado con sus seis decisiones (`etapa-2-diseno.md`). Detalles definid
 - **Índices:** lo cargado a mano o con Excel tiene prioridad y nunca se pisa. La primera vez se trae toda la serie (unos 13.000 valores por compañía) y después los últimos 30 días. Un salto diario mayor al 5 % rechaza la respuesta entera. La tarea es solo para compañías en pesos.
 - Se eliminó el asistente **Importar índices**: queda la importación estándar de Odoo en la lista.
 - **Catálogo:** se puede crear, editar y archivar (contador) y eliminar (administrador). Es común a todas las compañías. Ya no se carga en cada actualización, que pisaba los cambios: solo al instalar. Una versión que agregue filas las tiene que sumar en su propio script de migración.
-- Toda conexión es de solo lectura, a direcciones fijas en el código, con certificado, tiempo y tamaño límite, sin redirecciones y sin credenciales.
+- Toda conexión es de solo lectura, a servidores fijos en el código, con certificado, tiempo y tamaño límite, sin redirecciones y sin credenciales.
+
+**Catálogo de bonos (01/01/2027), desarrollado.** Base `19.0.1.29.0`, bonos `19.0.1.9.0`, se actualizan juntos. Aprobado por Zinapsia.
+- **Cómo se suma una fuente:** la pública y gratuita es un adaptador dentro del módulo que la usa. La que pide contrato, usuario o clave va en un submódulo por proveedor, que agrega su opción en Ajustes.
+- **Fuente:** planilla mensual de la Secretaría de Finanzas. El nombre del archivo cambia: se busca en su página, y solo se acepta ese servidor y ese nombre. Se leen las hojas de detalle, por sus encabezados.
+- **Quedan afuera** (decidido): letras intransferibles, préstamos garantizados, unidades vinculadas al PBI, bonos en yenes y los de ley Londres. También la letra colocada directamente a organismos (hoja OL).
+- **Códigos:** la planilla no los trae. La lista inicial, del 30/11/2026, tiene los confirmados en los llamados a licitación, en la misma planilla o en las valuaciones 2024 de ARCA. Los demás van vacíos: 20 de 81. `TB27P` quedó vacío porque Finanzas y ARCA no coinciden.
+- Sin código, cada instrumento se reconoce por hoja, fechas, moneda y ley (`source_key`). Editarlo o archivarlo no lo duplica; eliminarlo sí lo vuelve a traer.
+- **Especie:** al cargarlo se crea la que cotiza en pesos, que es la que lleva el código sin letra. Con la moneda del bono, un precio en pesos se leería como dólares.
+- **Moneda:** la de los nominales. Los atados al dólar figuran en dólares aunque paguen en pesos. **Pendiente:** su cobro en pesos; hoy el cobro se registra en la moneda del bono.
+- **Pendiente:** revisar las condiciones de uso de ARCA. Solo se tomaron de ahí códigos públicos.
+- El cronograma no se importa: la amortización y la tasa son textos. Los bonos a tasa TAMAR, BADLAR o duales se cargan, pero sus pagos variables se completan a mano.
+- **ON y bonos provinciales:** alta manual. No se encontró una fuente gratuita con códigos. La API oficial de BYMA los tiene, con contrato.
